@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/scarp-lang/scarp-ai-data/schemas/record.schema.json",
+  "title": "Scarp AI Data candidate record v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "category",
+    "difficulty",
+    "family",
+    "split",
+    "prompt",
+    "code",
+    "stdin",
+    "expected",
+    "compiler",
+    "provenance",
+    "license_status",
+    "validation"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^srp-[0-9a-f]{64}$"
+    },
+    "category": {
+      "enum": [
+        "code_generation",
+        "diagnostic"
+      ]
+    },
+    "difficulty": {
+      "enum": [
+        "beginner",
+        "intermediate",
+        "advanced"
+      ]
+    },
+    "family": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,63}$"
+    },
+    "split": {
+      "enum": [
+        "train",
+        "validation",
+        "test"
+      ]
+    },
+    "prompt": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 65536
+    },
+    "code": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 65536
+    },
+    "stdin": {
+      "type": "string",
+      "maxLength": 65536
+    },
+    "expected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exit_code",
+        "stdout",
+        "stderr"
+      ],
+      "properties": {
+        "exit_code": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 125
+        },
+        "stdout": {
+          "type": "string",
+          "maxLength": 65536
+        },
+        "stderr": {
+          "type": "string",
+          "maxLength": 65536
+        }
+      }
+    },
+    "compiler": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "commit"
+      ],
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    },
+    "provenance": {
+      "const": {
+        "kind": "original_generated",
+        "generator": "scarp_data.generate:v1"
+      }
+    },
+    "license_status": {
+      "const": "pending_review"
+    },
+    "validation": {
+      "const": {
+        "status": "pending"
+      }
+    }
+  }
+}

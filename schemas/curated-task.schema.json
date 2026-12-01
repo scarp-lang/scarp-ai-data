@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/scarp-lang/scarp-ai-data/schemas/curated-task.schema.json",
+  "title": "Scarp curated task candidate v1",
+  "$defs": {
+    "argument": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "const": "integer"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^-?(0|[1-9][0-9]*)$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "const": "float"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^-?[0-9]+(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "const": "list"
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/argument"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "const": "string"
+            },
+            "value": {
+              "type": "string",
+              "maxLength": 65536
+            }
+          }
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "title",
+    "contract",
+    "signature",
+    "reference",
+    "difficulty",
+    "intended_use",
+    "compiler",
+    "provenance",
+    "license_status",
+    "validation",
+    "cases"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^scarp-task-[a-z][a-z0-9-]*$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 65536
+    },
+    "contract": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 65536
+    },
+    "signature": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 65536
+    },
+    "reference": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 65536
+    },
+    "difficulty": {
+      "enum": [
+        "beginner",
+        "intermediate",
+        "advanced"
+      ]
+    },
+    "intended_use": {
+      "const": "curated_training_candidate"
+    },
+    "compiler": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "commit"
+      ],
+      "properties": {
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "syntax_references",
+        "oracle"
+      ],
+      "properties": {
+        "kind": {
+          "const": "original_generated"
+        },
+        "syntax_references": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^https://github.com/scarp-lang/scarp/blob/[0-9a-f]{40}/"
+          }
+        },
+        "oracle": {
+          "const": "scarp_data.curated:v1"
+        }
+      }
+    },
+    "license_status": {
+      "const": "pending_review"
+    },
+    "validation": {
+      "const": {
+        "status": "pending"
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "arguments",
+          "harness",
+          "expected"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "arguments": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "$ref": "#/$defs/argument"
+            }
+          },
+          "harness": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 65536
+          },
+          "expected": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "exit_code",
+              "stdout",
+              "stderr"
+            ],
+            "properties": {
+              "exit_code": {
+                "const": 0
+              },
+              "stdout": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 65536
+              },
+              "stderr": {
+                "const": ""
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
