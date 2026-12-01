@@ -239,7 +239,7 @@ def summary(rows):
 def validate(rows, attestation, execute=None):
     """Run each reference/case independently; fail closed on infrastructure errors."""
     from .runner import run
-    from .runner import verify_compiler
+    from .runner import verify_compiler, source_arguments
     execute = execute or run
     check(rows)
     image = verify_compiler(attestation, execute)
@@ -247,7 +247,7 @@ def validate(rows, attestation, execute=None):
     for row in rows:
         cases=[]
         for case in row['cases']:
-            actual = execute(image,['exec','/input.srp','--max-steps','100000'], '',
+            actual = execute(image,source_arguments(), '',
                              row['reference']+'\n'+case['harness'])
             status = ('pass' if canonical(actual)==canonical(case['expected']) else
                       'infrastructure_error' if actual.get('status')=='infrastructure_error' else 'fail')

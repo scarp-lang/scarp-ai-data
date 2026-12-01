@@ -114,3 +114,17 @@ def verify_compiler(attestation, execute=run):
             or not re.search(r'(?<![\w.\-])'+token+r'(?![\w.\-])',version.get('stdout',''))):
         raise ValueError('compiler version check failed: '+str(version))
     return image
+
+def source_arguments():
+    """Options must precede the path in the pinned Scarp CLI."""
+    return ['exec', '--max-steps', '100000', '--', '/input.srp']
+
+
+def verify_execution(attestation, execute=run):
+    """Fail before corpus execution if the sandbox/CLI cannot execute a known program."""
+    image = verify_compiler(attestation, execute)
+    actual = execute(image, source_arguments(), '', 'print(42);\n')
+    expected = {'exit_code': 0, 'stdout': '42\n', 'stderr': ''}
+    if actual != expected or type(actual.get('exit_code')) is not int:
+        raise ValueError('compiler execution smoke test failed: ' + repr(actual))
+    return image

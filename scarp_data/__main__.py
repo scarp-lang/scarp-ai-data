@@ -6,7 +6,7 @@ from .core import ROOT, LOCK, canonical, write_jsonl, file_hash
 from .generate import generate
 from .audit import audit
 from .export import export_training
-from .runner import build_image, run, verify_compiler
+from .runner import build_image, run, verify_execution, source_arguments
 from . import curated
 from .snapshot import build, review_template, verify_snapshot, read_object, read_candidate
 
@@ -21,9 +21,9 @@ def summary(records):
             'splits':dict(Counter(r['split'] for r in records)), 'validation':dict(Counter(r['validation']['status'] for r in records))}
 
 def validate(records, attestation):
-    image = verify_compiler(attestation, run)
+    image = verify_execution(attestation, run)
     for r in records:
-        actual = run(image,['exec','/input.srp','--max-steps','100000'],r['stdin'],r['code'])
+        actual = run(image,source_arguments(),r['stdin'],r['code'])
         status = 'pass' if canonical(actual) == canonical(r['expected']) else ('infrastructure_error' if actual.get('status') == 'infrastructure_error' else 'fail')
         yield {'id':r['id'],'status':status,'actual':actual,'expected':r['expected']}
 
@@ -51,6 +51,7 @@ def main():
         rows,input_hash=curated.read(args.input)
         if args.command=='check-curated': print(canonical(curated.summary(rows))); return 0
         attestation=build_image(args.base)
+        verify_execution(attestation, run)
         results=curated.validate(rows,attestation)
         if file_hash(args.input)!=input_hash: raise ValueError('curated corpus changed during validation')
         counts=dict(Counter(r['status'] for r in results))

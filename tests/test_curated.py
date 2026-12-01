@@ -23,7 +23,7 @@ class CuratedTests(unittest.TestCase):
         def execute(image,args,stdin='',code=None):
             self.assertEqual(image,self.attestation['image'])
             if args==['--version']: return self.version
-            self.assertEqual(args,['exec','/input.srp','--max-steps','100000'])
+            self.assertEqual(args,['exec','--max-steps','100000','--','/input.srp'])
             self.assertEqual(stdin,'')
             return copy.deepcopy(outcomes[code])
         return Mock(side_effect=execute)
