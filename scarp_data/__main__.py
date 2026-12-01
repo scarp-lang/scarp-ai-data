@@ -2,13 +2,13 @@ import argparse
 import json
 from collections import Counter
 from pathlib import Path
-from .core import ROOT, LOCK, canonical, check_all, read_jsonl, write_jsonl, file_hash
+from .core import ROOT, LOCK, canonical, write_jsonl, file_hash
 from .generate import generate
 from .audit import audit
 from .export import export_training
 from .runner import build_image, run, verify_compiler
 from . import curated
-from .snapshot import build, review_template, verify_snapshot, read_object
+from .snapshot import build, review_template, verify_snapshot, read_object, read_candidate
 
 DEFAULT = ROOT/'datasets/candidates/seed.jsonl'
 
@@ -65,10 +65,7 @@ def main():
     if args.command=='verify-snapshot': print(canonical(verify_snapshot(args.path))); return 0
     if args.command=='generate':
         records=generate(); write_jsonl(args.output,records); print(canonical(summary(records))); return 0
-    input_hash=file_hash(args.input)
-    records=check_all(read_jsonl(args.input))
-    if input_hash != file_hash(args.input): raise ValueError('candidate file changed during read')
-    if not records: raise ValueError('empty dataset')
+    records,input_hash=read_candidate(args.input)
     if args.command=='check': print(canonical(summary(records))); return 0
     if args.command=='audit': print(canonical(audit(records))); return 0
     attestation=build_image(args.base)

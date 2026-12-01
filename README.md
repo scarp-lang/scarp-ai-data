@@ -8,7 +8,7 @@ Scarp AI Data aims to help language models, coding assistants, development agent
 
 Founded on November 30, 2026, as the eighth foundational repository of the Scarp Lang ecosystem. Active development is planned to begin on December 1, 2026.
 
-This repository is currently at the foundation stage. No validated datasets, functioning validation pipelines, or model integrations are claimed to be available yet.
+The initial implementation contains candidate programming exercises, curated executable task specifications, deterministic generators, structural checks, and an isolated compiler-validation pipeline. All candidate records remain pending until live compiler verification and licensing review are complete. No published dataset or model integration is claimed.
 
 ## Dataset scope
 
@@ -21,7 +21,7 @@ This repository is currently at the foundation stage. No validated datasets, fun
 
 Coverage of these topics is a development goal, not a claim that every feature is already supported by the compiler.
 
-## Planned dataset categories
+## Dataset categories
 
 - Natural-language-to-code generation, code completion, and explanation.
 - Instruction tuning, supervised fine-tuning, and question answering.
@@ -29,7 +29,7 @@ Coverage of these topics is a development goal, not a claim that every feature i
 - Mathematical reasoning, algorithmic tasks, and multi-turn programming conversations.
 - Retrieval-augmented generation (RAG) and independent model evaluation.
 
-## Planned formats and metadata
+## Formats and metadata
 
 Datasets will use suitable formats such as JSON, JSONL, Parquet, Markdown, plain text, native `.srp` files, and Hugging Face-compatible conversational records.
 
@@ -37,7 +37,7 @@ Records will carry unique identifiers, categories, difficulty levels, compiler v
 
 ## Verification and quality
 
-The planned validation pipeline will:
+The validation pipeline is designed to:
 
 1. Pin the official compiler version and record its source or artifact identity.
 2. Check syntax and compilation, and run executable examples in isolated, resource-limited environments.
@@ -47,7 +47,24 @@ The planned validation pipeline will:
 6. Separate training and evaluation data to reduce benchmark contamination.
 7. Produce reproducible validation reports and prevent unverified records from entering stable datasets.
 
-Compiler results must never be fabricated. Experimental or proposed features will be explicitly distinguished from verified language behavior.
+Compiler results must never be fabricated. Experimental or proposed features will be explicitly distinguished from verified language behavior. Validation-report consistency checks do not authenticate the origin of a report: use evidence from a trusted compiler execution and maintainer review before distribution.
+
+### Local development
+
+Use Python 3.10 or newer from the repository root. The core tools use the Python standard library.
+
+```sh
+python -m unittest discover -s tests -v
+python -m scarp_data check
+python -m scarp_data check-curated
+python -m scarp_data audit
+```
+
+Regenerate the candidate JSONL files with `python -m scarp_data generate` and `python -m scarp_data generate-curated`. The output must be reproducible, using UTF-8 and LF line endings. Do not manually edit generated records without updating their source specifications.
+
+Live validation requires Docker and access to the pinned official Linux compiler archive. Run `python -m scarp_data validate` and `python -m scarp_data validate-curated`. These commands write separate evidence reports. The repository does not distribute compiler-verified records merely because structural checks succeed.
+
+Use `python -m scarp_data --help` to discover review, snapshot and export commands. Dataset revisions are independent of compiler release tags; immutable snapshots are created only after validation and review.
 
 ## Development roadmap
 

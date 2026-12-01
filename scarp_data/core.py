@@ -104,8 +104,10 @@ def read_jsonl(path):
             if k in result: raise ValueError('duplicate JSON key: ' + k)
             result[k] = v
         return result
+    def invalid_constant(value):
+        raise ValueError('non-JSON numeric constant: ' + value)
     with Path(path).open(encoding='utf-8') as f:
-        return [json.loads(line, object_pairs_hook=unique) for line in f if line.strip()]
+        return [json.loads(line, object_pairs_hook=unique, parse_constant=invalid_constant) for line in f if line.strip()]
 
 def write_jsonl(path, records):
     path = Path(path); path.parent.mkdir(parents=True, exist_ok=True)

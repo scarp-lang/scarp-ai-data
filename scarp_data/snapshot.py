@@ -20,7 +20,9 @@ def read_object(path):
                 raise ValueError('duplicate JSON key: ' + key)
             obj[key] = value
         return obj
-    return json.loads(Path(path).read_text(encoding='utf-8'), object_pairs_hook=unique)
+    def invalid_constant(value):
+        raise ValueError('non-JSON numeric constant: ' + value)
+    return json.loads(Path(path).read_text(encoding='utf-8'), object_pairs_hook=unique, parse_constant=invalid_constant)
 
 
 def write_object(path, obj):
