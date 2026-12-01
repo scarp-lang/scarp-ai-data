@@ -82,13 +82,13 @@ class RunnerTests(unittest.TestCase):
     def version(self): return {'exit_code':0,'stdout':'scarp '+LOCK['version']+'\n','stderr':''}
     @patch('scarp_data.__main__.run')
     def test_validation_success(self,mock):
-        record=generate()[0]; mock.side_effect=[self.version(),record['expected']]; self.assertEqual(list(validate([record],self.attestation()))[0]['status'],'pass')
+        record=generate()[0]; mock.side_effect=[self.version(),{'exit_code':0,'stdout':'42\n','stderr':''},record['expected']]; self.assertEqual(list(validate([record],self.attestation()))[0]['status'],'pass')
     @patch('scarp_data.__main__.run')
     def test_validation_mismatch(self,mock):
-        record=generate()[0]; mock.side_effect=[self.version(),{'exit_code':0,'stdout':'wrong','stderr':''}]; self.assertEqual(list(validate([record],self.attestation()))[0]['status'],'fail')
+        record=generate()[0]; mock.side_effect=[self.version(),{'exit_code':0,'stdout':'42\n','stderr':''},{'exit_code':0,'stdout':'wrong','stderr':''}]; self.assertEqual(list(validate([record],self.attestation()))[0]['status'],'fail')
     @patch('scarp_data.__main__.run')
     def test_validation_infrastructure_error(self,mock):
-        record=generate()[0]; mock.side_effect=[self.version(),{'status':'infrastructure_error','reason':'timeout'}]; self.assertEqual(list(validate([record],self.attestation()))[0]['status'],'infrastructure_error')
+        record=generate()[0]; mock.side_effect=[self.version(),{'exit_code':0,'stdout':'42\n','stderr':''},{'status':'infrastructure_error','reason':'timeout'}]; self.assertEqual(list(validate([record],self.attestation()))[0]['status'],'infrastructure_error')
     @patch('scarp_data.__main__.run')
     def test_version_prefix_not_accepted(self,mock):
         mock.return_value={'exit_code':0,'stdout':'scarp '+LOCK['version']+'0','stderr':''}
