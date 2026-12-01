@@ -1,0 +1,10 @@
+{
+  "version": "0.0.7-alpha.5",
+  "tag": "v0.0.7-alpha.5",
+  "commit": "e36ad4164244742bdfea65465783e274686dacda",
+  "release_url": "https://github.com/scarp-lang/scarp/releases/tag/v0.0.7-alpha.5",
+  "linux_x64": {
+    "url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.7-alpha.5/scarp-0.0.7-alpha.5-x86_64-unknown-linux-gnu.tar.gz",
+    "sha256": "7132863023b7eeb9ac4d8a519e9d7a7f749bd09bfd1b2b3241859d9b6595e6d4"
+  }
+}
