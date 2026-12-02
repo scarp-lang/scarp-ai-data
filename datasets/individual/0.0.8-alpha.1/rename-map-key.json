@@ -1,0 +1,213 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-rename-map-key",
+  "title": "Collision-safe persistent map key rename",
+  "difficulty": "advanced",
+  "intended_use": "curated_training_candidate",
+  "contract": "Given a string-to-integer map, old key and new key, return Err(\"missing\") when old is absent, even if names are equal. If old exists and names are equal, return Ok of the original map. If new already exists and is different, return Err(\"collision\"). Otherwise move the old value to new, preserving all other entries and original map. Keys are unique; each case supplies probes covering all original keys, both requested keys and an absent key.",
+  "signature": "pure funcra rename_key(xs: map<string, integer>, old_key: string, new_key: string) -> result<map<string, integer>, string>",
+  "reference": "pure funcra rename_key(xs: map<string, integer>, old_key: string, new_key: string) -> result<map<string, integer>, string> {\n    if not map_contains(xs, old_key) { return new result<map<string, integer>, string>::Err(\"missing\"); }\n    if old_key == new_key { return new result<map<string, integer>, string>::Ok(xs); }\n    if map_contains(xs, new_key) { return new result<map<string, integer>, string>::Err(\"collision\"); }\n    bind value = map_get_or(xs, old_key, 0);\n    return new result<map<string, integer>, string>::Ok(map_set(map_remove(xs, old_key), new_key, value));\n}\n",
+  "explanation": "The missing-source check takes precedence over identity and collision. Cardinality and every relevant key are checked, not just the renamed entry.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/persistent_maps.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs"
+    ],
+    "oracle": "tools/check_individual_batch.py:expected_output"
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "ordinary",
+      "arguments": {
+        "xs": [
+          [
+            "a",
+            2
+          ],
+          [
+            "b",
+            9
+          ]
+        ],
+        "old": "a",
+        "next": "c"
+      },
+      "harness": "bind original = [map: \"a\": 2, \"b\": 9];\nbind answer = rename_key(original, \"a\", \"c\");\nassert(original == [map: \"a\": 2, \"b\": 9]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(m) { print(\"ok\", map_len(m));\n    match on map_get(m, \"a\") { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n    match on map_get(m, \"b\") { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n    match on map_get(m, \"c\") { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n    match on map_get(m, \"__absent__\") { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n} }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2\nnone\nsome 9\nsome 2\nnone\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero",
+      "arguments": {
+        "xs": [
+          [
+            "a",
+            0
+          ]
+        ],
+        "old": "a",
+        "next": "c"
+      },
+      "harness": "bind original = [map: \"a\": 0];\nbind answer = rename_key(original, \"a\", \"c\");\nassert(original == [map: \"a\": 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(m) { print(\"ok\", map_len(m));\n    match on map_get(m, \"a\") { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n    match on map_get(m, \"c\") { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n    match on map_get(m, \"__absent__\") { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n} }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1\nnone\nsome 0\nnone\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative",
+      "arguments": {
+        "xs": [
+          [
+            "a",
+            -7
+          ],
+          [
+            "b",
+            1
+          ]
+        ],
+        "old": "a",
+        "next": "c"
+      },
+      "harness": "bind original = [map: \"a\": -7, \"b\": 1];\nbind answer = rename_key(original, \"a\", \"c\");\nassert(original == [map: \"a\": -7, \"b\": 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(m) { print(\"ok\", map_len(m));\n    match on map_get(m, \"a\") { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n    match on map_get(m, \"b\") { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n    match on map_get(m, \"c\") { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n    match on map_get(m, \"__absent__\") { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n} }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2\nnone\nsome 1\nsome -7\nnone\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "identity",
+      "arguments": {
+        "xs": [
+          [
+            "a",
+            2
+          ]
+        ],
+        "old": "a",
+        "next": "a"
+      },
+      "harness": "bind original = [map: \"a\": 2];\nbind answer = rename_key(original, \"a\", \"a\");\nassert(original == [map: \"a\": 2]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(m) { print(\"ok\", map_len(m));\n    match on map_get(m, \"a\") { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n    match on map_get(m, \"__absent__\") { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n} }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1\nsome 2\nnone\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "missing_identity",
+      "arguments": {
+        "xs": [],
+        "old": "a",
+        "next": "a"
+      },
+      "harness": "bind original = [map: <string, integer>];\nbind answer = rename_key(original, \"a\", \"a\");\nassert(original == [map: <string, integer>]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(m) { print(\"ok\", map_len(m));\n    match on map_get(m, \"a\") { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n    match on map_get(m, \"__absent__\") { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n} }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error missing\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "collision",
+      "arguments": {
+        "xs": [
+          [
+            "a",
+            2
+          ],
+          [
+            "b",
+            9
+          ]
+        ],
+        "old": "a",
+        "next": "b"
+      },
+      "harness": "bind original = [map: \"a\": 2, \"b\": 9];\nbind answer = rename_key(original, \"a\", \"b\");\nassert(original == [map: \"a\": 2, \"b\": 9]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(m) { print(\"ok\", map_len(m));\n    match on map_get(m, \"a\") { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n    match on map_get(m, \"b\") { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n    match on map_get(m, \"__absent__\") { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n} }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error collision\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "missing_precedence",
+      "arguments": {
+        "xs": [
+          [
+            "b",
+            9
+          ]
+        ],
+        "old": "a",
+        "next": "b"
+      },
+      "harness": "bind original = [map: \"b\": 9];\nbind answer = rename_key(original, \"a\", \"b\");\nassert(original == [map: \"b\": 9]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(m) { print(\"ok\", map_len(m));\n    match on map_get(m, \"b\") { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n    match on map_get(m, \"a\") { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n    match on map_get(m, \"__absent__\") { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n} }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error missing\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "case_change",
+      "arguments": {
+        "xs": [
+          [
+            "a",
+            4
+          ]
+        ],
+        "old": "a",
+        "next": "A"
+      },
+      "harness": "bind original = [map: \"a\": 4];\nbind answer = rename_key(original, \"a\", \"A\");\nassert(original == [map: \"a\": 4]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(m) { print(\"ok\", map_len(m));\n    match on map_get(m, \"a\") { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n    match on map_get(m, \"A\") { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n    match on map_get(m, \"__absent__\") { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n} }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1\nnone\nsome 4\nnone\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "empty_key",
+      "arguments": {
+        "xs": [
+          [
+            "",
+            4
+          ],
+          [
+            "b",
+            9
+          ]
+        ],
+        "old": "",
+        "next": "a"
+      },
+      "harness": "bind original = [map: \"\": 4, \"b\": 9];\nbind answer = rename_key(original, \"\", \"a\");\nassert(original == [map: \"\": 4, \"b\": 9]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(m) { print(\"ok\", map_len(m));\n    match on map_get(m, \"\") { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n    match on map_get(m, \"b\") { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n    match on map_get(m, \"a\") { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n    match on map_get(m, \"__absent__\") { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n} }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2\nnone\nsome 9\nsome 4\nnone\n",
+        "stderr": ""
+      }
+    }
+  ]
+}

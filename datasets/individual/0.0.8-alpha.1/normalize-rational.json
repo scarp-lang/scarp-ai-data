@@ -1,0 +1,188 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-normalize-rational",
+  "title": "Normalize an exact rational number",
+  "difficulty": "advanced",
+  "intended_use": "curated_training_candidate",
+  "contract": "Given numerator and denominator in [-1000000,1000000], return Err(\"zero_denominator\") if denominator is zero. Otherwise return Ok((n,d)) with positive d, gcd(abs(n),d)=1 and n/d exactly equal to input ratio. Zero must normalize to (0,1). Do not use floating point.",
+  "signature": "pure funcra normalize_ratio(n: integer, d: integer) -> result<tuple<integer, integer>, string>",
+  "reference": "pure funcra normalize_ratio(n: integer, d: integer) -> result<tuple<integer, integer>, string> {\n    if d == 0 { return new result<tuple<integer, integer>, string>::Err(\"zero_denominator\"); }\n    bind divisor = integer_gcd(n, d);\n    if d < 0 { return new result<tuple<integer, integer>, string>::Ok((-(n / divisor), -(d / divisor))); }\n    return new result<tuple<integer, integer>, string>::Ok((n / divisor, d / divisor));\n}\n",
+  "explanation": "The gcd removes common factors; the denominator sign is normalized afterward. The bounded domain makes negation safe. The oracle uses exact rational arithmetic.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/core_collections.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/tuples.srp"
+    ],
+    "oracle": "tools/check_individual_batch.py:expected_output"
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "ordinary",
+      "arguments": {
+        "n": 6,
+        "d": 8
+      },
+      "harness": "bind answer = normalize_ratio(6, 8);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 3 4\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_n",
+      "arguments": {
+        "n": -6,
+        "d": 8
+      },
+      "harness": "bind answer = normalize_ratio(-6, 8);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok -3 4\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_d",
+      "arguments": {
+        "n": 6,
+        "d": -8
+      },
+      "harness": "bind answer = normalize_ratio(6, -8);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok -3 4\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "both_negative",
+      "arguments": {
+        "n": -6,
+        "d": -8
+      },
+      "harness": "bind answer = normalize_ratio(-6, -8);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 3 4\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero",
+      "arguments": {
+        "n": 0,
+        "d": 9
+      },
+      "harness": "bind answer = normalize_ratio(0, 9);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_negative",
+      "arguments": {
+        "n": 0,
+        "d": -9
+      },
+      "harness": "bind answer = normalize_ratio(0, -9);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "invalid",
+      "arguments": {
+        "n": 7,
+        "d": 0
+      },
+      "harness": "bind answer = normalize_ratio(7, 0);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error zero_denominator\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_zero",
+      "arguments": {
+        "n": 0,
+        "d": 0
+      },
+      "harness": "bind answer = normalize_ratio(0, 0);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error zero_denominator\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "coprime",
+      "arguments": {
+        "n": 17,
+        "d": 19
+      },
+      "harness": "bind answer = normalize_ratio(17, 19);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 17 19\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "integer",
+      "arguments": {
+        "n": 100,
+        "d": 10
+      },
+      "harness": "bind answer = normalize_ratio(100, 10);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 10 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "bounds",
+      "arguments": {
+        "n": -1000000,
+        "d": -1000000
+      },
+      "harness": "bind answer = normalize_ratio(-1000000, -1000000);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "large_coprime",
+      "arguments": {
+        "n": 999999,
+        "d": 1000000
+      },
+      "harness": "bind answer = normalize_ratio(999999, 1000000);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 999999 1000000\n",
+        "stderr": ""
+      }
+    }
+  ]
+}

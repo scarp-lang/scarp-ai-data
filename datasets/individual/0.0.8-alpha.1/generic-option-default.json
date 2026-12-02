@@ -1,0 +1,166 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-generic-option-default",
+  "title": "Resolve a typed optional value with a default",
+  "difficulty": "intermediate",
+  "intended_use": "curated_training_candidate",
+  "contract": "Implement one generic pure function returning the payload of Some unchanged or the supplied default for None. The same T must be preserved for both inputs and output. Support integer, boolean, and string examples, including false, zero and empty string as present values. The default is not a sentinel.",
+  "signature": "pure funcra resolve_optional<T>(value: option<T>, fallback: T) -> T",
+  "reference": "pure funcra resolve_optional<T>(value: option<T>, fallback: T) -> T {\n    match on value {\n        case Some(v) { return v; }\n        case None { return fallback; }\n    }\n}\n",
+  "explanation": "Exhaustive matching preserves the concrete payload type; the fallback is selected only by the variant, never by payload truthiness.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/generic_functions.rs"
+    ],
+    "oracle": "tools/check_individual_batch.py:expected_output"
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "integer_zero",
+      "arguments": {
+        "type": "integer",
+        "present": true,
+        "value": 0,
+        "fallback": 7
+      },
+      "harness": "bind actual: integer = resolve_optional(new option<integer>::Some(0), 7);\nprint(\"value\", actual);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "value 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "integer_none",
+      "arguments": {
+        "type": "integer",
+        "present": false,
+        "value": null,
+        "fallback": 7
+      },
+      "harness": "bind actual: integer = resolve_optional(new option<integer>::None(), 7);\nprint(\"value\", actual);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "value 7\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "integer_negative",
+      "arguments": {
+        "type": "integer",
+        "present": true,
+        "value": -4,
+        "fallback": 7
+      },
+      "harness": "bind actual: integer = resolve_optional(new option<integer>::Some(-4), 7);\nprint(\"value\", actual);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "value -4\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "boolean_false",
+      "arguments": {
+        "type": "boolean",
+        "present": true,
+        "value": false,
+        "fallback": true
+      },
+      "harness": "bind actual: boolean = resolve_optional(new option<boolean>::Some(false), true);\nprint(\"value\", actual);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "value false\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "boolean_none",
+      "arguments": {
+        "type": "boolean",
+        "present": false,
+        "value": null,
+        "fallback": false
+      },
+      "harness": "bind actual: boolean = resolve_optional(new option<boolean>::None(), false);\nprint(\"value\", actual);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "value false\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "boolean_true",
+      "arguments": {
+        "type": "boolean",
+        "present": true,
+        "value": true,
+        "fallback": false
+      },
+      "harness": "bind actual: boolean = resolve_optional(new option<boolean>::Some(true), false);\nprint(\"value\", actual);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "value true\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "string_empty",
+      "arguments": {
+        "type": "string",
+        "present": true,
+        "value": "",
+        "fallback": "default"
+      },
+      "harness": "bind actual: string = resolve_optional(new option<string>::Some(\"\"), \"default\");\nprint(\"value\", actual);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "value \n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "string_none",
+      "arguments": {
+        "type": "string",
+        "present": false,
+        "value": null,
+        "fallback": "default"
+      },
+      "harness": "bind actual: string = resolve_optional(new option<string>::None(), \"default\");\nprint(\"value\", actual);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "value default\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "unicode",
+      "arguments": {
+        "type": "string",
+        "present": true,
+        "value": "नमस्ते",
+        "fallback": "other"
+      },
+      "harness": "bind actual: string = resolve_optional(new option<string>::Some(\"नमस्ते\"), \"other\");\nprint(\"value\", actual);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "value नमस्ते\n",
+        "stderr": ""
+      }
+    }
+  ]
+}

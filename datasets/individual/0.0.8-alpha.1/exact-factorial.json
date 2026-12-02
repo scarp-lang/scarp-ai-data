@@ -1,0 +1,176 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-exact-factorial",
+  "title": "Compute a bounded factorial with BigInt",
+  "difficulty": "intermediate",
+  "intended_use": "curated_training_candidate",
+  "contract": "For integer n in [0,100], return n! as bigint; for n outside the interval return Err(\"out_of_range\"). Define 0!=1. All multiplication must be arbitrary precision; do not convert the growing result to fixed-width integer or float.",
+  "signature": "pure funcra factorial_exact(n: integer) -> result<bigint, string>",
+  "reference": "pure funcra factorial_exact(n: integer) -> result<bigint, string> {\n    if n < 0 { return new result<bigint, string>::Err(\"out_of_range\"); }\n    if n > 100 { return new result<bigint, string>::Err(\"out_of_range\"); }\n    var acc = bigint_from_integer(1);\n    var i = 2;\n    while i <= n {\n        acc = acc * bigint_from_integer(i);\n        i += 1;\n    }\n    return new result<bigint, string>::Ok(acc);\n}\n",
+  "explanation": "The loop counter is bounded; the accumulator uses bigint from the beginning. Values 21! and above expose fixed-width implementations.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/bigint_arithmetic.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/loops.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs"
+    ],
+    "oracle": "tools/check_individual_batch.py:expected_output"
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "negative",
+      "arguments": {
+        "n": -1
+      },
+      "harness": "bind answer = factorial_exact(-1);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error out_of_range\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "n_0",
+      "arguments": {
+        "n": 0
+      },
+      "harness": "bind answer = factorial_exact(0);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "n_1",
+      "arguments": {
+        "n": 1
+      },
+      "harness": "bind answer = factorial_exact(1);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "n_2",
+      "arguments": {
+        "n": 2
+      },
+      "harness": "bind answer = factorial_exact(2);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "n_5",
+      "arguments": {
+        "n": 5
+      },
+      "harness": "bind answer = factorial_exact(5);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 120\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "n_12",
+      "arguments": {
+        "n": 12
+      },
+      "harness": "bind answer = factorial_exact(12);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 479001600\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "n_20",
+      "arguments": {
+        "n": 20
+      },
+      "harness": "bind answer = factorial_exact(20);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2432902008176640000\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "n_21",
+      "arguments": {
+        "n": 21
+      },
+      "harness": "bind answer = factorial_exact(21);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 51090942171709440000\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "n_50",
+      "arguments": {
+        "n": 50
+      },
+      "harness": "bind answer = factorial_exact(50);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 30414093201713378043612608166064768844377641568960512000000000000\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "n_99",
+      "arguments": {
+        "n": 99
+      },
+      "harness": "bind answer = factorial_exact(99);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 933262154439441526816992388562667004907159682643816214685929638952175999932299156089414639761565182862536979208272237582511852109168640000000000000000000000\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "n_100",
+      "arguments": {
+        "n": 100
+      },
+      "harness": "bind answer = factorial_exact(100);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 93326215443944152681699238856266700490715968264381621468592963895217599993229915608941463976156518286253697920827223758251185210916864000000000000000000000000\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "n_101",
+      "arguments": {
+        "n": 101
+      },
+      "harness": "bind answer = factorial_exact(101);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error out_of_range\n",
+        "stderr": ""
+      }
+    }
+  ]
+}

@@ -1,0 +1,193 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-safe-array-replace",
+  "title": "Checked persistent replacement in a fixed array",
+  "difficulty": "intermediate",
+  "intended_use": "curated_training_candidate",
+  "contract": "Given exactly three integers and an index, return Some of a new length-three array replacing only the indexed element if 0 <= index < 3; otherwise return None. Keep the original array unchanged. No mutation or fallback index. Values are in [-1000000,1000000]; indices are signed 64-bit integers encoded as decimal strings.",
+  "signature": "pure funcra replace_at(xs: array<integer, 3>, index: integer, value: integer) -> option<array<integer, 3>>",
+  "reference": "pure funcra replace_at(xs: array<integer, 3>, index: integer, value: integer) -> option<array<integer, 3>> {\n    if index < 0 { return new option<array<integer, 3>>::None(); }\n    if index >= 3 { return new option<array<integer, 3>>::None(); }\n    return new option<array<integer, 3>>::Some(array_set(xs, index, value));\n}\n",
+  "explanation": "Explicit bounds checks protect array_set; option distinguishes rejected requests from successful no-op replacements. Array length remains part of the type.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/array_updates.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/v008_collection_lookup.rs"
+    ],
+    "oracle": "tools/check_individual_batch.py:expected_output"
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "first",
+      "arguments": {
+        "xs": [
+          1,
+          2,
+          3
+        ],
+        "i": "0",
+        "v": 9
+      },
+      "harness": "bind original = [array: 1, 2, 3];\nbind answer = replace_at(original, 0, 9);\nassert(original == [array: 1, 2, 3]);\nmatch on answer { case Some(v) { print(\"some\", v[0], v[1], v[2]); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 9 2 3\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "middle",
+      "arguments": {
+        "xs": [
+          1,
+          2,
+          3
+        ],
+        "i": "1",
+        "v": -7
+      },
+      "harness": "bind original = [array: 1, 2, 3];\nbind answer = replace_at(original, 1, -7);\nassert(original == [array: 1, 2, 3]);\nmatch on answer { case Some(v) { print(\"some\", v[0], v[1], v[2]); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 1 -7 3\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "last",
+      "arguments": {
+        "xs": [
+          1,
+          2,
+          3
+        ],
+        "i": "2",
+        "v": 0
+      },
+      "harness": "bind original = [array: 1, 2, 3];\nbind answer = replace_at(original, 2, 0);\nassert(original == [array: 1, 2, 3]);\nmatch on answer { case Some(v) { print(\"some\", v[0], v[1], v[2]); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 1 2 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "same",
+      "arguments": {
+        "xs": [
+          4,
+          4,
+          4
+        ],
+        "i": "1",
+        "v": 4
+      },
+      "harness": "bind original = [array: 4, 4, 4];\nbind answer = replace_at(original, 1, 4);\nassert(original == [array: 4, 4, 4]);\nmatch on answer { case Some(v) { print(\"some\", v[0], v[1], v[2]); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 4 4 4\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative",
+      "arguments": {
+        "xs": [
+          1,
+          2,
+          3
+        ],
+        "i": "-1",
+        "v": 9
+      },
+      "harness": "bind original = [array: 1, 2, 3];\nbind answer = replace_at(original, -1, 9);\nassert(original == [array: 1, 2, 3]);\nmatch on answer { case Some(v) { print(\"some\", v[0], v[1], v[2]); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "past",
+      "arguments": {
+        "xs": [
+          1,
+          2,
+          3
+        ],
+        "i": "3",
+        "v": 9
+      },
+      "harness": "bind original = [array: 1, 2, 3];\nbind answer = replace_at(original, 3, 9);\nassert(original == [array: 1, 2, 3]);\nmatch on answer { case Some(v) { print(\"some\", v[0], v[1], v[2]); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "max_index",
+      "arguments": {
+        "xs": [
+          1,
+          2,
+          3
+        ],
+        "i": "9223372036854775807",
+        "v": 9
+      },
+      "harness": "bind original = [array: 1, 2, 3];\nbind answer = replace_at(original, 9223372036854775807, 9);\nassert(original == [array: 1, 2, 3]);\nmatch on answer { case Some(v) { print(\"some\", v[0], v[1], v[2]); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "min_index",
+      "arguments": {
+        "xs": [
+          1,
+          2,
+          3
+        ],
+        "i": "-9223372036854775808",
+        "v": 9
+      },
+      "harness": "bind original = [array: 1, 2, 3];\nbind answer = replace_at(original, -9223372036854775808, 9);\nassert(original == [array: 1, 2, 3]);\nmatch on answer { case Some(v) { print(\"some\", v[0], v[1], v[2]); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "extremes",
+      "arguments": {
+        "xs": [
+          -1000000,
+          0,
+          1000000
+        ],
+        "i": "0",
+        "v": 1000000
+      },
+      "harness": "bind original = [array: -1000000, 0, 1000000];\nbind answer = replace_at(original, 0, 1000000);\nassert(original == [array: -1000000, 0, 1000000]);\nmatch on answer { case Some(v) { print(\"some\", v[0], v[1], v[2]); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 1000000 0 1000000\n",
+        "stderr": ""
+      }
+    }
+  ]
+}
