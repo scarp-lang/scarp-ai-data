@@ -301,5 +301,20 @@
         "stderr": ""
       }
     }
-  ]
+  ],
+  "learning": {
+    "concepts": [
+      "loops",
+      "linear-search",
+      "option"
+    ],
+    "invariant": "A successful index is in bounds, equals the target at that position and has no earlier matching position.",
+    "approach": "Scan from the beginning and return immediately on the first equality; return None after exhaustion.",
+    "pitfalls": [
+      "Return the target value instead of its position.",
+      "Return the final occurrence or skip index zero."
+    ],
+    "boundary_reason": "Repeated targets, index zero and a match at the final position expose off-by-one and last-match mistakes.",
+    "usage": "Public training candidate; explanations and tests are not a private evaluation benchmark."
+  }
 }

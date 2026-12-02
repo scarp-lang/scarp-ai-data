@@ -209,5 +209,20 @@
         "stderr": ""
       }
     }
-  ]
+  ],
+  "learning": {
+    "concepts": [
+      "maps",
+      "persistent-update",
+      "result"
+    ],
+    "invariant": "Successful rename preserves cardinality and every value; failure leaves the input untouched.",
+    "approach": "Check missing source, identity and collision in that order, then remove and insert using persistent operations.",
+    "pitfalls": [
+      "Insert the new key without removing the old one.",
+      "Overwrite a collision or accept an absent identity rename."
+    ],
+    "boundary_reason": "Missing-source precedence, same-name requests and zero payloads distinguish the error branches.",
+    "usage": "Public training candidate; explanations and tests are not a private evaluation benchmark."
+  }
 }

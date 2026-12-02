@@ -11,6 +11,7 @@ import urllib.request
 from fractions import Fraction
 from pathlib import Path
 from check_individual_lookup import check as check_first, no_duplicates, require
+from individual_quality import render_harness, validate_learning, mutations
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "datasets/individual/0.0.8-alpha.1"
@@ -72,6 +73,7 @@ def read(path):
 def check_all():
     first = read(DATA_DIR / "safe-list-index.json")
     check_first(first)
+    validate_learning(first)
     rows = []
     seen = {first["id"]}
     for slug, count in TASKS.items():
@@ -85,6 +87,7 @@ def check_all():
         require(data["intended_use"] == "curated_training_candidate", "intended use")
         require(data["reference"].startswith(data["signature"] + " {"), "signature")
         require(all(first["compiler"]["commit"] in ref for ref in data["provenance"]["syntax_references"]), "source pin")
+        validate_learning(data)
         require(len(data["cases"]) == count, "case count")
         ids, args = set(), set()
         for case in data["cases"]:
@@ -94,9 +97,10 @@ def check_all():
             arg = json.dumps(case["arguments"], sort_keys=True, ensure_ascii=False)
             require(arg not in args, "duplicate case arguments")
             args.add(arg)
+            require(case["harness"] == render_harness(slug, case["arguments"]), f"{slug}/{label}: harness does not encode declared arguments")
             expected = {"exit_code":0, "stdout":expected_output(slug, case["arguments"]), "stderr":""}
             require(type(case["expected"]["exit_code"]) is int and case["expected"] == expected, f"{slug}/{label}: oracle mismatch")
-            require(case["harness"].strip(), "empty harness")
+
         print(f"{slug}: {count} independent expected outputs checked")
         rows.append((path, data))
     return rows
@@ -157,12 +161,22 @@ def live_many(rows):
                             "results":results})
             passed = sum(r["passed"] for r in results)
             print(f'{data["id"]}: {passed}/{len(results)} live compiler cases passed')
-        report = {"compiler":pin, "binary_sha256":hashlib.sha256(binary.read_bytes()).hexdigest(),
+        mutation_reports = []
+        all_rows = [(DATA_DIR / "safe-list-index.json", read(DATA_DIR / "safe-list-index.json")), *rows]
+        for path, data in all_rows:
+            for name, case, mutant in mutations(path.stem, data):
+                actual = execute(args, mutant + "\n" + case["harness"])
+                killed = actual["exit_code"] == 0 and actual["stderr"] == "" and actual["stdout"] != case["expected"]["stdout"]
+                mutation_reports.append({"task":data["id"], "mutant":name, "case":case["id"], "expected":case["expected"], "actual":actual, "behaviorally_rejected":killed})
+                print(f'{data["id"]}/{name}: {"rejected" if killed else "NOT rejected"}')
+        report = {"mutations":mutation_reports, "compiler":pin, "binary_sha256":hashlib.sha256(binary.read_bytes()).hexdigest(),
                   "image":image, "version_output":version, "tasks":reports}
         out = ROOT / "reports" / "individual-batch-002-010.json"
         out.parent.mkdir(exist_ok=True)
         out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         require(all(r["passed"] for task in reports for r in task["results"]), "one or more compiler cases failed")
+        require(all(r["behaviorally_rejected"] for r in mutation_reports), "one or more mutants not behaviorally rejected")
+        print(f'{len(mutation_reports)}/{len(mutation_reports)} incorrect implementations behaviorally rejected')
         print(f'{len(reports)} tasks, {sum(len(t["results"]) for t in reports)} live cases passed')
 
 

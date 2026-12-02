@@ -162,5 +162,20 @@
         "stderr": ""
       }
     }
-  ]
+  ],
+  "learning": {
+    "concepts": [
+      "generics",
+      "pattern-matching",
+      "option"
+    ],
+    "invariant": "Some returns its payload unchanged, while None returns the default of the same concrete T.",
+    "approach": "Exhaustively match on the variant; no sentinel or type conversion is needed.",
+    "pitfalls": [
+      "Return the fallback unconditionally.",
+      "Treat zero, false or an empty string as missing."
+    ],
+    "boundary_reason": "Present falsy values and distinct fallback values test that absence is a separate variant.",
+    "usage": "Public training candidate; explanations and tests are not a private evaluation benchmark."
+  }
 }
