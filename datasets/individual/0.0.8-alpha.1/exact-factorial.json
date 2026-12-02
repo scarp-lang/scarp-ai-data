@@ -172,5 +172,20 @@
         "stderr": ""
       }
     }
-  ]
+  ],
+  "learning": {
+    "concepts": [
+      "bigint",
+      "loops",
+      "result"
+    ],
+    "invariant": "For accepted inputs, the result is exactly the product of integers from 1 through n; 0! is one.",
+    "approach": "Reject invalid inputs before looping and keep the accumulator as bigint.",
+    "pitfalls": [
+      "Stop before multiplying by n.",
+      "Use a fixed-width integer accumulator or initialize it to zero."
+    ],
+    "boundary_reason": "0, 1, 20, 21 and 100 test the empty product, fixed-width overflow boundary and upper limit.",
+    "usage": "Public training candidate; explanations and tests are not a private evaluation benchmark."
+  }
 }

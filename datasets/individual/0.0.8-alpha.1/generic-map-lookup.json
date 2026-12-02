@@ -229,5 +229,20 @@
         "stderr": ""
       }
     }
-  ]
+  ],
+  "learning": {
+    "concepts": [
+      "generics",
+      "MapKey",
+      "option"
+    ],
+    "invariant": "The return type is option<V> for every allowed K; presence is independent of the payload.",
+    "approach": "Use one MapKey-constrained generic function and let the compiler retain the concrete value type.",
+    "pitfalls": [
+      "Return None for existing entries.",
+      "Convert keys or values to strings, losing nominal types."
+    ],
+    "boundary_reason": "Boolean false keys, empty strings, Unicode and case-sensitive keys expose truthiness and conversion errors.",
+    "usage": "Public training candidate; explanations and tests are not a private evaluation benchmark."
+  }
 }

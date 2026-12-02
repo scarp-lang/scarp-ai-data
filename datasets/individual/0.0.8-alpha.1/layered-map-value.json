@@ -223,5 +223,20 @@
         "stderr": ""
       }
     }
-  ]
+  ],
+  "learning": {
+    "concepts": [
+      "maps",
+      "precedence",
+      "option"
+    ],
+    "invariant": "Primary entries override secondary entries even when their values are zero or negative.",
+    "approach": "Check key presence before selecting the primary map; use secondary only when primary is absent.",
+    "pitfalls": [
+      "Reverse precedence.",
+      "Use a default value to infer whether an entry exists."
+    ],
+    "boundary_reason": "Overlapping keys, primary zero, missing keys and empty maps distinguish presence from value.",
+    "usage": "Public training candidate; explanations and tests are not a private evaluation benchmark."
+  }
 }

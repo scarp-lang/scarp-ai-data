@@ -189,5 +189,20 @@
         "stderr": ""
       }
     }
-  ]
+  ],
+  "learning": {
+    "concepts": [
+      "fixed-arrays",
+      "persistent-update",
+      "bounds"
+    ],
+    "invariant": "Successful replacement retains length three and every nonselected element; invalid indices return None.",
+    "approach": "Check both bounds before calling array_set; wrap the new persistent array in Some.",
+    "pitfalls": [
+      "Return the original array without updating the selected element.",
+      "Clamp invalid indices or modify more than one element."
+    ],
+    "boundary_reason": "Indices at both signed extrema and no-op replacements distinguish validity from whether values change.",
+    "usage": "Public training candidate; explanations and tests are not a private evaluation benchmark."
+  }
 }

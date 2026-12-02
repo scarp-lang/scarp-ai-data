@@ -558,5 +558,20 @@
         "stderr": ""
       }
     }
-  ]
+  ],
+  "learning": {
+    "concepts": [
+      "collections",
+      "option",
+      "zero-based-indexing"
+    ],
+    "invariant": "Some is returned exactly for an in-range zero-based index; the payload equals that element and the original list is unchanged.",
+    "approach": "Delegate to the typed list_get primitive. Match on the option rather than deriving presence from the payload.",
+    "pitfalls": [
+      "Use index zero regardless of the requested position.",
+      "Interpret negative indices as offsets or use zero as an absence sentinel."
+    ],
+    "boundary_reason": "Empty lists, signed index extrema and present zero separate invalid positions from valid integer values.",
+    "usage": "Public training candidate; explanations and tests are not a private evaluation benchmark."
+  }
 }

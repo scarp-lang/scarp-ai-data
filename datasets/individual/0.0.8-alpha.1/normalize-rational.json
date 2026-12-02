@@ -184,5 +184,20 @@
         "stderr": ""
       }
     }
-  ]
+  ],
+  "learning": {
+    "concepts": [
+      "gcd",
+      "exact-arithmetic",
+      "result"
+    ],
+    "invariant": "On success the denominator is positive, gcd(abs(n),d)=1 and cross-products preserve the exact input ratio.",
+    "approach": "Reject zero denominators, divide by the positive gcd and normalize the sign.",
+    "pitfalls": [
+      "Preserve the original unreduced numerator and denominator.",
+      "Leave a negative denominator or round through floating point."
+    ],
+    "boundary_reason": "Zero numerators, negative denominators and coprime inputs exercise canonical representation.",
+    "usage": "Public training candidate; explanations and tests are not a private evaluation benchmark."
+  }
 }

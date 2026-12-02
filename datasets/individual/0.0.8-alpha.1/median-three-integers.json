@@ -219,5 +219,20 @@
         "stderr": ""
       }
     }
-  ]
+  ],
+  "learning": {
+    "concepts": [
+      "comparisons",
+      "overflow-avoidance",
+      "median"
+    ],
+    "invariant": "The answer is one of the inputs with at least two inputs no greater and two no smaller, counting duplicates.",
+    "approach": "Select the middle value by comparisons without computing sums or products.",
+    "pitfalls": [
+      "Assume the middle argument is the median.",
+      "Use addition-based formulas that overflow at signed integer limits."
+    ],
+    "boundary_reason": "All six orderings, duplicate extrema and mixed signs test order independence without overflow.",
+    "usage": "Public training candidate; explanations and tests are not a private evaluation benchmark."
+  }
 }
