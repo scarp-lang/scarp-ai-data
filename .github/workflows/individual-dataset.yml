@@ -1,0 +1,33 @@
+name: Individual dataset qualification
+on:
+  pull_request:
+    paths:
+      - 'datasets/individual/**'
+      - 'tools/check_individual_lookup.py'
+      - '.github/workflows/individual-dataset.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'datasets/individual/**'
+      - 'tools/check_individual_lookup.py'
+      - '.github/workflows/individual-dataset.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tools/check_individual_lookup.py --live
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: individual-safe-list-index-report
+          path: reports/individual-safe-list-index.json
+          if-no-files-found: warn
+          retention-days: 30

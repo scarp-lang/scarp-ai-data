@@ -1,0 +1,562 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-safe-list-index",
+  "title": "Safe zero-based lookup in a dynamic integer list",
+  "difficulty": "beginner",
+  "intended_use": "curated_training_candidate",
+  "contract": "Given a dynamic list containing 0 to 64 signed 64-bit integers and any signed 64-bit index, return Some(xs[index]) precisely when 0 <= index < list length. Otherwise return None. Use the native list_get operation. Preserve the input list. Never clamp, wrap, treat negative indices as Python-style offsets, substitute a default, or confuse present zero or negative values with absence. The return type must be option<integer>.",
+  "signature": "pure funcra safe_at(xs: list<integer>, index: integer) -> option<integer>",
+  "reference": "pure funcra safe_at(xs: list<integer>, index: integer) -> option<integer> {\n    return list_get(xs, index);\n}\n",
+  "explanation": "list_get returns the canonical option payload type rather than trapping for an invalid index. Some(0) and Some(negative integer) are valid successes. Match Some(v) and None explicitly; the function needs neither a sentinel value nor an unchecked indexing expression.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/v008_collection_lookup.rs"
+    ],
+    "oracle": "tools/check_individual_lookup.py:expected_output"
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "empty_zero",
+      "arguments": {
+        "xs": [],
+        "index": "0"
+      },
+      "harness": "bind original = [list: <integer>];\nbind answer: option<integer> = safe_at(original, 0);\nassert(original == [list: <integer>]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "empty_negative",
+      "arguments": {
+        "xs": [],
+        "index": "-1"
+      },
+      "harness": "bind original = [list: <integer>];\nbind answer: option<integer> = safe_at(original, -1);\nassert(original == [list: <integer>]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "empty_max",
+      "arguments": {
+        "xs": [],
+        "index": "9223372036854775807"
+      },
+      "harness": "bind original = [list: <integer>];\nbind answer: option<integer> = safe_at(original, 9223372036854775807);\nassert(original == [list: <integer>]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "single_zero",
+      "arguments": {
+        "xs": [
+          "0"
+        ],
+        "index": "0"
+      },
+      "harness": "bind original = [list: 0];\nbind answer: option<integer> = safe_at(original, 0);\nassert(original == [list: 0]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "single_negative",
+      "arguments": {
+        "xs": [
+          "-9"
+        ],
+        "index": "0"
+      },
+      "harness": "bind original = [list: -9];\nbind answer: option<integer> = safe_at(original, 0);\nassert(original == [list: -9]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some -9\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "single_past",
+      "arguments": {
+        "xs": [
+          "8"
+        ],
+        "index": "1"
+      },
+      "harness": "bind original = [list: 8];\nbind answer: option<integer> = safe_at(original, 1);\nassert(original == [list: 8]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "first",
+      "arguments": {
+        "xs": [
+          "17",
+          "0",
+          "-8",
+          "17"
+        ],
+        "index": "0"
+      },
+      "harness": "bind original = [list: 17, 0, -8, 17];\nbind answer: option<integer> = safe_at(original, 0);\nassert(original == [list: 17, 0, -8, 17]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "interior_zero",
+      "arguments": {
+        "xs": [
+          "17",
+          "0",
+          "-8",
+          "17"
+        ],
+        "index": "1"
+      },
+      "harness": "bind original = [list: 17, 0, -8, 17];\nbind answer: option<integer> = safe_at(original, 1);\nassert(original == [list: 17, 0, -8, 17]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "interior_negative",
+      "arguments": {
+        "xs": [
+          "17",
+          "0",
+          "-8",
+          "17"
+        ],
+        "index": "2"
+      },
+      "harness": "bind original = [list: 17, 0, -8, 17];\nbind answer: option<integer> = safe_at(original, 2);\nassert(original == [list: 17, 0, -8, 17]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some -8\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "last_duplicate",
+      "arguments": {
+        "xs": [
+          "17",
+          "0",
+          "-8",
+          "17"
+        ],
+        "index": "3"
+      },
+      "harness": "bind original = [list: 17, 0, -8, 17];\nbind answer: option<integer> = safe_at(original, 3);\nassert(original == [list: 17, 0, -8, 17]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "past_end",
+      "arguments": {
+        "xs": [
+          "17",
+          "0",
+          "-8",
+          "17"
+        ],
+        "index": "4"
+      },
+      "harness": "bind original = [list: 17, 0, -8, 17];\nbind answer: option<integer> = safe_at(original, 4);\nassert(original == [list: 17, 0, -8, 17]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_one",
+      "arguments": {
+        "xs": [
+          "17",
+          "0",
+          "-8",
+          "17"
+        ],
+        "index": "-1"
+      },
+      "harness": "bind original = [list: 17, 0, -8, 17];\nbind answer: option<integer> = safe_at(original, -1);\nassert(original == [list: 17, 0, -8, 17]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "minimum_index",
+      "arguments": {
+        "xs": [
+          "17",
+          "0",
+          "-8",
+          "17"
+        ],
+        "index": "-9223372036854775808"
+      },
+      "harness": "bind original = [list: 17, 0, -8, 17];\nbind answer: option<integer> = safe_at(original, -9223372036854775808);\nassert(original == [list: 17, 0, -8, 17]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "maximum_index",
+      "arguments": {
+        "xs": [
+          "17",
+          "0",
+          "-8",
+          "17"
+        ],
+        "index": "9223372036854775807"
+      },
+      "harness": "bind original = [list: 17, 0, -8, 17];\nbind answer: option<integer> = safe_at(original, 9223372036854775807);\nassert(original == [list: 17, 0, -8, 17]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "minimum_payload",
+      "arguments": {
+        "xs": [
+          "-9223372036854775808",
+          "9223372036854775807"
+        ],
+        "index": "0"
+      },
+      "harness": "bind original = [list: -9223372036854775808, 9223372036854775807];\nbind answer: option<integer> = safe_at(original, 0);\nassert(original == [list: -9223372036854775808, 9223372036854775807]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some -9223372036854775808\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "maximum_payload",
+      "arguments": {
+        "xs": [
+          "-9223372036854775808",
+          "9223372036854775807"
+        ],
+        "index": "1"
+      },
+      "harness": "bind original = [list: -9223372036854775808, 9223372036854775807];\nbind answer: option<integer> = safe_at(original, 1);\nassert(original == [list: -9223372036854775808, 9223372036854775807]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 9223372036854775807\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "long_first",
+      "arguments": {
+        "xs": [
+          "-70",
+          "-67",
+          "-64",
+          "-61",
+          "-58",
+          "-55",
+          "-52",
+          "-49",
+          "-46",
+          "-43",
+          "-40",
+          "-37",
+          "-34",
+          "-31",
+          "-28",
+          "-25",
+          "-22",
+          "-19",
+          "-16",
+          "-13",
+          "-10",
+          "-7",
+          "-4",
+          "-1",
+          "2",
+          "5",
+          "8",
+          "11",
+          "14",
+          "17",
+          "20",
+          "23",
+          "26",
+          "29",
+          "32",
+          "35",
+          "38",
+          "41",
+          "44",
+          "47",
+          "50",
+          "53",
+          "56",
+          "59",
+          "62",
+          "65",
+          "68",
+          "71",
+          "74",
+          "77",
+          "80",
+          "83",
+          "86",
+          "89",
+          "92",
+          "95",
+          "98",
+          "101",
+          "104",
+          "107",
+          "110",
+          "113",
+          "116",
+          "119"
+        ],
+        "index": "0"
+      },
+      "harness": "bind original = [list: -70, -67, -64, -61, -58, -55, -52, -49, -46, -43, -40, -37, -34, -31, -28, -25, -22, -19, -16, -13, -10, -7, -4, -1, 2, 5, 8, 11, 14, 17, 20, 23, 26, 29, 32, 35, 38, 41, 44, 47, 50, 53, 56, 59, 62, 65, 68, 71, 74, 77, 80, 83, 86, 89, 92, 95, 98, 101, 104, 107, 110, 113, 116, 119];\nbind answer: option<integer> = safe_at(original, 0);\nassert(original == [list: -70, -67, -64, -61, -58, -55, -52, -49, -46, -43, -40, -37, -34, -31, -28, -25, -22, -19, -16, -13, -10, -7, -4, -1, 2, 5, 8, 11, 14, 17, 20, 23, 26, 29, 32, 35, 38, 41, 44, 47, 50, 53, 56, 59, 62, 65, 68, 71, 74, 77, 80, 83, 86, 89, 92, 95, 98, 101, 104, 107, 110, 113, 116, 119]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some -70\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "long_last",
+      "arguments": {
+        "xs": [
+          "-70",
+          "-67",
+          "-64",
+          "-61",
+          "-58",
+          "-55",
+          "-52",
+          "-49",
+          "-46",
+          "-43",
+          "-40",
+          "-37",
+          "-34",
+          "-31",
+          "-28",
+          "-25",
+          "-22",
+          "-19",
+          "-16",
+          "-13",
+          "-10",
+          "-7",
+          "-4",
+          "-1",
+          "2",
+          "5",
+          "8",
+          "11",
+          "14",
+          "17",
+          "20",
+          "23",
+          "26",
+          "29",
+          "32",
+          "35",
+          "38",
+          "41",
+          "44",
+          "47",
+          "50",
+          "53",
+          "56",
+          "59",
+          "62",
+          "65",
+          "68",
+          "71",
+          "74",
+          "77",
+          "80",
+          "83",
+          "86",
+          "89",
+          "92",
+          "95",
+          "98",
+          "101",
+          "104",
+          "107",
+          "110",
+          "113",
+          "116",
+          "119"
+        ],
+        "index": "63"
+      },
+      "harness": "bind original = [list: -70, -67, -64, -61, -58, -55, -52, -49, -46, -43, -40, -37, -34, -31, -28, -25, -22, -19, -16, -13, -10, -7, -4, -1, 2, 5, 8, 11, 14, 17, 20, 23, 26, 29, 32, 35, 38, 41, 44, 47, 50, 53, 56, 59, 62, 65, 68, 71, 74, 77, 80, 83, 86, 89, 92, 95, 98, 101, 104, 107, 110, 113, 116, 119];\nbind answer: option<integer> = safe_at(original, 63);\nassert(original == [list: -70, -67, -64, -61, -58, -55, -52, -49, -46, -43, -40, -37, -34, -31, -28, -25, -22, -19, -16, -13, -10, -7, -4, -1, 2, 5, 8, 11, 14, 17, 20, 23, 26, 29, 32, 35, 38, 41, 44, 47, 50, 53, 56, 59, 62, 65, 68, 71, 74, 77, 80, 83, 86, 89, 92, 95, 98, 101, 104, 107, 110, 113, 116, 119]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 119\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "long_past",
+      "arguments": {
+        "xs": [
+          "-70",
+          "-67",
+          "-64",
+          "-61",
+          "-58",
+          "-55",
+          "-52",
+          "-49",
+          "-46",
+          "-43",
+          "-40",
+          "-37",
+          "-34",
+          "-31",
+          "-28",
+          "-25",
+          "-22",
+          "-19",
+          "-16",
+          "-13",
+          "-10",
+          "-7",
+          "-4",
+          "-1",
+          "2",
+          "5",
+          "8",
+          "11",
+          "14",
+          "17",
+          "20",
+          "23",
+          "26",
+          "29",
+          "32",
+          "35",
+          "38",
+          "41",
+          "44",
+          "47",
+          "50",
+          "53",
+          "56",
+          "59",
+          "62",
+          "65",
+          "68",
+          "71",
+          "74",
+          "77",
+          "80",
+          "83",
+          "86",
+          "89",
+          "92",
+          "95",
+          "98",
+          "101",
+          "104",
+          "107",
+          "110",
+          "113",
+          "116",
+          "119"
+        ],
+        "index": "64"
+      },
+      "harness": "bind original = [list: -70, -67, -64, -61, -58, -55, -52, -49, -46, -43, -40, -37, -34, -31, -28, -25, -22, -19, -16, -13, -10, -7, -4, -1, 2, 5, 8, 11, 14, 17, 20, 23, 26, 29, 32, 35, 38, 41, 44, 47, 50, 53, 56, 59, 62, 65, 68, 71, 74, 77, 80, 83, 86, 89, 92, 95, 98, 101, 104, 107, 110, 113, 116, 119];\nbind answer: option<integer> = safe_at(original, 64);\nassert(original == [list: -70, -67, -64, -61, -58, -55, -52, -49, -46, -43, -40, -37, -34, -31, -28, -25, -22, -19, -16, -13, -10, -7, -4, -1, 2, 5, 8, 11, 14, 17, 20, 23, 26, 29, 32, 35, 38, 41, 44, 47, 50, 53, 56, 59, 62, 65, 68, 71, 74, 77, 80, 83, 86, 89, 92, 95, 98, 101, 104, 107, 110, 113, 116, 119]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "shifted",
+      "arguments": {
+        "xs": [
+          "99",
+          "17",
+          "0",
+          "-8",
+          "17"
+        ],
+        "index": "3"
+      },
+      "harness": "bind original = [list: 99, 17, 0, -8, 17];\nbind answer: option<integer> = safe_at(original, 3);\nassert(original == [list: 99, 17, 0, -8, 17]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some -8\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "appended",
+      "arguments": {
+        "xs": [
+          "17",
+          "0",
+          "-8",
+          "17",
+          "66"
+        ],
+        "index": "4"
+      },
+      "harness": "bind original = [list: 17, 0, -8, 17, 66];\nbind answer: option<integer> = safe_at(original, 4);\nassert(original == [list: 17, 0, -8, 17, 66]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 66\n",
+        "stderr": ""
+      }
+    }
+  ]
+}
