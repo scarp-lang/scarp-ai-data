@@ -44,6 +44,20 @@ class PublishTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             publish(hub, hub.download, self.card)
         self.assertFalse(hub.uploads)
+    def test_metadata_only_card_preserved(self):
+        for metadata in (b"---\n---\n", b"---\nlicense: apache-2.0\n---\n"):
+            with self.subTest(metadata=metadata):
+                hub = FakeHub(metadata)
+                self.assertEqual(publish(hub, hub.download, self.card), ("new", "published and verified"))
+                self.assertEqual(hub.contents["new"], metadata + self.card)
+                current = FakeHub(metadata + self.card)
+                self.assertEqual(publish(current, current.download, self.card), ("old", "already current"))
+                self.assertFalse(current.uploads)
+    def test_metadata_and_unmanaged_body_preserved(self):
+        hub = FakeHub(b"---\nlicense: apache-2.0\n---\n# Existing content\n")
+        with self.assertRaises(ValueError):
+            publish(hub, hub.download, self.card)
+        self.assertFalse(hub.uploads)
     def test_remote_mismatch_rejected(self):
         hub = FakeHub()
         with self.assertRaises(ValueError):
