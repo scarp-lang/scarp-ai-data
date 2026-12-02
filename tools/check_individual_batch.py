@@ -12,6 +12,7 @@ from fractions import Fraction
 from pathlib import Path
 from check_individual_lookup import check as check_first, no_duplicates, require
 from individual_quality import render_harness, validate_learning, mutations
+from individual_properties import run_properties, verify_properties
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "datasets/individual/0.0.8-alpha.1"
@@ -169,13 +170,16 @@ def live_many(rows):
                 killed = actual["exit_code"] == 0 and actual["stderr"] == "" and actual["stdout"] != case["expected"]["stdout"]
                 mutation_reports.append({"task":data["id"], "mutant":name, "case":case["id"], "expected":case["expected"], "actual":actual, "behaviorally_rejected":killed})
                 print(f'{data["id"]}/{name}: {"rejected" if killed else "NOT rejected"}')
-        report = {"mutations":mutation_reports, "compiler":pin, "binary_sha256":hashlib.sha256(binary.read_bytes()).hexdigest(),
+        property_reports = run_properties(all_rows, expected_output, execute, args)
+        report = {"properties":property_reports, "mutations":mutation_reports, "compiler":pin, "binary_sha256":hashlib.sha256(binary.read_bytes()).hexdigest(),
                   "image":image, "version_output":version, "tasks":reports}
         out = ROOT / "reports" / "individual-batch-002-010.json"
         out.parent.mkdir(exist_ok=True)
         out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         require(all(r["passed"] for task in reports for r in task["results"]), "one or more compiler cases failed")
         require(all(r["behaviorally_rejected"] for r in mutation_reports), "one or more mutants not behaviorally rejected")
+        verified_count = verify_properties(all_rows, property_reports, expected_output)
+        print(f"{verified_count} generated property cases verified against reproducible source and argument hashes")
         print(f'{len(mutation_reports)}/{len(mutation_reports)} incorrect implementations behaviorally rejected')
         print(f'{len(reports)} tasks, {sum(len(t["results"]) for t in reports)} live cases passed')
 
