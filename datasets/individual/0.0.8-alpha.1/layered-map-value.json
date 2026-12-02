@@ -1,0 +1,227 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-layered-map-value",
+  "title": "Resolve a layered integer configuration",
+  "difficulty": "intermediate",
+  "intended_use": "curated_training_candidate",
+  "contract": "Look up key in primary and secondary string-to-integer maps. Return the primary value if present; otherwise the secondary value if present; otherwise None. A present zero or negative value must not trigger fallback. Preserve both maps. Keys are case-sensitive and unique within each map.",
+  "signature": "pure funcra layered(primary: map<string, integer>, secondary: map<string, integer>, key: string) -> option<integer>",
+  "reference": "pure funcra layered(primary: map<string, integer>, secondary: map<string, integer>, key: string) -> option<integer> {\n    if map_contains(primary, key) { return map_get(primary, key); }\n    return map_get(secondary, key);\n}\n",
+  "explanation": "Presence is tested independently of the integer payload. This models configuration precedence rather than arithmetic truthiness.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/v008_collection_lookup.rs",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/persistent_maps.srp"
+    ],
+    "oracle": "tools/check_individual_batch.py:expected_output"
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "both",
+      "arguments": {
+        "p": [
+          [
+            "x",
+            5
+          ]
+        ],
+        "s": [
+          [
+            "x",
+            9
+          ]
+        ],
+        "key": "x"
+      },
+      "harness": "bind p = [map: \"x\": 5];\nbind s = [map: \"x\": 9];\nbind answer: option<integer> = layered(p, s, \"x\");\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\nassert(p == [map: \"x\": 5]);\nassert(s == [map: \"x\": 9]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 5\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero",
+      "arguments": {
+        "p": [
+          [
+            "x",
+            0
+          ]
+        ],
+        "s": [
+          [
+            "x",
+            9
+          ]
+        ],
+        "key": "x"
+      },
+      "harness": "bind p = [map: \"x\": 0];\nbind s = [map: \"x\": 9];\nbind answer: option<integer> = layered(p, s, \"x\");\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\nassert(p == [map: \"x\": 0]);\nassert(s == [map: \"x\": 9]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative",
+      "arguments": {
+        "p": [
+          [
+            "x",
+            -2
+          ]
+        ],
+        "s": [
+          [
+            "x",
+            9
+          ]
+        ],
+        "key": "x"
+      },
+      "harness": "bind p = [map: \"x\": -2];\nbind s = [map: \"x\": 9];\nbind answer: option<integer> = layered(p, s, \"x\");\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\nassert(p == [map: \"x\": -2]);\nassert(s == [map: \"x\": 9]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some -2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "secondary",
+      "arguments": {
+        "p": [
+          [
+            "y",
+            5
+          ]
+        ],
+        "s": [
+          [
+            "x",
+            9
+          ]
+        ],
+        "key": "x"
+      },
+      "harness": "bind p = [map: \"y\": 5];\nbind s = [map: \"x\": 9];\nbind answer: option<integer> = layered(p, s, \"x\");\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\nassert(p == [map: \"y\": 5]);\nassert(s == [map: \"x\": 9]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 9\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "primary_only",
+      "arguments": {
+        "p": [
+          [
+            "x",
+            5
+          ]
+        ],
+        "s": [],
+        "key": "x"
+      },
+      "harness": "bind p = [map: \"x\": 5];\nbind s = [map: <string, integer>];\nbind answer: option<integer> = layered(p, s, \"x\");\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\nassert(p == [map: \"x\": 5]);\nassert(s == [map: <string, integer>]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 5\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "missing",
+      "arguments": {
+        "p": [
+          [
+            "y",
+            5
+          ]
+        ],
+        "s": [
+          [
+            "z",
+            9
+          ]
+        ],
+        "key": "x"
+      },
+      "harness": "bind p = [map: \"y\": 5];\nbind s = [map: \"z\": 9];\nbind answer: option<integer> = layered(p, s, \"x\");\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\nassert(p == [map: \"y\": 5]);\nassert(s == [map: \"z\": 9]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "empty",
+      "arguments": {
+        "p": [],
+        "s": [],
+        "key": "x"
+      },
+      "harness": "bind p = [map: <string, integer>];\nbind s = [map: <string, integer>];\nbind answer: option<integer> = layered(p, s, \"x\");\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\nassert(p == [map: <string, integer>]);\nassert(s == [map: <string, integer>]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "case_sensitive",
+      "arguments": {
+        "p": [
+          [
+            "X",
+            5
+          ]
+        ],
+        "s": [
+          [
+            "x",
+            0
+          ]
+        ],
+        "key": "x"
+      },
+      "harness": "bind p = [map: \"X\": 5];\nbind s = [map: \"x\": 0];\nbind answer: option<integer> = layered(p, s, \"x\");\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\nassert(p == [map: \"X\": 5]);\nassert(s == [map: \"x\": 0]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "empty_key",
+      "arguments": {
+        "p": [],
+        "s": [
+          [
+            "",
+            -1
+          ]
+        ],
+        "key": ""
+      },
+      "harness": "bind p = [map: <string, integer>];\nbind s = [map: \"\": -1];\nbind answer: option<integer> = layered(p, s, \"\");\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\nassert(p == [map: <string, integer>]);\nassert(s == [map: \"\": -1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some -1\n",
+        "stderr": ""
+      }
+    }
+  ]
+}

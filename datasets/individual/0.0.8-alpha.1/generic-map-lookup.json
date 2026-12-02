@@ -1,0 +1,233 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-generic-map-lookup",
+  "title": "Generic map lookup with nominal Option payloads",
+  "difficulty": "advanced",
+  "intended_use": "curated_training_candidate",
+  "contract": "Implement a single generic pure function for integer, boolean and string keys under MapKey, with integer, boolean or string payloads. Return Some of the unchanged value for an existing key, including false, zero or an empty string, and None only for an absent key. Input keys are unique; do not convert keys or values to text.",
+  "signature": "pure funcra fetch_value<K: MapKey, V>(items: map<K, V>, key: K) -> option<V>",
+  "reference": "pure funcra fetch_value<K: MapKey, V>(items: map<K, V>, key: K) -> option<V> {\n    return map_get(items, key);\n}\n",
+  "explanation": "MapKey restricts admissible key types without erasing the value type. The type annotation in each harness checks the exact specialized option type.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/v008_collection_lookup.rs"
+    ],
+    "oracle": "tools/check_individual_batch.py:expected_output"
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "integer_hit",
+      "arguments": {
+        "k": "integer",
+        "v": "string",
+        "xs": [
+          [
+            7,
+            "seven"
+          ],
+          [
+            -2,
+            "minus"
+          ]
+        ],
+        "key": 7
+      },
+      "harness": "bind answer: option<string> = fetch_value([map: 7: \"seven\", -2: \"minus\"], 7);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some seven\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "integer_miss",
+      "arguments": {
+        "k": "integer",
+        "v": "string",
+        "xs": [
+          [
+            7,
+            "seven"
+          ]
+        ],
+        "key": 0
+      },
+      "harness": "bind answer: option<string> = fetch_value([map: 7: \"seven\"], 0);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "boolean_false_key",
+      "arguments": {
+        "k": "boolean",
+        "v": "integer",
+        "xs": [
+          [
+            false,
+            0
+          ],
+          [
+            true,
+            9
+          ]
+        ],
+        "key": false
+      },
+      "harness": "bind answer: option<integer> = fetch_value([map: false: 0, true: 9], false);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "boolean_missing",
+      "arguments": {
+        "k": "boolean",
+        "v": "integer",
+        "xs": [
+          [
+            false,
+            0
+          ]
+        ],
+        "key": true
+      },
+      "harness": "bind answer: option<integer> = fetch_value([map: false: 0], true);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "string_false",
+      "arguments": {
+        "k": "string",
+        "v": "boolean",
+        "xs": [
+          [
+            "ready",
+            false
+          ]
+        ],
+        "key": "ready"
+      },
+      "harness": "bind answer: option<boolean> = fetch_value([map: \"ready\": false], \"ready\");\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some false\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "string_true",
+      "arguments": {
+        "k": "string",
+        "v": "boolean",
+        "xs": [
+          [
+            "ready",
+            true
+          ]
+        ],
+        "key": "ready"
+      },
+      "harness": "bind answer: option<boolean> = fetch_value([map: \"ready\": true], \"ready\");\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some true\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "string_empty",
+      "arguments": {
+        "k": "string",
+        "v": "string",
+        "xs": [
+          [
+            "",
+            ""
+          ]
+        ],
+        "key": ""
+      },
+      "harness": "bind answer: option<string> = fetch_value([map: \"\": \"\"], \"\");\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some \n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "case_sensitive",
+      "arguments": {
+        "k": "string",
+        "v": "integer",
+        "xs": [
+          [
+            "Key",
+            2
+          ]
+        ],
+        "key": "key"
+      },
+      "harness": "bind answer: option<integer> = fetch_value([map: \"Key\": 2], \"key\");\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "unicode",
+      "arguments": {
+        "k": "string",
+        "v": "integer",
+        "xs": [
+          [
+            "नमस्ते",
+            -7
+          ]
+        ],
+        "key": "नमस्ते"
+      },
+      "harness": "bind answer: option<integer> = fetch_value([map: \"नमस्ते\": -7], \"नमस्ते\");\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some -7\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "typed_empty",
+      "arguments": {
+        "k": "boolean",
+        "v": "integer",
+        "xs": [],
+        "key": false
+      },
+      "harness": "bind answer: option<integer> = fetch_value([map: <boolean, integer>], false);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    }
+  ]
+}
