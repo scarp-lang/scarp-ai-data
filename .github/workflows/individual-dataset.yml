@@ -7,6 +7,8 @@ on:
       - 'tools/check_individual_batch.py'
       - 'tools/individual_quality.py'
       - 'tools/test_individual_quality.py'
+      - 'tools/individual_properties.py'
+      - 'tools/test_individual_properties.py'
       - '.github/workflows/individual-dataset.yml'
   push:
     branches: [main]
@@ -16,6 +18,8 @@ on:
       - 'tools/check_individual_batch.py'
       - 'tools/individual_quality.py'
       - 'tools/test_individual_quality.py'
+      - 'tools/individual_properties.py'
+      - 'tools/test_individual_properties.py'
       - '.github/workflows/individual-dataset.yml'
   workflow_dispatch:
 permissions:
@@ -29,7 +33,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m unittest discover -s tools -p 'test_individual_quality.py' -v
+      - run: python -m unittest discover -s tools -p 'test_individual_*.py' -v
       - run: python tools/check_individual_lookup.py --live
       - run: python tools/check_individual_batch.py --live
       - uses: actions/upload-artifact@v4
