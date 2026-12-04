@@ -7,7 +7,7 @@ from collections import Counter
 from pathlib import Path
 from .core import LOCK, HEX, canonical, digest, check_all, file_hash, read_jsonl, write_jsonl
 
-SPLITS = ('train', 'validation', 'test')
+from .snapshot_layout import SPLITS, verify_layout, verify_manifest_shape
 REVISION = re.compile(r'v[1-9][0-9]*(?:\.[0-9]+){0,2}\Z')
 LICENSES = {'Apache-2.0', 'MIT', 'CC0-1.0', 'CC-BY-4.0', 'BSD-2-Clause', 'BSD-3-Clause'}
 
@@ -52,7 +52,8 @@ def review_template(candidate, destination):
 
 def verify_evidence(records, source_hash, report, review):
     ids = {r['id'] for r in records}
-    if report.get('schema_version') != 1 or report.get('input_sha256') != source_hash:
+    if (not isinstance(report, dict) or type(report.get('schema_version')) is not int
+            or report['schema_version'] != 1 or report.get('input_sha256') != source_hash):
         raise ValueError('validation evidence does not match candidate bytes')
     a = report.get('compiler', {})
     if (a.get('compiler') != {k: LOCK[k] for k in ('version', 'commit')}
@@ -63,14 +64,17 @@ def verify_evidence(records, source_hash, report, review):
     results = report.get('results', [])
     if not isinstance(results, list) or len(results) != len(ids):
         raise ValueError('incomplete validation evidence')
+    if any(not isinstance(r, dict) or not isinstance(r.get('id'), str) for r in results):
+        raise ValueError('malformed validation result')
     by_id = {r['id']: r for r in results}
-    if set(by_id) != ids or report.get('counts') != {'pass': len(ids)}:
+    if set(by_id) != ids or canonical(report.get('counts')) != canonical({'pass': len(ids)}):
         raise ValueError('not all candidates passed exactly once')
     for r in records:
         result = by_id[r['id']]
         if result.get('status') != 'pass' or canonical(result.get('actual')) != canonical(r['expected']) or canonical(result.get('expected')) != canonical(r['expected']):
             raise ValueError('incorrect validation result: ' + r['id'])
-    if (review.get('schema_version') != 1 or review.get('input_sha256') != source_hash
+    if (not isinstance(review, dict) or type(review.get('schema_version')) is not int
+            or review['schema_version'] != 1 or review.get('input_sha256') != source_hash
             or not isinstance(review.get('reviewer'), str) or not review['reviewer'].strip()):
         raise ValueError('missing human review or stale review')
     approvals = review.get('records', {})
@@ -136,6 +140,7 @@ def build(candidate, report_path, review_path, revision, destination):
                     'candidate_sha256': source_hash, 'records': len(records), 'splits': dict(counts),
                     'licenses': dict(Counter(item['license'] for item in approvals.values())), 'files': files}
         write_object(tmp/'manifest.json', manifest)
+        verify_snapshot(tmp)
         if destination.exists() or destination.is_symlink():
             raise FileExistsError(destination)
         tmp.rename(destination)
@@ -147,10 +152,9 @@ def build(candidate, report_path, review_path, revision, destination):
 
 def verify_snapshot(path):
     path = Path(path)
+    verify_layout(path)
     m = read_object(path/'manifest.json')
-    allowed = {'README.md', 'evidence/validation.json', 'evidence/review.json', *(f'data/{s}.jsonl' for s in SPLITS)}
-    if m.get('schema_version') != 1 or set(m.get('files', {})) != allowed:
-        raise ValueError('unexpected snapshot files')
+    verify_manifest_shape(m)
     for name, info in m['files'].items():
         file = path/name
         if file.is_symlink() or not file.is_file() or file_hash(file) != info.get('sha256'):
@@ -182,4 +186,5 @@ def verify_snapshot(path):
     verify_evidence(original, m['candidate_sha256'], report, review)
     if m['compiler'] != report['compiler'] or m['licenses'] != dict(Counter(r['license'] for r in rows)):
         raise ValueError('manifest metadata mismatch')
+    verify_layout(path)
     return m

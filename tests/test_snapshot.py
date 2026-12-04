@@ -98,4 +98,43 @@ class SnapshotTests(unittest.TestCase):
     def test_id_is_independent_of_compiler_and_expected(self):
         r=copy.deepcopy(self.records[0]); r['compiler']['version']='future'; r['expected']['stdout']='corrected'; self.assertEqual(identity(r),self.records[0]['id'])
 
+    def test_snapshot_unlisted_payload_rejected_before_export(self):
+        self.build()
+        (self.out / 'extra.jsonl').write_text('unreviewed', encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'unexpected snapshot file'):
+            verify_snapshot(self.out)
+        with self.assertRaises(ValueError):
+            export_training(self.out, self.root / 'sft')
+        self.assertFalse((self.root / 'sft').exists())
+
+    def test_snapshot_boolean_manifest_schema_rejected(self):
+        self.build()
+        p = self.out / 'manifest.json'; m = read_object(p)
+        m['schema_version'] = True; write_object(p, m)
+        with self.assertRaisesRegex(ValueError, 'manifest fields or schema'):
+            verify_snapshot(self.out)
+
+    def test_snapshot_boolean_evidence_schema_rejected(self):
+        self.evidence['schema_version'] = True; self.reject()
+
+    def test_snapshot_boolean_review_schema_rejected(self):
+        self.approval['schema_version'] = True; self.reject()
+
+    def test_snapshot_float_report_count_rejected(self):
+        self.evidence['counts']['pass'] = float(len(self.records)); self.reject()
+
+    def test_snapshot_malformed_result_rejected(self):
+        self.evidence['results'][0] = None; self.reject()
+
+    def test_snapshot_linked_data_directory_rejected(self):
+        self.build()
+        source = self.out / 'data'; target = self.root / 'external-data'
+        source.rename(target)
+        try:
+            source.symlink_to(target, target_is_directory=True)
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(f'links unavailable: {exc}')
+        with self.assertRaisesRegex(ValueError, 'linked snapshot path'):
+            verify_snapshot(self.out)
+
 if __name__=='__main__': unittest.main()
