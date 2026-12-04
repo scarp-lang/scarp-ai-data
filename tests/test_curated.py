@@ -32,7 +32,7 @@ class CuratedTests(unittest.TestCase):
         rows,h=curated.read(curated.DEFAULT)
         self.assertEqual(rows,self.rows)
         self.assertEqual(h,digest(''.join(canonical(r)+'\n' for r in rows)))
-        self.assertEqual(curated.summary(rows)['cases'],104)
+        self.assertEqual(curated.summary(rows)['cases'],144)
 
     def test_lower_bound_edge_cases(self):
         for label,expected in {'empty':0,'duplicates':1,'after':3,'gap':2,'all_equal':0}.items():
@@ -86,7 +86,7 @@ class CuratedTests(unittest.TestCase):
 
     def test_independent_execution_for_each_case(self):
         execute=self.fake_executor(); results=curated.validate(self.rows,self.attestation,execute)
-        self.assertEqual(execute.call_count,105)
+        self.assertEqual(execute.call_count,145)
         self.assertTrue(all(r['status']=='pass' for r in results))
         self.assertEqual(results[0]['task_sha256'],digest(canonical(self.rows[0])))
 
@@ -100,7 +100,7 @@ class CuratedTests(unittest.TestCase):
         self.assertTrue(all(r['status']=='pass' for r in result[1:]))
 
     def test_infrastructure_error_is_not_pass(self):
-        execute=Mock(side_effect=[self.version]+[{'status':'infrastructure_error','reason':'timeout'}]*104)
+        execute=Mock(side_effect=[self.version]+[{'status':'infrastructure_error','reason':'timeout'}]*144)
         results=curated.validate(self.rows,self.attestation,execute)
         self.assertTrue(all(r['status']=='fail' for r in results))
         self.assertTrue(all(c['status']=='infrastructure_error' for r in results for c in r['cases']))
@@ -137,7 +137,7 @@ class CuratedTests(unittest.TestCase):
     def test_consistent_report(self):
         h,r=self.report_fixture(); result=curated.verify_report(self.rows,h,r)
         self.assertTrue(result['all_passed'])
-        self.assertEqual(result['cases'],{'pass':104})
+        self.assertEqual(result['cases'],{'pass':144})
         self.assertEqual(result['evidence_authenticity'],'not independently established')
 
     def test_missing_case_report_rejected(self):
@@ -155,11 +155,11 @@ class CuratedTests(unittest.TestCase):
     def test_consistent_failure_report(self):
         h,r=self.report_fixture(); first=r['results'][0]; first['cases'][0]['actual']['stdout']='wrong'
         first['cases'][0]['status']='fail'; first['status']='fail'
-        r['counts']={'pass':12,'fail':1}; r['case_counts']={'pass':103,'fail':1}
+        r['counts']={'pass':17,'fail':1}; r['case_counts']={'pass':143,'fail':1}
         self.assertFalse(curated.verify_report(self.rows,h,r)['all_passed'])
 
     def test_fake_counts_rejected(self):
-        h,r=self.report_fixture(); r['case_counts']['pass']=105
+        h,r=self.report_fixture(); r['case_counts']['pass']=145
         with self.assertRaisesRegex(ValueError,'counts'): curated.verify_report(self.rows,h,r)
 
     def test_report_bound_to_exact_corpus(self):

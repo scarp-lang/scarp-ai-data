@@ -42,6 +42,8 @@ CASE_INPUTS = {
     'scalar-gradient': ('x','b'), 'bigint-triangular': ('n',),
     'integer-histogram': ('xs',), 'stock-reservation': ('available','reserved','amount'),
     'decimal-mills': ('mills',), 'scalar-palindrome': ('text',), 'tensor-column-totals': ('values',),
+    'first-index': ('xs','target'), 'longest-rise': ('xs',),
+    'unicode-location': ('text','needle'), 'bigint-divmod': ('n','d'), 'decimal-ratio': ('n','d'),
 }
 
 
@@ -205,6 +207,8 @@ def generate():
         ['examples/bigint_arithmetic.srp'],'advanced'))
     from .curated_domains import generate as generate_domains
     rows.extend(generate_domains())
+    from .curated_dec04 import generate as generate_dec04
+    rows.extend(generate_dec04())
     return sorted(rows, key=lambda r:r['id'])
 
 

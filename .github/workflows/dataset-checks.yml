@@ -30,6 +30,24 @@ jobs:
       - run: python -m scarp_data check-curated
       - run: python -m scarp_data generate-curated
       - run: git diff --exit-code -- datasets/candidates/
+      - name: Research tools regression tests
+        working-directory: research
+        run: python -m unittest discover -s tests -v
+      - name: Check release-specific candidates
+        working-directory: research
+        run: python release_corpus.py check
+      - name: Check contrastive candidates
+        working-directory: research
+        run: python contrastive.py check
+      - name: Screen semantic shortcuts
+        working-directory: research
+        run: python mutation_audit.py
+      - name: Independent baseline oracle audit
+        working-directory: research
+        run: python oracle_audit.py --repo ..
+      - name: Cross-corpus evaluation isolation gate
+        working-directory: research
+        run: python corpus_gate.py --repo ..
   compiler-validation:
     if: github.event_name == 'pull_request' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.compiler_validation)
     needs: structural-checks
