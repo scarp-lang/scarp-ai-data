@@ -64,6 +64,8 @@ Regenerate the candidate JSONL files with `python -m scarp_data generate` and `p
 
 Live validation requires Docker and access to the pinned official Linux compiler archive. Run `python -m scarp_data validate` and `python -m scarp_data validate-curated`. These commands write separate evidence reports. The repository does not distribute compiler-verified records merely because structural checks succeed.
 
+The release-specific research corpus has its own v0.0.8-alpha.1 pin. It includes collection lookup and diagnostics, exact arithmetic, bit fields, and tensor tasks without changing the baseline pin. Use `python research/release_corpus.py check` to compare the checked-in records with their deterministic Python oracles. Candidates remain pending licensing and dataset promotion review.
+
 Use `python -m scarp_data --help` to discover review, snapshot and export commands. Dataset revisions are independent of compiler release tags; immutable snapshots are created only after validation and review.
 
 ## Development roadmap
