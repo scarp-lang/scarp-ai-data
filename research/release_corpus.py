@@ -1,4 +1,4 @@
-"""Original v0.0.8-alpha.1 candidates: executable tasks and diagnostic repairs.
+"""Original v0.0.8-alpha.1 candidates: collections, numerics, and diagnostic repairs.
 
 Generation is deterministic. Expected outcomes are independent Python oracles,
 not compiler execution evidence. No network, publication, or license approval
@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 import re
 import sys
+import release_numeric
 from compatibility import TARGET, BASELINE, canonical, build_image, attest, valid_outcome, HEX, IMAGE
 
 ROOT = Path(__file__).resolve().parent
@@ -29,6 +30,7 @@ SOURCE_BLOBS = {
     DIAG: 'a0d2015a154779e124f9eeee9f6fbabd4c21ae4b',
     CLI: 'ee3cc811e0f0b8eac80116d9bdcc767de522c25c',
     'tests/source_typed_maps.rs': 'a236d983d107770122227ed86787723374f3a057',
+    **release_numeric.SOURCE_BLOBS,
 }
 RUN_ARGS = ['exec', '--max-steps', '100000', '--', '/input.srp']
 VERIFY_ARGS = ['verify', '--diagnostic-format=json', '--', '/input.srp']
@@ -202,6 +204,7 @@ def generate():
             {'id':'broken','source':broken+'\n','expected':failure(code)},
             {'id':'repaired','source':fixed+'\n','expected':success('ok\n')}])
         rows.append(r)
+    rows.extend(release_numeric.generate(record, case, out))
     return sorted(rows,key=lambda r:r['id'])
 
 

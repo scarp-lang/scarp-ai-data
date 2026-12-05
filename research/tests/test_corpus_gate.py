@@ -16,7 +16,7 @@ class GateTests(unittest.TestCase):
         self.release=release_corpus.generate();self.evaluation=contrastive.generate()
     def run_gate(self):return gate.audit(self.seed,self.curated,self.release,self.evaluation)
     def test_inventory(self):
-        r=self.run_gate();self.assertTrue(r['isolation_passed']);self.assertEqual(r['record_count'],21);self.assertEqual(r['case_count'],109);self.assertFalse(r['compiler_execution']);self.assertFalse(r['license_approval'])
+        r=self.run_gate();self.assertTrue(r['isolation_passed']);self.assertEqual(r['record_count'],26);self.assertEqual(r['case_count'],144);self.assertFalse(r['compiler_execution']);self.assertFalse(r['license_approval'])
     def test_lexical_overlap_advisory(self):
         r=self.run_gate();self.assertEqual(len(r['lexical_overlap']),1);self.assertEqual(r['exact_overlap'],[])
     def test_exact_overlap_fails(self):

@@ -26,7 +26,7 @@ class CorpusTests(unittest.TestCase):
     def expected(self, record, case):
         return next(k['expected']['stdout'] for k in self.by_id[record]['cases'] if k['id']==case)
     def test_count(self):
-        self.assertEqual(c.inventory(self.rows),{'records':13,'cases':56,'categories':{'code_generation':5,'diagnostic_repair':8},'diagnostic_cases':8,'compiler_verified_records':0,'license_approved_records':0})
+        self.assertEqual(c.inventory(self.rows),{'records':18,'cases':91,'categories':{'code_generation':10,'diagnostic_repair':8},'diagnostic_cases':8,'compiler_verified_records':0,'license_approved_records':0})
     def test_generated_bytes(self):
         self.assertEqual(c.check(c.DATA)[0],self.rows)
         self.assertEqual(c.bytes_for(self.rows),c.bytes_for(c.generate()))
@@ -55,6 +55,34 @@ class CorpusTests(unittest.TestCase):
     def test_persistence_and_existing_zero(self):
         self.assertEqual(self.expected('persistent-insert-missing','present_zero'),'1 1\ntrue 0 0\n')
         self.assertEqual(self.expected('persistent-insert-missing','new_key'),'1 2\ntrue 1 1\nfalse 0 2\n')
+    def test_exact_number_theory_boundaries(self):
+        self.assertEqual(self.expected('euclidean-phase','minimum'), '9223372036854775806\n')
+        self.assertEqual(self.expected('euclidean-phase','no_overflow'), '9223372036854775806\n')
+        self.assertEqual(self.expected('exact-fraction-order','below_float_resolution'), '1\n')
+        self.assertEqual(self.expected('exact-fraction-order','equivalent'), '0\n')
+        self.assertEqual(self.expected('bigint-binomial','beyond_i64'), '14226520737620288370\n')
+        self.assertEqual(self.expected('bigint-binomial','largest_center'),
+                         '90548514656103281165404177077484163874504589675413336841320\n')
+
+    def test_word_updates_preserve_unselected_bits(self):
+        self.assertEqual(self.expected('signed-word-nibble-replace','set_sign'), '-9223372036854775808\n')
+        self.assertEqual(self.expected('signed-word-nibble-replace','clear_sign'), '0\n')
+        self.assertEqual(self.expected('signed-word-nibble-replace','overwrite'), '-1\n')
+        for row in self.by_id['signed-word-nibble-replace']['cases']:
+            args = row['arguments']
+            word, offset, field = (int(args[key]) for key in ('word', 'offset', 'field'))
+            result = int(row['expected']['stdout'])
+            self.assertEqual((result >> offset) & 15, field)
+            self.assertEqual((result ^ word) & ~(15 << offset) & (2**64 - 1), 0)
+
+    def test_row_gram_symmetry_and_strides(self):
+        self.assertEqual(self.expected('tensor-row-gram','third_feature'), '4.0 -6.0 -6.0 9.0\n')
+        self.assertEqual(self.expected('tensor-row-gram','cancelling'), '3.0 0.0 0.0 6.0\n')
+        for row in self.by_id['tensor-row-gram']['cases']:
+            a, b, c_, d = map(float, row['expected']['stdout'].split())
+            self.assertEqual(b, c_)
+            self.assertGreaterEqual(a*d - b*c_, 0)
+
     def test_repair_pairs(self):
         for r in self.rows:
             if r['category']=='diagnostic_repair':
@@ -110,10 +138,10 @@ class ExecutionTests(unittest.TestCase):
         return expected_actual(e)
     def test_all_cases_executed_individually(self):
         run=Mock(side_effect=self.execute); report=c.evaluate(self.rows,self.att,run)
-        self.assertEqual(run.call_count,60); self.assertTrue(report['all_passed']); self.assertEqual(report['cases'],{'pass':56}); self.assertEqual(report['records'],{'pass':13})
+        self.assertEqual(run.call_count,95); self.assertTrue(report['all_passed']); self.assertEqual(report['cases'],{'pass':91}); self.assertEqual(report['records'],{'pass':18})
     def test_failure_rejects_whole_record(self):
         bad=c.program(self.rows[0],self.rows[0]['cases'][0]); report=c.evaluate(self.rows,self.att,lambda image,args,stdin='',code=None: {'exit_code':0,'stdout':'wrong','stderr':''} if code==bad else self.execute(image,args,stdin,code))
-        self.assertFalse(report['all_passed']); self.assertEqual(report['records'],{'fail':1,'pass':12}); self.assertEqual(report['cases']['fail'],1)
+        self.assertFalse(report['all_passed']); self.assertEqual(report['records'],{'fail':1,'pass':17}); self.assertEqual(report['cases']['fail'],1)
     def test_bad_verifier_preflight(self):
         def run(image,args,stdin='',code=None):
             if args==c.VERIFY_ARGS and code=='print(42);\n': return {'exit_code':0,'stdout':'42\n','stderr':''}
@@ -159,14 +187,14 @@ class ExecutionTests(unittest.TestCase):
         digest,report=self.report(); report['results'][0]['cases'][0]['actual']['stderr']='not a diagnostic'
         with self.assertRaises(ValueError): c.verify_report(self.rows,digest,report)
     def test_report_float_count(self):
-        digest,report=self.report(); report['cases']['pass']=56.0
+        digest,report=self.report(); report['cases']['pass']=91.0
         with self.assertRaises(ValueError): c.verify_report(self.rows,digest,report)
     def test_report_fake_authenticity(self):
         digest,report=self.report(); report['evidence_authenticity']='verified'
         with self.assertRaises(ValueError): c.verify_report(self.rows,digest,report)
     def test_report_consistent_failure(self):
         digest,report=self.report(); first=report['results'][0]; first['cases'][0]['actual']['stderr']='not a diagnostic'; first['cases'][0]['status']='fail';first['status']='fail'
-        report['records']={'pass':12,'fail':1};report['cases']={'pass':55,'fail':1};report['all_passed']=False
+        report['records']={'pass':17,'fail':1};report['cases']={'pass':90,'fail':1};report['all_passed']=False
         self.assertFalse(c.verify_report(self.rows,digest,report)['all_passed'])
 
 
