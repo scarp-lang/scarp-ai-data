@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock
 import release_corpus as c
+from release_diagnostics import locate
 from compatibility import TARGET, pin
 
 
@@ -17,7 +18,16 @@ def diagnostic(code='E0015', **changes):
 
 
 def expected_actual(expected):
-    return diagnostic(expected['diagnostic_code']) if expected['mode']=='verify_diagnostic' else {k:expected[k] for k in ('exit_code','stdout','stderr')}
+    if expected['mode'] != 'verify_diagnostic':
+        return {k: expected[k] for k in ('exit_code', 'stdout', 'stderr')}
+    change = {}
+    if 'locations' in expected:
+        locations = expected['locations']
+        change = {'primary': {'path': '/input.srp', **locations['primary']},
+                  'related': [{'message': 'related declaration',
+                               'location': {'path': '/input.srp', **location}}
+                              for location in locations['related']]}
+    return diagnostic(expected['diagnostic_code'], **change)
 
 
 class CorpusTests(unittest.TestCase):
@@ -26,7 +36,7 @@ class CorpusTests(unittest.TestCase):
     def expected(self, record, case):
         return next(k['expected']['stdout'] for k in self.by_id[record]['cases'] if k['id']==case)
     def test_count(self):
-        self.assertEqual(c.inventory(self.rows),{'records':18,'cases':91,'categories':{'code_generation':10,'diagnostic_repair':8},'diagnostic_cases':8,'compiler_verified_records':0,'license_approved_records':0})
+        self.assertEqual(c.inventory(self.rows),{'records':28,'cases':111,'categories':{'code_generation':10,'diagnostic_repair':18},'diagnostic_cases':18,'compiler_verified_records':0,'license_approved_records':0})
     def test_generated_bytes(self):
         self.assertEqual(c.check(c.DATA)[0],self.rows)
         self.assertEqual(c.bytes_for(self.rows),c.bytes_for(c.generate()))
@@ -86,7 +96,12 @@ class CorpusTests(unittest.TestCase):
     def test_repair_pairs(self):
         for r in self.rows:
             if r['category']=='diagnostic_repair':
-                broken,fixed=r['cases']; self.assertEqual(broken['expected']['mode'],'verify_diagnostic'); self.assertEqual(fixed['expected'],c.success('ok\n')); self.assertNotEqual(broken['source'],fixed['source'])
+                broken,fixed=r['cases']
+                self.assertEqual(broken['expected']['mode'],'verify_diagnostic')
+                self.assertEqual(fixed['expected']['mode'],'exec_exact')
+                self.assertNotEqual(broken['source'],fixed['source'])
+                if 'locations' not in broken['expected']:
+                    self.assertEqual(fixed['expected'],c.success('ok\n'))
     def test_tamper(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/'corpus.jsonl'; rows=copy.deepcopy(self.rows); rows[0]['cases'][0]['expected']['stdout']='tampered'; p.write_bytes(c.bytes_for(rows))
@@ -138,10 +153,10 @@ class ExecutionTests(unittest.TestCase):
         return expected_actual(e)
     def test_all_cases_executed_individually(self):
         run=Mock(side_effect=self.execute); report=c.evaluate(self.rows,self.att,run)
-        self.assertEqual(run.call_count,95); self.assertTrue(report['all_passed']); self.assertEqual(report['cases'],{'pass':91}); self.assertEqual(report['records'],{'pass':18})
+        self.assertEqual(run.call_count,115); self.assertTrue(report['all_passed']); self.assertEqual(report['cases'],{'pass':111}); self.assertEqual(report['records'],{'pass':28})
     def test_failure_rejects_whole_record(self):
         bad=c.program(self.rows[0],self.rows[0]['cases'][0]); report=c.evaluate(self.rows,self.att,lambda image,args,stdin='',code=None: {'exit_code':0,'stdout':'wrong','stderr':''} if code==bad else self.execute(image,args,stdin,code))
-        self.assertFalse(report['all_passed']); self.assertEqual(report['records'],{'fail':1,'pass':17}); self.assertEqual(report['cases']['fail'],1)
+        self.assertFalse(report['all_passed']); self.assertEqual(report['records'],{'fail':1,'pass':27}); self.assertEqual(report['cases']['fail'],1)
     def test_bad_verifier_preflight(self):
         def run(image,args,stdin='',code=None):
             if args==c.VERIFY_ARGS and code=='print(42);\n': return {'exit_code':0,'stdout':'42\n','stderr':''}
@@ -171,6 +186,13 @@ class ExecutionTests(unittest.TestCase):
     def test_report_wrong_corpus(self):
         digest,report=self.report(); report['corpus_sha256']='0'*64
         with self.assertRaises(ValueError): c.verify_report(self.rows,digest,report)
+    def test_report_cannot_downgrade_location_expectation(self):
+        digest, report = self.report()
+        report = copy.deepcopy(report)
+        row = next(r for r in report['results'] if r['id']=='scarp-v008-immutable-write-span')
+        del row['cases'][0]['expected']['locations']
+        with self.assertRaisesRegex(ValueError,'report case identity'):
+            c.verify_report(self.rows,digest,report)
     def test_report_wrong_binary(self):
         digest,report=self.report(); report['attestation']['binary_sha256']='wrong'
         with self.assertRaises(ValueError): c.verify_report(self.rows,digest,report)
@@ -187,14 +209,14 @@ class ExecutionTests(unittest.TestCase):
         digest,report=self.report(); report['results'][0]['cases'][0]['actual']['stderr']='not a diagnostic'
         with self.assertRaises(ValueError): c.verify_report(self.rows,digest,report)
     def test_report_float_count(self):
-        digest,report=self.report(); report['cases']['pass']=91.0
+        digest,report=self.report(); report['cases']['pass']=111.0
         with self.assertRaises(ValueError): c.verify_report(self.rows,digest,report)
     def test_report_fake_authenticity(self):
         digest,report=self.report(); report['evidence_authenticity']='verified'
         with self.assertRaises(ValueError): c.verify_report(self.rows,digest,report)
     def test_report_consistent_failure(self):
         digest,report=self.report(); first=report['results'][0]; first['cases'][0]['actual']['stderr']='not a diagnostic'; first['cases'][0]['status']='fail';first['status']='fail'
-        report['records']={'pass':17,'fail':1};report['cases']={'pass':90,'fail':1};report['all_passed']=False
+        report['records']={'pass':27,'fail':1};report['cases']={'pass':110,'fail':1};report['all_passed']=False
         self.assertFalse(c.verify_report(self.rows,digest,report)['all_passed'])
 
 

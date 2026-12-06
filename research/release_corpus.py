@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 import sys
 import release_numeric
+import release_diagnostics
 from compatibility import TARGET, BASELINE, canonical, build_image, attest, valid_outcome, HEX, IMAGE
 
 ROOT = Path(__file__).resolve().parent
@@ -31,6 +32,7 @@ SOURCE_BLOBS = {
     CLI: 'ee3cc811e0f0b8eac80116d9bdcc767de522c25c',
     'tests/source_typed_maps.rs': 'a236d983d107770122227ed86787723374f3a057',
     **release_numeric.SOURCE_BLOBS,
+    **release_diagnostics.SOURCE_BLOBS,
 }
 RUN_ARGS = ['exec', '--max-steps', '100000', '--', '/input.srp']
 VERIFY_ARGS = ['verify', '--diagnostic-format=json', '--', '/input.srp']
@@ -205,6 +207,7 @@ def generate():
             {'id':'repaired','source':fixed+'\n','expected':success('ok\n')}])
         rows.append(r)
     rows.extend(release_numeric.generate(record, case, out))
+    rows.extend(release_diagnostics.generate(record, failure, success))
     return sorted(rows,key=lambda r:r['id'])
 
 
@@ -240,7 +243,7 @@ def reject_constant(x):
     raise ValueError('nonfinite JSON constant')
 
 
-def diagnostic_code(stderr):
+def decoded_diagnostic(stderr):
     # Accept a single JSON diagnostic only. Reject plain-text errors, multiple
     # objects, unstructured usage errors, wrong schema, and false/float versions.
     try:
@@ -250,7 +253,38 @@ def diagnostic_code(stderr):
     if value.get('span_encoding')!='utf-8-bytes' or value.get('column_encoding')!='unicode-scalar' or type(value.get('position_base')) is not int or value['position_base']!=1: return None
     if not isinstance(value.get('message'),str) or not value['message'].strip(): return None
     code=value.get('code')
-    return code if isinstance(code,str) and re.fullmatch(r'E[0-9]{4}',code) else None
+    return value if isinstance(code,str) and re.fullmatch(r'E[0-9]{4}',code) else None
+
+
+def diagnostic_code(stderr):
+    diagnostic = decoded_diagnostic(stderr)
+    return diagnostic['code'] if diagnostic else None
+
+
+def match_locations(expected, diagnostic):
+    # Cases are single-file programs. Ignore the absolute staging directory
+    # while demanding exact primary/related coordinates and one source owner.
+    primary = diagnostic.get('primary')
+    notes = diagnostic.get('related')
+    if not isinstance(primary, dict) or not isinstance(notes, list) or len(notes) != len(expected['related']):
+        return False
+    owner = primary.get('path')
+    if not isinstance(owner, str) or not owner.strip():
+        return False
+    for note in notes:
+        if not isinstance(note, dict) or not isinstance(note.get('message'), str) or not note['message'].strip():
+            return False
+    locations = [primary, *(note.get('location') for note in notes)]
+    for location, wanted in zip(locations, [expected['primary'], *expected['related']], strict=True):
+        if (not isinstance(location, dict) or location.get('path') != owner
+                or set(location) != {'path', 'span', 'start', 'end'}):
+            return False
+        # Canonical JSON rejects bool/float coordinates that compare equal to
+        # integers in Python, and checks nested span/position shape exactly.
+        observed = {key: location[key] for key in ('span', 'start', 'end')}
+        if canonical(observed) != canonical(wanted):
+            return False
+    return True
 
 
 def match_outcome(expected, actual):
@@ -259,7 +293,13 @@ def match_outcome(expected, actual):
     if expected['mode']=='exec_exact':
         return 'pass' if actual=={k:expected[k] for k in ('exit_code','stdout','stderr')} else 'fail'
     if expected['mode']!='verify_diagnostic': raise ValueError('unknown expectation mode')
-    return 'pass' if (actual['exit_code']==expected['exit_code'] and actual['stdout']==expected['stdout'] and diagnostic_code(actual['stderr'])==expected['diagnostic_code']) else 'fail'
+    diagnostic = decoded_diagnostic(actual['stderr'])
+    if (actual['exit_code'] != expected['exit_code'] or actual['stdout'] != expected['stdout']
+            or diagnostic is None or diagnostic['code'] != expected['diagnostic_code']):
+        return 'fail'
+    if 'locations' in expected and not match_locations(expected['locations'], diagnostic):
+        return 'fail'
+    return 'pass'
 
 
 def evaluate(rows, attestation, execute):
