@@ -70,3 +70,33 @@ jobs:
             reports/curated-validation.json
           if-no-files-found: error
           retention-days: 30
+  research-compiler-evidence:
+    if: github.event_name == 'pull_request' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.compiler_validation)
+    needs: structural-checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify release-specific candidates in isolated Scarp alpha.1
+        run: python research/release_corpus.py validate --repo . --report reports/research/release.json
+      - name: Verify contrastive evaluation pairs in isolated Scarp alpha.5
+        if: ${{ !cancelled() }}
+        run: python research/contrastive.py validate --repo . --report reports/research/contrastive.json
+      - name: Seal replayable evidence for this exact checkout
+        if: ${{ !cancelled() }}
+        env:
+          REVIEWED_HEAD: ${{ github.sha }}
+        run: python research/evidence_bundle.py seal reports/research --expected-head "$REVIEWED_HEAD"
+      - name: Preserve success or failure evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: research-compiler-evidence-attempt-${{ github.run_attempt }}
+          path: reports/research/
+          if-no-files-found: error
+          retention-days: 30
