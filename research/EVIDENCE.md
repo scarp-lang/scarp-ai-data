@@ -41,3 +41,26 @@ Consistent evidence binds results to corpus and report bytes, not to a proven
 identity of the machine that produced them. Obtain the artifact through a
 trusted workflow before treating it as execution evidence. A passing bundle
 does not approve the license, publish records or promote a compiler release.
+
+## Replay single-file candidate reports
+
+The standalone combinatorics, lexical compatibility, lifetime control, modular
+Fibonacci, population variance, quadratic symbols, raw text migration,
+signed division, and exact text matching tools also support offline replay.
+Use the same tool that generated the report, for example:
+
+```sh
+python research/combinatorics_corpus.py replay --report ./combinatorics-evidence.json
+```
+
+No compiler archive is needed for replay. The tool checks the canonical corpus
+and pinned archive identity against the saved report, verifies the exact
+ordered list of cases and expectations, and recalculates results from the
+recorded stdout, stderr, exit status, or infrastructure error. Diagnostic
+cases also check canonical locations when the task expects them. The reported
+SHA-256 identifies the evidence bytes read by the replay.
+
+A consistent report containing a failed case still exits nonzero. Replay
+does not run Scarp, modify the report, independently establish who ran the
+compiler, or validate a release dataset. These reports use the standalone local
+runner; they are separate from the isolated Docker evidence bundle above.
