@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+from exact_evidence import inventory, replay_report
 import module_corpus
 import release_corpus as release
 
@@ -169,25 +170,30 @@ def verify(rows, archive):
 
 def dataset_cli(*, description, data, generate, check):
     parser = argparse.ArgumentParser(description=description)
-    parser.add_argument('action', choices=('generate', 'check', 'validate'))
+    parser.add_argument('action', choices=('generate', 'check', 'validate', 'replay'))
     parser.add_argument('--input', type=Path, default=data)
     parser.add_argument('--archive', type=Path)
     parser.add_argument('--report', type=Path)
     args = parser.parse_args()
     live = args.action == 'validate'
-    if live != (args.archive is not None and args.report is not None):
+    replay = args.action == 'replay'
+    if live and (args.archive is None or args.report is None):
         parser.error('validate requires both --archive and --report')
-    if not live and (args.archive is not None or args.report is not None):
-        parser.error('only validate accepts --archive or --report')
+    if replay and (args.archive is not None or args.report is None):
+        parser.error('replay requires --report and does not accept --archive')
+    if not (live or replay) and (args.archive is not None or args.report is not None):
+        parser.error('only validate and replay accept --report; only validate accepts --archive')
     if live and (args.report.exists() or args.report.is_symlink()):
         raise FileExistsError(args.report)
     if args.action == 'generate':
         with args.input.open('xb') as file:
             file.write(release.bytes_for(generate()))
     rows, digest = check(args.input)
-    report = {'records':len(rows), 'cases':sum(len(row['cases']) for row in rows),
-              'compiler':release.PIN, 'corpus_sha256':digest, 'compiler_execution':live,
-              'license_approval':False}
+    if replay:
+        report = replay_report(rows, digest, args.report)
+        print(release.canonical(report))
+        return 0 if report['all_passed'] else 1
+    report = inventory(rows, digest, executed=live)
     if live:
         archive_digest, results = verify(rows, args.archive)
         counts = dict(Counter(item['outcome'] for item in results))
