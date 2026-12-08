@@ -1,0 +1,296 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-kth-exact-pair-distance",
+  "title": "Rank exact pair distances with multiplicity",
+  "difficulty": "advanced",
+  "intended_use": "curated_training_candidate",
+  "contract": "For a nondecreasing list of at most twenty signed integers, return the one-based rank of the multiset of distances values[j]-values[i], i<j, as a BigInt. If rank is out of bounds, return Err(\"rank\") even when input is also unordered; otherwise an unordered input returns Err(\"order\"). Do not mutate the input.",
+  "signature": "pure funcra kth_pair_distance(values: list<integer>, rank: integer) -> result<bigint, string>",
+  "reference": "pure funcra kth_pair_distance(values: list<integer>, rank: integer) -> result<bigint, string> {\n    bind size = list_len(values);\n    if rank < 1 or rank > size * (size - 1) / 2 {\n        return new result<bigint, string>::Err(\"rank\");\n    }\n    var xs: list<bigint> = [list: <bigint>];\n    var i = 0;\n    while i < size {\n        if i > 0 and values[i - 1] > values[i] {\n            return new result<bigint, string>::Err(\"order\");\n        }\n        xs = list_push(xs, bigint_from_integer(values[i]));\n        i += 1;\n    }\n    var lower = bigint_from_integer(0);\n    var upper = xs[size - 1] - xs[0];\n    bind two = bigint_from_integer(2);\n    bind one = bigint_from_integer(1);\n    while lower < upper {\n        bind middle = lower + (upper - lower) / two;\n        if count_pair_distance(xs, middle) >= rank {\n            upper = middle;\n        } else {\n            lower = middle + one;\n        }\n    }\n    return new result<bigint, string>::Ok(lower);\n}\n\npure funcra count_pair_distance(xs: list<bigint>, limit: bigint) -> integer {\n    var count = 0;\n    var left = 0;\n    var right = 1;\n    while right < list_len(xs) {\n        while xs[right] - xs[left] > limit {\n            left += 1;\n        }\n        count += right - left;\n        right += 1;\n    }\n    return count;\n}\n",
+  "explanation": "Count distances at or below a trial limit by moving one left index monotonically, then binary-search the least trial limit meeting the requested rank. Distances are BigInt because MIN to MAX exceeds signed integer.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/persistent_list_updates.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/bigint_exact.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs"
+    ],
+    "oracle": "tools/individual_sequence_algorithms.py:expected_output"
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "empty",
+      "arguments": {
+        "values": [],
+        "rank": "1"
+      },
+      "harness": "bind original = [list: <integer>];\nbind outcome = kth_pair_distance(original, 1);\nassert(original == [list: <integer>]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error rank\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "singleton",
+      "arguments": {
+        "values": [
+          "-9223372036854775808"
+        ],
+        "rank": "1"
+      },
+      "harness": "bind original = [list: -9223372036854775808];\nbind outcome = kth_pair_distance(original, 1);\nassert(original == [list: -9223372036854775808]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error rank\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "rank_zero",
+      "arguments": {
+        "values": [
+          "1",
+          "2"
+        ],
+        "rank": "0"
+      },
+      "harness": "bind original = [list: 1, 2];\nbind outcome = kth_pair_distance(original, 0);\nassert(original == [list: 1, 2]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error rank\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "rank_last",
+      "arguments": {
+        "values": [
+          "0",
+          "1",
+          "4"
+        ],
+        "rank": "3"
+      },
+      "harness": "bind original = [list: 0, 1, 4];\nbind outcome = kth_pair_distance(original, 3);\nassert(original == [list: 0, 1, 4]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 4\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "rank_excess",
+      "arguments": {
+        "values": [
+          "1",
+          "2"
+        ],
+        "rank": "2"
+      },
+      "harness": "bind original = [list: 1, 2];\nbind outcome = kth_pair_distance(original, 2);\nassert(original == [list: 1, 2]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error rank\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "invalid_rank_first",
+      "arguments": {
+        "values": [
+          "4",
+          "2"
+        ],
+        "rank": "-1"
+      },
+      "harness": "bind original = [list: 4, 2];\nbind outcome = kth_pair_distance(original, -1);\nassert(original == [list: 4, 2]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error rank\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "unsorted",
+      "arguments": {
+        "values": [
+          "1",
+          "0",
+          "2"
+        ],
+        "rank": "2"
+      },
+      "harness": "bind original = [list: 1, 0, 2];\nbind outcome = kth_pair_distance(original, 2);\nassert(original == [list: 1, 0, 2]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error order\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "rank_first_interior",
+      "arguments": {
+        "values": [
+          "0",
+          "1",
+          "4"
+        ],
+        "rank": "1"
+      },
+      "harness": "bind original = [list: 0, 1, 4];\nbind outcome = kth_pair_distance(original, 1);\nassert(original == [list: 0, 1, 4]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "first_of_three",
+      "arguments": {
+        "values": [
+          "0",
+          "2",
+          "5"
+        ],
+        "rank": "1"
+      },
+      "harness": "bind original = [list: 0, 2, 5];\nbind outcome = kth_pair_distance(original, 1);\nassert(original == [list: 0, 2, 5]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_with_multiplicity",
+      "arguments": {
+        "values": [
+          "1",
+          "1",
+          "1",
+          "2"
+        ],
+        "rank": "3"
+      },
+      "harness": "bind original = [list: 1, 1, 1, 2];\nbind outcome = kth_pair_distance(original, 3);\nassert(original == [list: 1, 1, 1, 2]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "first_positive_after_duplicates",
+      "arguments": {
+        "values": [
+          "1",
+          "1",
+          "1",
+          "2"
+        ],
+        "rank": "4"
+      },
+      "harness": "bind original = [list: 1, 1, 1, 2];\nbind outcome = kth_pair_distance(original, 4);\nassert(original == [list: 1, 1, 1, 2]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "cross_sign_extremes",
+      "arguments": {
+        "values": [
+          "-9223372036854775808",
+          "9223372036854775807"
+        ],
+        "rank": "1"
+      },
+      "harness": "bind original = [list: -9223372036854775808, 9223372036854775807];\nbind outcome = kth_pair_distance(original, 1);\nassert(original == [list: -9223372036854775808, 9223372036854775807]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 18446744073709551615\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "mixed_signed",
+      "arguments": {
+        "values": [
+          "-9223372036854775808",
+          "-1",
+          "9223372036854775807"
+        ],
+        "rank": "2"
+      },
+      "harness": "bind original = [list: -9223372036854775808, -1, 9223372036854775807];\nbind outcome = kth_pair_distance(original, 2);\nassert(original == [list: -9223372036854775808, -1, 9223372036854775807]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 9223372036854775808\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "bounded_long_input",
+      "arguments": {
+        "values": [
+          "-10",
+          "-9",
+          "-8",
+          "-7",
+          "-6",
+          "-5",
+          "-4",
+          "-3",
+          "-2",
+          "-1",
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "rank": "190"
+      },
+      "harness": "bind original = [list: -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9];\nbind outcome = kth_pair_distance(original, 190);\nassert(original == [list: -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 19\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "binary search lower bound",
+      "monotone window",
+      "multisets",
+      "BigInt arithmetic"
+    ],
+    "invariant": "For each right endpoint all starting indices from left to right-1 meet the bound, and the window start never retreats. The requested distance remains between the search bounds.",
+    "approach": "Count distances at or below a trial limit by moving one left index monotonically, then binary-search the least trial limit meeting the requested rank. Distances are BigInt because MIN to MAX exceeds signed integer.",
+    "pitfalls": [
+      "Subtracting signed endpoints before widening can overflow.",
+      "Dropping duplicate values removes distinct positional pairs.",
+      "Counting strictly below a trial changes its meaning."
+    ],
+    "boundary_reason": "Zero distances, signed minima/maxima, and invalid ranks expose boundary and precedence mistakes.",
+    "usage": "Choose quantiles among pairwise gaps in a small sorted sample."
+  }
+}

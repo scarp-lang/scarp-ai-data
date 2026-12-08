@@ -1,0 +1,488 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-exact-convex-hull-measure",
+  "title": "Measure the exact convex hull of signed integer coordinates",
+  "difficulty": "advanced",
+  "intended_use": "curated_training_candidate",
+  "contract": "Given up to 12 signed integer points, return (extreme vertex count, nonnegative doubled area as BigInt) of the convex hull. Collapse duplicates and omit collinear intermediate points, including on a line. Empty/singleton/line have area zero and respectively 0/1/2 extreme vertices.",
+  "signature": "pure funcra exact_hull_measure(points: list<tuple<integer, integer>>) -> tuple<integer, bigint>",
+  "reference": "pure funcra exact_hull_measure(points: list<tuple<integer, integer>>) -> tuple<integer, bigint> {\n    var ordered: list<tuple<integer, integer>> = [list: <tuple<integer, integer>>];\n    var i = 0;\n    while i < list_len(points) {\n        bind point = points[i];\n        var j = 0;\n        while j < list_len(ordered) {\n            if not hull_before(ordered[j], point) { break; }\n            j += 1;\n        }\n        var duplicate = false;\n        if j < list_len(ordered) { duplicate = ordered[j] == point; }\n        if not duplicate {\n            ordered = list_push(ordered, point);\n            var k = list_len(ordered) - 1;\n            while k > j {\n                ordered = list_set(ordered, k, ordered[k-1]);\n                k -= 1;\n            }\n            ordered = list_set(ordered, j, point);\n        }\n        i += 1;\n    }\n    bind zero = bigint_from_integer(0);\n    if list_len(ordered) <= 1 { return (list_len(ordered), zero); }\n    bind lower = hull_chain(ordered, false);\n    bind upper = hull_chain(ordered, true);\n    bind area = hull_chain_area(lower) + hull_chain_area(upper);\n    return (list_len(lower) + list_len(upper) - 2, area);\n}\n\npure funcra hull_before(a: tuple<integer, integer>, b: tuple<integer, integer>) -> boolean {\n    return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]);\n}\n\npure funcra hull_turn(a: tuple<integer, integer>, b: tuple<integer, integer>, c: tuple<integer, integer>) -> bigint {\n    bind dx1 = bigint_from_integer(b[0]) - bigint_from_integer(a[0]);\n    bind dy1 = bigint_from_integer(b[1]) - bigint_from_integer(a[1]);\n    bind dx2 = bigint_from_integer(c[0]) - bigint_from_integer(a[0]);\n    bind dy2 = bigint_from_integer(c[1]) - bigint_from_integer(a[1]);\n    return dx1 * dy2 - dy1 * dx2;\n}\n\npure funcra hull_chain(points: list<tuple<integer, integer>>, reverse: boolean) -> list<tuple<integer, integer>> {\n    var chain: list<tuple<integer, integer>> = [list: <tuple<integer, integer>>];\n    bind zero = bigint_from_integer(0);\n    var i = 0;\n    while i < list_len(points) {\n        var point = points[i];\n        if reverse { point = points[list_len(points) - 1 - i]; }\n        while list_len(chain) >= 2 {\n            bind size = list_len(chain);\n            if hull_turn(chain[size-2], chain[size-1], point) > zero { break; }\n            chain = list_remove(chain, size-1);\n        }\n        chain = list_push(chain, point);\n        i += 1;\n    }\n    return chain;\n}\n\npure funcra hull_chain_area(chain: list<tuple<integer, integer>>) -> bigint {\n    var area = bigint_from_integer(0);\n    var i = 1;\n    while i < list_len(chain) {\n        bind a = chain[i-1];\n        bind b = chain[i];\n        area = area + bigint_from_integer(a[0]) * bigint_from_integer(b[1]) -\n                      bigint_from_integer(a[1]) * bigint_from_integer(b[0]);\n        i += 1;\n    }\n    return area;\n}\n",
+  "explanation": "Sort and deduplicate, then construct two monotone chains with exact BigInt turns. A failed strict-left turn makes the preceding chain vertex non-extreme. Add the two directed boundary sums.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/bigint_exact.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/persistent_list_updates.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs"
+    ],
+    "oracle": "tools/individual_exact_witnesses.py:expected_output"
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "empty",
+      "arguments": {
+        "points": []
+      },
+      "harness": "bind original = [list: <tuple<integer, integer>>];\nbind outcome = exact_hull_measure(original);\nassert(original == [list: <tuple<integer, integer>>]);\nprint(outcome[0], outcome[1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "0 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "duplicates_collapse",
+      "arguments": {
+        "points": [
+          [
+            "8",
+            "2"
+          ],
+          [
+            "8",
+            "2"
+          ],
+          [
+            "8",
+            "2"
+          ],
+          [
+            "8",
+            "2"
+          ],
+          [
+            "8",
+            "2"
+          ],
+          [
+            "8",
+            "2"
+          ]
+        ]
+      },
+      "harness": "bind original = [list: (8, 2), (8, 2), (8, 2), (8, 2), (8, 2), (8, 2)];\nbind outcome = exact_hull_measure(original);\nassert(original == [list: (8, 2), (8, 2), (8, 2), (8, 2), (8, 2), (8, 2)]);\nprint(outcome[0], outcome[1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "1 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "line_two_vertices",
+      "arguments": {
+        "points": [
+          [
+            "4",
+            "0"
+          ],
+          [
+            "-3",
+            "0"
+          ]
+        ]
+      },
+      "harness": "bind original = [list: (4, 0), (-3, 0)];\nbind outcome = exact_hull_measure(original);\nassert(original == [list: (4, 0), (-3, 0)]);\nprint(outcome[0], outcome[1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "2 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "collinear",
+      "arguments": {
+        "points": [
+          [
+            "2",
+            "2"
+          ],
+          [
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "1"
+          ],
+          [
+            "3",
+            "3"
+          ],
+          [
+            "-1",
+            "-1"
+          ]
+        ]
+      },
+      "harness": "bind original = [list: (2, 2), (0, 0), (1, 1), (3, 3), (-1, -1)];\nbind outcome = exact_hull_measure(original);\nassert(original == [list: (2, 2), (0, 0), (1, 1), (3, 3), (-1, -1)]);\nprint(outcome[0], outcome[1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "2 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "vertical_collinear",
+      "arguments": {
+        "points": [
+          [
+            "4",
+            "1"
+          ],
+          [
+            "4",
+            "3"
+          ],
+          [
+            "4",
+            "0"
+          ],
+          [
+            "4",
+            "1"
+          ]
+        ]
+      },
+      "harness": "bind original = [list: (4, 1), (4, 3), (4, 0), (4, 1)];\nbind outcome = exact_hull_measure(original);\nassert(original == [list: (4, 1), (4, 3), (4, 0), (4, 1)]);\nprint(outcome[0], outcome[1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "2 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "shifted_rectangle",
+      "arguments": {
+        "points": [
+          [
+            "7",
+            "9"
+          ],
+          [
+            "4",
+            "7"
+          ],
+          [
+            "7",
+            "7"
+          ],
+          [
+            "4",
+            "9"
+          ]
+        ]
+      },
+      "harness": "bind original = [list: (7, 9), (4, 7), (7, 7), (4, 9)];\nbind outcome = exact_hull_measure(original);\nassert(original == [list: (7, 9), (4, 7), (7, 7), (4, 9)]);\nprint(outcome[0], outcome[1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "4 12\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "edges_and_interior",
+      "arguments": {
+        "points": [
+          [
+            "0",
+            "0"
+          ],
+          [
+            "2",
+            "0"
+          ],
+          [
+            "2",
+            "2"
+          ],
+          [
+            "0",
+            "2"
+          ],
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "1"
+          ],
+          [
+            "1",
+            "0"
+          ],
+          [
+            "1",
+            "2"
+          ],
+          [
+            "0",
+            "1"
+          ]
+        ]
+      },
+      "harness": "bind original = [list: (0, 0), (2, 0), (2, 2), (0, 2), (1, 1), (2, 1), (1, 0), (1, 2), (0, 1)];\nbind outcome = exact_hull_measure(original);\nassert(original == [list: (0, 0), (2, 0), (2, 2), (0, 2), (1, 1), (2, 1), (1, 0), (1, 2), (0, 1)]);\nprint(outcome[0], outcome[1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "4 8\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "clockwise_triangle",
+      "arguments": {
+        "points": [
+          [
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "3"
+          ],
+          [
+            "5",
+            "0"
+          ]
+        ]
+      },
+      "harness": "bind original = [list: (0, 0), (0, 3), (5, 0)];\nbind outcome = exact_hull_measure(original);\nassert(original == [list: (0, 0), (0, 3), (5, 0)]);\nprint(outcome[0], outcome[1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "3 15\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "wide_square",
+      "arguments": {
+        "points": [
+          [
+            "-9223372036854775808",
+            "-9223372036854775808"
+          ],
+          [
+            "9223372036854775807",
+            "-9223372036854775808"
+          ],
+          [
+            "9223372036854775807",
+            "9223372036854775807"
+          ],
+          [
+            "-9223372036854775808",
+            "9223372036854775807"
+          ]
+        ]
+      },
+      "harness": "bind original = [list: (-9223372036854775808, -9223372036854775808), (9223372036854775807, -9223372036854775808), (9223372036854775807, 9223372036854775807), (-9223372036854775808, 9223372036854775807)];\nbind outcome = exact_hull_measure(original);\nassert(original == [list: (-9223372036854775808, -9223372036854775808), (9223372036854775807, -9223372036854775808), (9223372036854775807, 9223372036854775807), (-9223372036854775808, 9223372036854775807)]);\nprint(outcome[0], outcome[1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "4 680564733841876926852962238568698216450\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "wide_triangle",
+      "arguments": {
+        "points": [
+          [
+            "9223372036854775807",
+            "0"
+          ],
+          [
+            "0",
+            "9223372036854775807"
+          ],
+          [
+            "-9223372036854775808",
+            "-9223372036854775808"
+          ]
+        ]
+      },
+      "harness": "bind original = [list: (9223372036854775807, 0), (0, 9223372036854775807), (-9223372036854775808, -9223372036854775808)];\nbind outcome = exact_hull_measure(original);\nassert(original == [list: (9223372036854775807, 0), (0, 9223372036854775807), (-9223372036854775808, -9223372036854775808)]);\nprint(outcome[0], outcome[1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "3 255211775190703847560637467426407055361\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "wide_line",
+      "arguments": {
+        "points": [
+          [
+            "-9223372036854775808",
+            "9223372036854775807"
+          ],
+          [
+            "9223372036854775807",
+            "-9223372036854775808"
+          ]
+        ]
+      },
+      "harness": "bind original = [list: (-9223372036854775808, 9223372036854775807), (9223372036854775807, -9223372036854775808)];\nbind outcome = exact_hull_measure(original);\nassert(original == [list: (-9223372036854775808, 9223372036854775807), (9223372036854775807, -9223372036854775808)]);\nprint(outcome[0], outcome[1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "2 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "full_scan",
+      "arguments": {
+        "points": [
+          [
+            "0",
+            "0"
+          ],
+          [
+            "2",
+            "1"
+          ],
+          [
+            "5",
+            "4"
+          ],
+          [
+            "-3",
+            "5"
+          ],
+          [
+            "-6",
+            "2"
+          ],
+          [
+            "-4",
+            "0"
+          ],
+          [
+            "3",
+            "-4"
+          ],
+          [
+            "1",
+            "-2"
+          ],
+          [
+            "-2",
+            "1"
+          ],
+          [
+            "3",
+            "2"
+          ],
+          [
+            "0",
+            "1"
+          ],
+          [
+            "2",
+            "1"
+          ]
+        ]
+      },
+      "harness": "bind original = [list: (0, 0), (2, 1), (5, 4), (-3, 5), (-6, 2), (-4, 0), (3, -4), (1, -2), (-2, 1), (3, 2), (0, 1), (2, 1)];\nbind outcome = exact_hull_measure(original);\nassert(original == [list: (0, 0), (2, 1), (5, 4), (-3, 5), (-6, 2), (-4, 0), (3, -4), (1, -2), (-2, 1), (3, 2), (0, 1), (2, 1)]);\nprint(outcome[0], outcome[1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "5 117\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "line_not_radial",
+      "arguments": {
+        "points": [
+          [
+            "11",
+            "19"
+          ],
+          [
+            "5",
+            "7"
+          ],
+          [
+            "7",
+            "11"
+          ],
+          [
+            "2",
+            "1"
+          ]
+        ]
+      },
+      "harness": "bind original = [list: (11, 19), (5, 7), (7, 11), (2, 1)];\nbind outcome = exact_hull_measure(original);\nassert(original == [list: (11, 19), (5, 7), (7, 11), (2, 1)]);\nprint(outcome[0], outcome[1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "2 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "edge_and_inside_same_column",
+      "arguments": {
+        "points": [
+          [
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "4"
+          ],
+          [
+            "3",
+            "5"
+          ],
+          [
+            "3",
+            "-1"
+          ],
+          [
+            "3",
+            "3"
+          ],
+          [
+            "1",
+            "2"
+          ],
+          [
+            "0",
+            "1"
+          ]
+        ]
+      },
+      "harness": "bind original = [list: (0, 0), (0, 4), (3, 5), (3, -1), (3, 3), (1, 2), (0, 1)];\nbind outcome = exact_hull_measure(original);\nassert(original == [list: (0, 0), (0, 4), (3, 5), (3, -1), (3, 3), (1, 2), (0, 1)]);\nprint(outcome[0], outcome[1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "4 30\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "bigint",
+      "loops",
+      "result"
+    ],
+    "invariant": "Each chain is convex, has strict-left turns, and retains the extreme boundary of its scanned points.",
+    "approach": "Sort and deduplicate, then construct two monotone chains with exact BigInt turns. A failed strict-left turn makes the preceding chain vertex non-extreme. Add the two directed boundary sums.",
+    "pitfalls": [
+      "Compute coordinate difference in signed integer before conversion to BigInt.",
+      "Treat a collinear boundary position as an extreme vertex or count chain endpoints twice."
+    ],
+    "boundary_reason": "Wide signed coordinates exceed 128-bit area, and degenerate lines expose tie and duplicate handling.",
+    "usage": "Measure an exact transformation cost when inserting and deleting have different prices."
+  }
+}

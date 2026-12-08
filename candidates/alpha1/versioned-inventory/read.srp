@@ -1,0 +1,11 @@
+import "./cell.srp" as canonical;
+
+pub pure funcra lookup(state: map<string, record canonical.Cell>, key: string) -> tuple<boolean, integer, list<integer>> {
+    match on map_get(state, key) {
+        case None { return (false, 0, [list: <integer>]); }
+        case Some(value) {
+            bind visible = canonical.visible(value);
+            return (true, visible[0], visible[1]);
+        }
+    }
+}

@@ -1,0 +1,15 @@
+pub pure funcra advance(remaining: integer, acc: integer, prefix: integer = acc + 2) -> integer
+    needs remaining >= 0;
+    needs acc <= 500;
+{
+    if remaining == 0 { return prefix; }
+    return advance(acc: acc + remaining, remaining: remaining - 1);
+}
+
+pub pure funcra verify_limit(remaining: integer, acc: integer, step: integer) -> integer
+    needs remaining >= 0;
+    needs acc <= 500;
+{
+    if remaining == 0 { return acc; }
+    return verify_limit(remaining - 1, acc + step, step);
+}

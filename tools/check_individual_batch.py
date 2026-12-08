@@ -20,20 +20,40 @@ from individual_runtime import run_probes, verify_probes
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "datasets/individual/0.0.8-alpha.1"
 REPORT_FILENAME = "individual-batch.json"
+import individual_sequence_algorithms as sequence_algorithms
+import individual_exact_graphs as exact_graphs
+import individual_exact_geometry as exact_geometry
+import individual_exact_counting as exact_counting
+import individual_exact_transformations as exact_transformations
+import individual_exact_optimization as exact_optimization
+import individual_exact_witnesses as exact_witnesses
+import individual_exact_combinatorics as exact_combinatorics
+import individual_exact_sweeps as exact_sweeps
+
 TASKS = {
+    **sequence_algorithms.TASKS,
     "generic-map-lookup": 10, "safe-array-replace": 9,
     "layered-map-value": 9, "rename-map-key": 9,
     "first-match-position": 9, "median-three-integers": 12,
-    "normalize-rational": 12, "generic-option-default": 9,
-    "exact-factorial": 12, "encode-integer-runs": 12, "merge-sorted-runs": 10,
+    "normalize-rational": 12, "exact-continued-fraction": 16, "generic-option-default": 9,
+    "exact-factorial": 12, "exact-polynomial-value-derivative": 15, "encode-integer-runs": 12, "merge-sorted-runs": 10,
     "sorted-equal-range": 12, "longest-nondecreasing-span": 12,
-    "next-greater-index": 12,
+    "next-greater-index": 12, "earliest-longest-increasing-subsequence": 14,
+    "maximum-circular-sum": 14, "exact-binomial": 15, "weighted-interval-schedule": 14,
     "stable-two-key-order": 12,
     "modular-prefix-sums": 12,
     "unicode-common-prefix": 12,
     "minimum-grid-route": 12,
     "rotate-list-signed": 12,
     "closed-missing-intervals": 12, "sorted-multiset-intersection": 12,
+    **exact_graphs.TASKS,
+    **exact_geometry.TASKS,
+    **exact_counting.TASKS,
+    **exact_transformations.TASKS,
+    **exact_optimization.TASKS,
+    **exact_witnesses.TASKS,
+    **exact_combinatorics.TASKS,
+    **exact_sweeps.TASKS,
 }
 def line(*values):
     return " ".join(str(x).lower() if type(x) is bool else str(x) for x in values) + "\n"
@@ -42,6 +62,24 @@ def option(value):
     return "none\n" if value is None else line("some", value)
 
 def expected_output(slug, a):
+    if slug in exact_sweeps.TASKS:
+        return exact_sweeps.expected_output(slug, a)
+    if slug in exact_combinatorics.TASKS:
+        return exact_combinatorics.expected_output(slug, a)
+    if slug in exact_witnesses.TASKS:
+        return exact_witnesses.expected_output(slug, a)
+    if slug in exact_optimization.TASKS:
+        return exact_optimization.expected_output(slug, a)
+    if slug in exact_transformations.TASKS:
+        return exact_transformations.expected_output(slug, a)
+    if slug in exact_counting.TASKS:
+        return exact_counting.expected_output(slug, a)
+    if slug in exact_geometry.TASKS:
+        return exact_geometry.expected_output(slug, a)
+    if slug in exact_graphs.TASKS:
+        return exact_graphs.expected_output(slug, a)
+    if slug in sequence_algorithms.TASKS:
+        return sequence_algorithms.expected_output(slug, a)
     if slug == "generic-map-lookup":
         return option(dict(a["xs"]).get(a["key"]))
     if slug == "safe-array-replace":
@@ -69,12 +107,33 @@ def expected_output(slug, a):
         return option(min(indices) if indices else None)
     if slug == "median-three-integers":
         return line(sorted(map(int, a["values"]))[1])
+    if slug == "exact-continued-fraction":
+        values = list(map(int, a["coefficients"]))
+        if not values:
+            return "error empty\n"
+        if any(c <= 0 for c in values[1:]) or (len(values) > 1 and values[-1] == 1):
+            return "error noncanonical\n"
+        # Forward matrix composition of the maps x -> c + 1/x:
+        # right-multiply the accumulator by each factor in order.
+        upper_left, upper_right, lower_left, lower_right = 1, 0, 0, 1
+        for coefficient in values:
+            upper_left, upper_right = upper_left * coefficient + upper_right, upper_left
+            lower_left, lower_right = lower_left * coefficient + lower_right, lower_left
+        return line("ok", upper_left, lower_left)
     if slug == "normalize-rational":
         if a["d"] == 0: return "error zero_denominator\n"
         ratio = Fraction(a["n"], a["d"])
         return line("ok", ratio.numerator, ratio.denominator)
     if slug == "generic-option-default":
         return line("value", a["value"] if a["present"] else a["fallback"])
+    if slug == "exact-polynomial-value-derivative":
+        coefficients = list(map(int, a["coefficients"]))
+        x = int(a["x"])
+        # Exact monomial sums are independent of coupled Horner updates.
+        value = sum(c * x**power for power, c in enumerate(coefficients))
+        derivative = sum(power * c * x**(power - 1)
+                         for power, c in enumerate(coefficients) if power > 0)
+        return line(value, derivative)
     if slug == "exact-factorial":
         return line("ok", math.factorial(a["n"])) if 0 <= a["n"] <= 100 else "error out_of_range\n"
     if slug == "encode-integer-runs":
@@ -156,6 +215,43 @@ def expected_output(slug, a):
         rows = a["jobs"]
         order = sorted(range(len(rows)), key=lambda i: (int(rows[i][0]), -int(rows[i][1])))
         return line(len(order)) + "".join(line(index) for index in order)
+    if slug == "earliest-longest-increasing-subsequence":
+        values = list(map(int, a["xs"]))
+        # Enumerate index combinations in lexical order at each length.
+        # The first valid combination is the canonical witness.
+        for length in range(len(values), -1, -1):
+            for indices in itertools.combinations(range(len(values)), length):
+                if all(values[i] < values[j] for i, j in zip(indices, indices[1:])):
+                    return line(length) + "".join(line(i) for i in indices)
+        raise AssertionError("an empty subsequence is always feasible")
+    if slug == "weighted-interval-schedule":
+        jobs = [tuple(map(int, row)) for row in a["jobs"]]
+        # Test each subset directly rather than sorting for prefix DP.
+        # Half-open intervals touching at a boundary are compatible.
+        best = 0
+        for count in range(1, len(jobs) + 1):
+            for subset in itertools.combinations(jobs, count):
+                if all(b <= c or d <= a for (a, b, _), (c, d, _) in itertools.combinations(subset, 2)):
+                    best = max(best, sum(weight for _, _, weight in subset))
+        return line(best)
+    if slug == "maximum-circular-sum":
+        values = list(map(int, a["xs"]))
+        if not values:
+            return "none\n"
+        # Directly enumerate every allowed start/length. This does not
+        # assume the wrap-via-complement identity implemented in Scarp.
+        doubled = values * 2
+        best = max(
+            sum(doubled[start:start + length])
+            for start in range(len(values))
+            for length in range(1, len(values) + 1)
+        )
+        return option(best)
+    if slug == "exact-binomial":
+        n, k = int(a["n"]), int(a["k"])
+        if not 0 <= k <= n <= 200:
+            return "error out_of_range\n"
+        return line("ok", math.comb(n, k))
     if slug == "next-greater-index":
         values = list(map(int, a["xs"]))
         # A forward suffix search is independent of the Scarp reverse frontier.

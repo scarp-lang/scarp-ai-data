@@ -5,13 +5,12 @@ or whether the stated container ran. It does not promote any candidate.
 """
 import argparse
 import hashlib
-import json
 import re
 from pathlib import Path
 
 from check_individual_batch import REPORT_FILENAME, check_all, expected_output, read
 from check_individual_lookup import DATA, ROOT, check, require
-from individual_record import case_source, no_duplicates, reject_nonfinite, source_sha256
+from individual_record import case_source, decode_json, source_sha256
 from individual_compiler import BINARY_SHA256
 from individual_properties import verify_properties
 from individual_quality import mutations
@@ -120,8 +119,7 @@ def read_report(path):
     with path.open("rb") as doc:
         raw = doc.read(MAX_REPORT_BYTES + 1)
     require(len(raw) <= MAX_REPORT_BYTES, f"{path.name}: report too large")
-    return json.loads(raw.decode("utf-8"), object_pairs_hook=no_duplicates,
-                      parse_constant=reject_nonfinite)
+    return decode_json(raw)
 
 
 def main():

@@ -8,7 +8,7 @@ import json
 from dataclasses import dataclass
 
 from individual_compiler import require
-from individual_record import no_duplicates, reject_nonfinite, source_sha256
+from individual_record import decode_json, source_sha256
 
 # Test buffered non-interactive output only. Do not use input, prompts,
 # or explicit flushing; their externally visible effects are outside this check.
@@ -78,8 +78,7 @@ def check_outcome(probe, actual):
         require(stderr == "", f"{label}: successful control emitted stderr")
         return
     try:
-        diagnostic = json.loads(stderr, object_pairs_hook=no_duplicates,
-                                parse_constant=reject_nonfinite)
+        diagnostic = decode_json(stderr)
     except (ValueError, RecursionError) as exc:
         raise ValueError(f"{label}: invalid diagnostic JSON: {exc}") from exc
     require(type(diagnostic) is dict and diagnostic.get("severity") == "error"

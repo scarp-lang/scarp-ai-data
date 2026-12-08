@@ -2,6 +2,16 @@
 import json
 from check_individual_lookup import require, integer
 
+import individual_sequence_algorithms as sequence_algorithms
+import individual_exact_graphs as exact_graphs
+import individual_exact_geometry as exact_geometry
+import individual_exact_counting as exact_counting
+import individual_exact_transformations as exact_transformations
+import individual_exact_optimization as exact_optimization
+import individual_exact_witnesses as exact_witnesses
+import individual_exact_combinatorics as exact_combinatorics
+import individual_exact_sweeps as exact_sweeps
+
 TYPES = {"integer": int, "boolean": bool, "string": str}
 I64_MIN, I64_MAX = -(2**63), 2**63 - 1
 
@@ -64,6 +74,24 @@ def ordered_rows(rows):
 
 
 def render_harness(slug, a):
+    if slug in exact_sweeps.TASKS:
+        return exact_sweeps.render_harness(slug, a)
+    if slug in exact_combinatorics.TASKS:
+        return exact_combinatorics.render_harness(slug, a)
+    if slug in exact_witnesses.TASKS:
+        return exact_witnesses.render_harness(slug, a)
+    if slug in exact_optimization.TASKS:
+        return exact_optimization.render_harness(slug, a)
+    if slug in exact_transformations.TASKS:
+        return exact_transformations.render_harness(slug, a)
+    if slug in exact_counting.TASKS:
+        return exact_counting.render_harness(slug, a)
+    if slug in exact_geometry.TASKS:
+        return exact_geometry.render_harness(slug, a)
+    if slug in exact_graphs.TASKS:
+        return exact_graphs.render_harness(slug, a)
+    if slug in sequence_algorithms.TASKS:
+        return sequence_algorithms.render_harness(slug, a)
     if slug == "generic-map-lookup":
         fields(a, "k", "v", "xs", "key")
         return option_harness(f'fetch_value({map_literal(a["xs"], a["k"], a["v"])}, {scalar(a["key"], a["k"])})', a["v"])
@@ -92,6 +120,18 @@ def render_harness(slug, a):
         fields(a, "values")
         require(type(a["values"]) is list and len(a["values"]) == 3, "median arity")
         return "print(median_three(" + ", ".join(str(integer(x)) for x in a["values"]) + "));\n"
+    if slug == "exact-continued-fraction":
+        fields(a, "coefficients")
+        coefficients = a["coefficients"]
+        require(type(coefficients) is list and len(coefficients) <= 16,
+                "continued fraction coefficient count")
+        values = [integer(value) for value in coefficients]
+        literal = "[list: " + (", ".join(map(str, values)) if values else "<integer>") + "]"
+        return (f"bind original = {literal};\n"
+                "bind answer = exact_continued_fraction(original);\n"
+                f"assert(original == {literal});\n"
+                'match on answer { case Err(e) { print("error", e); } '
+                'case Ok(pair) { print("ok", pair[0], pair[1]); } }\n')
     if slug == "normalize-rational":
         fields(a, "n", "d")
         return (f'bind answer = normalize_ratio({bounded(a["n"])}, {bounded(a["d"])});\n'
@@ -107,6 +147,18 @@ def render_harness(slug, a):
             require(a["value"] is None, "absent payload")
             ctor = "None()"
         return f'bind actual: {kind} = resolve_optional(new option<{kind}>::{ctor}, {fallback});\nprint("value", actual);\n'
+    if slug == "exact-polynomial-value-derivative":
+        fields(a, "coefficients", "x")
+        coefficients = a["coefficients"]
+        require(type(coefficients) is list and len(coefficients) <= 12,
+                "polynomial coefficient count")
+        values = [integer(value) for value in coefficients]
+        x = integer(a["x"])
+        literal = "[list: " + (", ".join(map(str, values)) if values else "<integer>") + "]"
+        return (f"bind original = {literal};\n"
+                f"bind evaluation = exact_polynomial_at(original, {x});\n"
+                f"assert(original == {literal});\n"
+                "print(evaluation[0], evaluation[1]);\n")
     if slug == "exact-factorial":
         fields(a, "n")
         n = scalar(a["n"], "integer")
@@ -267,6 +319,50 @@ def render_harness(slug, a):
                 "    print(order[i]);\n"
                 "    i += 1;\n"
                 "}\n")
+    if slug == "earliest-longest-increasing-subsequence":
+        fields(a, "xs")
+        xs = a["xs"]
+        require(type(xs) is list and len(xs) <= 16, "subsequence input length")
+        values = [integer(value) for value in xs]
+        literal = "[list: " + (", ".join(map(str, values)) if values else "<integer>") + "]"
+        return (f"bind original = {literal};\n"
+                "bind witness = earliest_lis(original);\n"
+                f"assert(original == {literal});\n"
+                "print(list_len(witness));\n"
+                "var i = 0;\n"
+                "while i < list_len(witness) {\n"
+                "    print(witness[i]);\n"
+                "    i += 1;\n"
+                "}\n")
+    if slug == "weighted-interval-schedule":
+        fields(a, "jobs")
+        jobs = a["jobs"]
+        require(type(jobs) is list and len(jobs) <= 12, "schedule input length")
+        rows = []
+        for job in jobs:
+            require(type(job) is list and len(job) == 3, "schedule job arity")
+            start, end, weight = map(integer, job)
+            require(start < end, "schedule interval must have positive length")
+            rows.append(f"({start}, {end}, {weight})")
+        literal = "[list: " + (", ".join(rows) if rows else "<tuple<integer, integer, integer>>") + "]"
+        return (f"bind original = {literal};\n"
+                "bind answer = schedule_profit(original);\n"
+                f"assert(original == {literal});\n"
+                "print(answer);\n")
+    if slug == "maximum-circular-sum":
+        fields(a, "xs")
+        xs = a["xs"]
+        require(type(xs) is list and len(xs) <= 64, "circular sum input length")
+        values = [integer(value) for value in xs]
+        literal = "[list: " + (", ".join(map(str, values)) if values else "<integer>") + "]"
+        return (f"bind original = {literal};\n"
+                "bind answer: option<bigint> = max_circular_sum(original);\n"
+                f"assert(original == {literal});\n" + OPTION_MATCH)
+    if slug == "exact-binomial":
+        fields(a, "n", "k")
+        n, k = integer(a["n"]), integer(a["k"])
+        return (f"bind answer = binomial_exact({n}, {k});\n"
+                'match on answer { case Err(e) { print("error", e); } case Ok(v) { print("ok", v); } }\n')
     if slug == "next-greater-index":
         fields(a, "xs")
         xs = a["xs"]
@@ -296,6 +392,15 @@ def validate_learning(data):
 # Each incorrect program is deliberately well typed. A kill requires a successful
 # compiler execution with different stdout, not a syntax error or infrastructure failure.
 MUTANTS = {
+    **sequence_algorithms.MUTANTS,
+    **exact_graphs.MUTANTS,
+    **exact_geometry.MUTANTS,
+    **exact_counting.MUTANTS,
+    **exact_transformations.MUTANTS,
+    **exact_optimization.MUTANTS,
+    **exact_witnesses.MUTANTS,
+    **exact_combinatorics.MUTANTS,
+    **exact_sweeps.MUTANTS,
     "safe-list-index": [("constant_index", "interior_negative", "list_get(xs, index)", "list_get(xs, 0)")],
     "generic-map-lookup": [("always_missing", "integer_hit", "return map_get(items, key);", "return new option<V>::None();")],
     "safe-array-replace": [("no_update", "middle", "Some(array_set(xs, index, value))", "Some(xs)"),
@@ -305,6 +410,13 @@ MUTANTS = {
                        ("ignore_collision", "collision", 'if map_contains(xs, new_key) { return new result<map<string, integer>, string>::Err("collision"); }', "")],
     "first-match-position": [("return_payload", "duplicate", "Some(i)", "Some(target)"), ("skip_first", "first_zero", "var i = 0;", "var i = 1;")],
     "median-three-integers": [("middle_argument", "permutation_1", None, "    return b;")],
+    "exact-continued-fraction": [
+        ("allow_trailing_one", "trailing_one", "if size > 1 and coefficients[size - 1] == 1",
+         "if size > 1 and coefficients[size - 1] == 0"),
+        ("lose_fraction_denominator", "half", "denominator = numerator;",
+         "denominator = bigint_from_integer(1);"),
+        ("skip_integer_part", "negative_first", "while i > 0", "while i > 1"),
+    ],
     "normalize-rational": [("no_reduction", "ordinary", "bind divisor = integer_gcd(n, d);", "bind divisor = 1;"),
                            ("negative_denominator", "negative_d", "(-(n / divisor), -(d / divisor))", "(n / divisor, d / divisor)")],
     "generic-option-default": [("always_default", "integer_zero", "case Some(v) { return v; }", "case Some(v) { return fallback; }")],
@@ -318,6 +430,35 @@ MUTANTS = {
         ("skip_equal_pairs", "matching_singletons", "if lv < rv", "if lv <= rv"),
         ("reuse_right_match", "left_excess", "i += 1;\n            j += 1;",
          "i += 1;"),
+    ],
+    "earliest-longest-increasing-subsequence": [
+        ("accept_equal_values", "all_equal",
+         "return previous < following;", "return previous <= following;"),
+        ("ignore_completion", "initial_decoy",
+         "if usable and suffix[i] >= remaining", "if usable"),
+        ("forbid_exact_completion", "already_increasing",
+         "suffix[i] >= remaining", "suffix[i] > remaining"),
+    ],
+    "weighted-interval-schedule": [
+        ("require_strict_gap", "touching_endpoints",
+         "if earlier[1] <= job[0]", "if earlier[1] < job[0]"),
+        ("accept_overlap", "identical_intervals",
+         "if earlier[1] <= job[0]", "if earlier[1] >= job[0]"),
+        ("drop_alternative_skip", "greedy_trap",
+         "if take > skip { winner = take; }", "winner = take;"),
+    ],
+    "maximum-circular-sum": [
+        ("skip_wrap", "wrap_wins", "if across_cut > best", "if across_cut < best"),
+        ("permit_empty", "all_negative", "if best < zero", "if best >= zero"),
+        ("minimum_instead_of_maximum", "interior_wins", "if high + x > x", "if high + x < x"),
+    ],
+    "exact-binomial": [
+        ("zero_instead_of_unit", "zero_choose_zero",
+         "var coefficient = bigint_from_integer(1);", "var coefficient = bigint_from_integer(0);"),
+        ("divide_before_multiply", "nontrivial_division",
+         "(coefficient * numerator) / bigint_from_integer(i)",
+         "(coefficient / bigint_from_integer(i)) * numerator"),
+        ("omit_upper_k_guard", "outside_k_high", "if k < 0 or k > n", "if k < 0"),
     ],
     "next-greater-index": [
         ("allow_equal", "equal_then_higher", "if xs[candidate] > xs[i]",
@@ -372,6 +513,15 @@ MUTANTS = {
     "encode-integer-runs": [
         ("drop_final_run", "tail_group", "return list_push(runs, (value, count));", "return runs;"),
         ("split_equal_values", "all_equal", "if xs[i] == value", "if xs[i] != value"),
+    ],
+    "exact-polynomial-value-derivative": [
+        ("reverse_degree_order", "linear",
+         "coefficients[i]", "coefficients[list_len(coefficients) - 1 - i]"),
+        ("drop_coupled_term", "zero_point",
+         "derivative = derivative * x + value;", "derivative = derivative * x;"),
+        ("use_new_value", "negative_point",
+         "derivative = derivative * x + value;\n        value = value * x + bigint_from_integer(coefficients[i]);",
+         "value = value * x + bigint_from_integer(coefficients[i]);\n        derivative = derivative * x + value;"),
     ],
     "exact-factorial": [("exclude_endpoint", "n_5", "while i <= n", "while i < n"), ("zero_accumulator", "n_0", "bigint_from_integer(1)", "bigint_from_integer(0)")],
 }

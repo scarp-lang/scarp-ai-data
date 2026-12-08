@@ -1,0 +1,32 @@
+record Board {
+    title: string,
+    extent: tuple<integer, integer>,
+    history: array<integer, 2>
+}
+
+funcra observe(step: string, value: integer) -> integer {
+    print(step, value);
+    return value;
+}
+
+funcra consume(next: integer, fail: boolean) -> record Board {
+    return new Board {
+        history: [array: observe("h0", next - 1), observe("h1", next)],
+        title: "Panel 🌾",
+        extent: (observe("x", next + 1), observe("y", next + 2) / (if fail { 0 } else { 1 }))
+    };
+}
+
+funcra display(reserved: record Board) -> unit {
+    var local = reserved;
+    bind {history: [first, _], extent: (_, bottom)} = local;
+    {
+        var {extent: (left, bottom)} = local;
+        bottom += 11;
+        print("inner", left, bottom);
+    }
+    local = new Board {title: "new", history: [array: 100, 200], extent: (300, 400)};
+    print("snapshot", first, bottom);
+    print("reserved", reserved);
+    print("updated", local);
+}

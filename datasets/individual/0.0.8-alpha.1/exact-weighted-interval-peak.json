@@ -1,0 +1,626 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-exact-weighted-interval-peak",
+  "title": "Find the earliest peak of signed half-open weighted intervals",
+  "difficulty": "advanced",
+  "intended_use": "curated_training_candidate",
+  "contract": "Evaluate [start,end) signed weighted intervals across the half-open hull of all nonempty intervals. Return Some((leftmost coordinate, exact summed weight)) at the maximum, including zero-valued uncovered gaps. Return None for an empty hull; reject inverted endpoints even for zero weights. More than 24 intervals is checked first and returns Err(\"length\").",
+  "signature": "pure funcra exact_interval_peak(intervals: list<tuple<integer, integer, integer>>) -> result<option<tuple<integer, bigint>>, string>",
+  "reference": "pure funcra exact_interval_peak(intervals: list<tuple<integer, integer, integer>>) -> result<option<tuple<integer, bigint>>, string> {\n    if list_len(intervals) > 24 {\n        return new result<option<tuple<integer, bigint>>, string>::Err(\"length\");\n    }\n    var events: list<tuple<integer, bigint>> = [list: <tuple<integer, bigint>>];\n    bind zero = bigint_from_integer(0);\n    var i = 0;\n    while i < list_len(intervals) {\n        bind interval = intervals[i];\n        if interval[0] > interval[1] {\n            return new result<option<tuple<integer, bigint>>, string>::Err(\"inverted\");\n        }\n        if interval[0] < interval[1] {\n            bind weight = bigint_from_integer(interval[2]);\n            events = peak_insert_event(events, interval[0], weight);\n            events = peak_insert_event(events, interval[1], zero - weight);\n        }\n        i += 1;\n    }\n    if list_len(events) == 0 {\n        return new result<option<tuple<integer, bigint>>, string>::Ok(new option<tuple<integer, bigint>>::None());\n    }\n    var total = zero;\n    var best_x = events[0][0];\n    var best_total = zero;\n    var found = false;\n    i = 0;\n    while i < list_len(events) {\n        bind x = events[i][0];\n        while i < list_len(events) and events[i][0] == x {\n            total += events[i][1];\n            i += 1;\n        }\n        if i < list_len(events) and (not found or total > best_total) {\n            best_x = x;\n            best_total = total;\n            found = true;\n        }\n    }\n    bind peak = new option<tuple<integer, bigint>>::Some((best_x, best_total));\n    return new result<option<tuple<integer, bigint>>, string>::Ok(peak);\n}\n\npure funcra peak_insert_event(events: list<tuple<integer, bigint>>, x: integer, delta: bigint) -> list<tuple<integer, bigint>> {\n    var output: list<tuple<integer, bigint>> = [list: <tuple<integer, bigint>>];\n    var pending = true;\n    var i = 0;\n    while i < list_len(events) {\n        if pending and x < events[i][0] {\n            output = list_push(output, (x, delta));\n            pending = false;\n        }\n        output = list_push(output, events[i]);\n        i += 1;\n    }\n    if pending { output = list_push(output, (x, delta)); }\n    return output;\n}\n",
+  "explanation": "Insert sorted start and end events, accumulating weights in BigInt. Apply all changes at each same coordinate before comparing the following slab; the terminal endpoint has no slab. Strict improvement preserves the earliest tied coordinate.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/persistent_list_updates.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/bigint_arithmetic.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs"
+    ],
+    "oracle": "tools/individual_exact_sweeps.py:expected_output"
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "empty",
+      "arguments": {
+        "intervals": []
+      },
+      "harness": "bind original = [list: <tuple<integer, integer, integer>>];\nbind answer = exact_interval_peak(original);\nassert(original == [list: <tuple<integer, integer, integer>>]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { match on v { case None { print(\"none\"); } case Some(p) { print(\"some\", p[0], p[1]); } } } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_width",
+      "arguments": {
+        "intervals": [
+          [
+            "9",
+            "9",
+            "-9"
+          ],
+          [
+            "-9223372036854775808",
+            "-9223372036854775808",
+            "3"
+          ]
+        ]
+      },
+      "harness": "bind original = [list: (9, 9, -9), (-9223372036854775808, -9223372036854775808, 3)];\nbind answer = exact_interval_peak(original);\nassert(original == [list: (9, 9, -9), (-9223372036854775808, -9223372036854775808, 3)]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { match on v { case None { print(\"none\"); } case Some(p) { print(\"some\", p[0], p[1]); } } } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "only_negative",
+      "arguments": {
+        "intervals": [
+          [
+            "1",
+            "4",
+            "-8"
+          ]
+        ]
+      },
+      "harness": "bind original = [list: (1, 4, -8)];\nbind answer = exact_interval_peak(original);\nassert(original == [list: (1, 4, -8)]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { match on v { case None { print(\"none\"); } case Some(p) { print(\"some\", p[0], p[1]); } } } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 1 -8\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "tie_at_touch",
+      "arguments": {
+        "intervals": [
+          [
+            "1",
+            "2",
+            "3"
+          ],
+          [
+            "2",
+            "3",
+            "3"
+          ]
+        ]
+      },
+      "harness": "bind original = [list: (1, 2, 3), (2, 3, 3)];\nbind answer = exact_interval_peak(original);\nassert(original == [list: (1, 2, 3), (2, 3, 3)]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { match on v { case None { print(\"none\"); } case Some(p) { print(\"some\", p[0], p[1]); } } } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 1 3\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "simultaneous_spike",
+      "arguments": {
+        "intervals": [
+          [
+            "4",
+            "8",
+            "10"
+          ],
+          [
+            "1",
+            "4",
+            "10"
+          ]
+        ]
+      },
+      "harness": "bind original = [list: (4, 8, 10), (1, 4, 10)];\nbind answer = exact_interval_peak(original);\nassert(original == [list: (4, 8, 10), (1, 4, 10)]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { match on v { case None { print(\"none\"); } case Some(p) { print(\"some\", p[0], p[1]); } } } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 1 10\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "touch_drop",
+      "arguments": {
+        "intervals": [
+          [
+            "1",
+            "2",
+            "10"
+          ],
+          [
+            "2",
+            "3",
+            "-5"
+          ]
+        ]
+      },
+      "harness": "bind original = [list: (1, 2, 10), (2, 3, -5)];\nbind answer = exact_interval_peak(original);\nassert(original == [list: (1, 2, 10), (2, 3, -5)]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { match on v { case None { print(\"none\"); } case Some(p) { print(\"some\", p[0], p[1]); } } } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 1 10\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "gap_is_peak",
+      "arguments": {
+        "intervals": [
+          [
+            "-4",
+            "0",
+            "-3"
+          ],
+          [
+            "2",
+            "3",
+            "-8"
+          ]
+        ]
+      },
+      "harness": "bind original = [list: (-4, 0, -3), (2, 3, -8)];\nbind answer = exact_interval_peak(original);\nassert(original == [list: (-4, 0, -3), (2, 3, -8)]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { match on v { case None { print(\"none\"); } case Some(p) { print(\"some\", p[0], p[1]); } } } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 0 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "nested",
+      "arguments": {
+        "intervals": [
+          [
+            "0",
+            "9",
+            "-2"
+          ],
+          [
+            "2",
+            "4",
+            "5"
+          ],
+          [
+            "3",
+            "8",
+            "10"
+          ]
+        ]
+      },
+      "harness": "bind original = [list: (0, 9, -2), (2, 4, 5), (3, 8, 10)];\nbind answer = exact_interval_peak(original);\nassert(original == [list: (0, 9, -2), (2, 4, 5), (3, 8, 10)]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { match on v { case None { print(\"none\"); } case Some(p) { print(\"some\", p[0], p[1]); } } } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 3 13\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "crosses_zero",
+      "arguments": {
+        "intervals": [
+          [
+            "-9223372036854775808",
+            "9223372036854775807",
+            "3"
+          ],
+          [
+            "-2",
+            "2",
+            "4"
+          ]
+        ]
+      },
+      "harness": "bind original = [list: (-9223372036854775808, 9223372036854775807, 3), (-2, 2, 4)];\nbind answer = exact_interval_peak(original);\nassert(original == [list: (-9223372036854775808, 9223372036854775807, 3), (-2, 2, 4)]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { match on v { case None { print(\"none\"); } case Some(p) { print(\"some\", p[0], p[1]); } } } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some -2 7\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "large_positive",
+      "arguments": {
+        "intervals": [
+          [
+            "2",
+            "3",
+            "9223372036854775807"
+          ],
+          [
+            "1",
+            "4",
+            "9223372036854775807"
+          ]
+        ]
+      },
+      "harness": "bind original = [list: (2, 3, 9223372036854775807), (1, 4, 9223372036854775807)];\nbind answer = exact_interval_peak(original);\nassert(original == [list: (2, 3, 9223372036854775807), (1, 4, 9223372036854775807)]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { match on v { case None { print(\"none\"); } case Some(p) { print(\"some\", p[0], p[1]); } } } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 2 18446744073709551614\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "large_negative",
+      "arguments": {
+        "intervals": [
+          [
+            "2",
+            "6",
+            "-9223372036854775808"
+          ],
+          [
+            "2",
+            "6",
+            "-9223372036854775808"
+          ]
+        ]
+      },
+      "harness": "bind original = [list: (2, 6, -9223372036854775808), (2, 6, -9223372036854775808)];\nbind answer = exact_interval_peak(original);\nassert(original == [list: (2, 6, -9223372036854775808), (2, 6, -9223372036854775808)]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { match on v { case None { print(\"none\"); } case Some(p) { print(\"some\", p[0], p[1]); } } } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 2 -18446744073709551616\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "positive_zero_negative",
+      "arguments": {
+        "intervals": [
+          [
+            "1",
+            "3",
+            "5"
+          ],
+          [
+            "0",
+            "5",
+            "0"
+          ],
+          [
+            "2",
+            "7",
+            "-5"
+          ]
+        ]
+      },
+      "harness": "bind original = [list: (1, 3, 5), (0, 5, 0), (2, 7, -5)];\nbind answer = exact_interval_peak(original);\nassert(original == [list: (1, 3, 5), (0, 5, 0), (2, 7, -5)]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { match on v { case None { print(\"none\"); } case Some(p) { print(\"some\", p[0], p[1]); } } } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 1 5\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_weight_hull",
+      "arguments": {
+        "intervals": [
+          [
+            "1",
+            "3",
+            "0"
+          ]
+        ]
+      },
+      "harness": "bind original = [list: (1, 3, 0)];\nbind answer = exact_interval_peak(original);\nassert(original == [list: (1, 3, 0)]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { match on v { case None { print(\"none\"); } case Some(p) { print(\"some\", p[0], p[1]); } } } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 1 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "inverted_even_zero",
+      "arguments": {
+        "intervals": [
+          [
+            "7",
+            "-7",
+            "0"
+          ]
+        ]
+      },
+      "harness": "bind original = [list: (7, -7, 0)];\nbind answer = exact_interval_peak(original);\nassert(original == [list: (7, -7, 0)]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { match on v { case None { print(\"none\"); } case Some(p) { print(\"some\", p[0], p[1]); } } } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error inverted\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "interval_limit",
+      "arguments": {
+        "intervals": [
+          [
+            "0",
+            "2",
+            "9223372036854775807"
+          ],
+          [
+            "0",
+            "2",
+            "9223372036854775807"
+          ],
+          [
+            "0",
+            "2",
+            "9223372036854775807"
+          ],
+          [
+            "0",
+            "2",
+            "9223372036854775807"
+          ],
+          [
+            "0",
+            "2",
+            "9223372036854775807"
+          ],
+          [
+            "0",
+            "2",
+            "9223372036854775807"
+          ],
+          [
+            "0",
+            "2",
+            "9223372036854775807"
+          ],
+          [
+            "0",
+            "2",
+            "9223372036854775807"
+          ],
+          [
+            "0",
+            "2",
+            "9223372036854775807"
+          ],
+          [
+            "0",
+            "2",
+            "9223372036854775807"
+          ],
+          [
+            "0",
+            "2",
+            "9223372036854775807"
+          ],
+          [
+            "0",
+            "2",
+            "9223372036854775807"
+          ],
+          [
+            "0",
+            "2",
+            "9223372036854775807"
+          ],
+          [
+            "0",
+            "2",
+            "9223372036854775807"
+          ],
+          [
+            "0",
+            "2",
+            "9223372036854775807"
+          ],
+          [
+            "0",
+            "2",
+            "9223372036854775807"
+          ],
+          [
+            "0",
+            "2",
+            "9223372036854775807"
+          ],
+          [
+            "0",
+            "2",
+            "9223372036854775807"
+          ],
+          [
+            "0",
+            "2",
+            "9223372036854775807"
+          ],
+          [
+            "0",
+            "2",
+            "9223372036854775807"
+          ],
+          [
+            "0",
+            "2",
+            "9223372036854775807"
+          ],
+          [
+            "0",
+            "2",
+            "9223372036854775807"
+          ],
+          [
+            "0",
+            "2",
+            "9223372036854775807"
+          ],
+          [
+            "0",
+            "2",
+            "9223372036854775807"
+          ]
+        ]
+      },
+      "harness": "bind original = [list: (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807)];\nbind answer = exact_interval_peak(original);\nassert(original == [list: (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807), (0, 2, 9223372036854775807)]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { match on v { case None { print(\"none\"); } case Some(p) { print(\"some\", p[0], p[1]); } } } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 0 221360928884514619368\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "limit_precedes_shape",
+      "arguments": {
+        "intervals": [
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "2"
+          ]
+        ]
+      },
+      "harness": "bind original = [list: (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (1, 0, 2)];\nbind answer = exact_interval_peak(original);\nassert(original == [list: (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (0, 1, 0), (1, 0, 2)]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { match on v { case None { print(\"none\"); } case Some(p) { print(\"some\", p[0], p[1]); } } } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error length\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "coordinate compression",
+      "half-open boundaries",
+      "BigInt area",
+      "set union"
+    ],
+    "invariant": "Every rectangular cell between adjacent boundaries is covered completely or not covered at all; summing marked cells counts a point once regardless of overlapping inputs.",
+    "approach": "Sort and deduplicate axis boundaries. Membership remains constant inside each adjacent half-open cell, so test a cell's lower corner and count its exact area at most once.",
+    "pitfalls": [
+      "Subtracting signed endpoints before widening can overflow.",
+      "Adding individual areas double counts overlap.",
+      "Discarding zero-height input before validating coordinates can hide an inversion."
+    ],
+    "boundary_reason": "Touching, duplicate, nested, degenerate, inverted and full signed-span rectangles pin exact output semantics.",
+    "usage": "Measure the union of a small collection of rectangular extents without floating-point conversion."
+  }
+}

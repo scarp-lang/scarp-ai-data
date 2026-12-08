@@ -1,6 +1,8 @@
 """Read individual v1 candidate records without silently accepting format drift."""
 import hashlib
 import json
+import math
+from itertools import chain
 import re
 from pathlib import Path
 
@@ -48,6 +50,46 @@ def no_duplicates(pairs):
 
 def reject_nonfinite(value):
     raise ValueError(f"non-standard JSON number: {value}")
+
+
+def finite_json_float(literal):
+    """Reject decimal exponent overflow as well as special JSON constants."""
+    value = float(literal)
+    require(math.isfinite(value), "non-finite JSON number")
+    return value
+
+
+def decode_json(raw):
+    """Decode evidence JSON using only finite numbers and Unicode scalars.
+
+    The JSON decoder joins valid surrogate pairs but otherwise preserves
+    isolated surrogates; the latter cannot be hashed or passed to Scarp
+    as UTF-8. Check keys as well as values before any schema-specific work.
+    The iterator stack uses space proportional to nesting, not row count.
+    """
+    if isinstance(raw, bytes):
+        raw = raw.decode("utf-8")
+    value = json.loads(
+        raw, object_pairs_hook=no_duplicates,
+        parse_constant=reject_nonfinite, parse_float=finite_json_float,
+    )
+    pending = [iter((value,))]
+    while pending:
+        for entry in pending[-1]:
+            if isinstance(entry, dict):
+                pending.append(chain.from_iterable(entry.items()))
+                break
+            if isinstance(entry, list):
+                pending.append(iter(entry))
+                break
+            if isinstance(entry, str) and not entry.isascii():
+                try:
+                    entry.encode("utf-8")
+                except UnicodeEncodeError as exc:
+                    raise ValueError("unpaired Unicode surrogate") from exc
+        else:
+            pending.pop()
+    return value
 
 
 # Reject ambiguous path encodings rather than normalizing them. The linter
@@ -112,8 +154,7 @@ def read_record(path: Path):
         raw = f.read(RECORD_BYTES + 1)
     require(len(raw) <= RECORD_BYTES, f"{path.name}: task file exceeds byte limit")
     try:
-        data = json.loads(raw.decode("utf-8"), object_pairs_hook=no_duplicates,
-                          parse_constant=reject_nonfinite)
+        data = decode_json(raw)
     except (UnicodeError, ValueError, RecursionError) as exc:
         raise ValueError(f"{path.name}: {exc}") from exc
     lint_record(data, path.name)

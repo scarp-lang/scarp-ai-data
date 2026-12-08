@@ -1,0 +1,243 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-exact-credited-ballot-count",
+  "title": "Count exact credited ballot words without negative prefixes",
+  "difficulty": "advanced",
+  "intended_use": "curated_training_candidate",
+  "contract": "Given up, down, and credit each in 0..80, count distinct strings with up increments and down decrements whose balance, starting from credit, never drops below zero. The empty word is one. Return Err(\"bounds\") outside the domain.",
+  "signature": "pure funcra exact_credited_ballots(up: integer, down: integer, credit: integer) -> result<bigint, string>",
+  "reference": "pure funcra exact_credited_ballots(up: integer, down: integer, credit: integer) -> result<bigint, string> {\n    if up < 0 or up > 80 or down < 0 or down > 80 or credit < 0 or credit > 80 {\n        return new result<bigint, string>::Err(\"bounds\");\n    }\n    bind zero = bigint_from_integer(0);\n    if credit + up < down { return new result<bigint, string>::Ok(zero); }\n    bind total = up + down;\n    bind every = ballot_choose(total, down);\n    bind crossed = ballot_choose(total, down - credit - 1);\n    return new result<bigint, string>::Ok(every - crossed);\n}\n\npure funcra ballot_choose(n: integer, k: integer) -> bigint {\n    if k < 0 or k > n { return bigint_from_integer(0); }\n    var width = k;\n    if n - k < width { width = n - k; }\n    var total = bigint_from_integer(1);\n    var next = 1;\n    while next <= width {\n        total = total * bigint_from_integer(n - width + next) / bigint_from_integer(next);\n        next += 1;\n    }\n    return total;\n}\n",
+  "explanation": "Subtract the rotated-boundary reflection count from the unrestricted binomial count. A path that first touches -1 reflects through that level; the transformed path has down-credit-1 down steps.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/bigint_arithmetic.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/loops.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs"
+    ],
+    "oracle": "tools/individual_exact_combinatorics.py:expected_output"
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "empty",
+      "arguments": {
+        "up": "0",
+        "down": "0",
+        "credit": "0"
+      },
+      "harness": "bind outcome = exact_credited_ballots(0, 0, 0);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "only_up",
+      "arguments": {
+        "up": "80",
+        "down": "0",
+        "credit": "0"
+      },
+      "harness": "bind outcome = exact_credited_ballots(80, 0, 0);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "down_only_uncredited",
+      "arguments": {
+        "up": "0",
+        "down": "1",
+        "credit": "0"
+      },
+      "harness": "bind outcome = exact_credited_ballots(0, 1, 0);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "down_only_credit",
+      "arguments": {
+        "up": "0",
+        "down": "80",
+        "credit": "80"
+      },
+      "harness": "bind outcome = exact_credited_ballots(0, 80, 80);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "credit_saves",
+      "arguments": {
+        "up": "2",
+        "down": "3",
+        "credit": "2"
+      },
+      "harness": "bind outcome = exact_credited_ballots(2, 3, 2);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 9\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "catalan_three",
+      "arguments": {
+        "up": "3",
+        "down": "3",
+        "credit": "0"
+      },
+      "harness": "bind outcome = exact_credited_ballots(3, 3, 0);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 5\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "catalan_eighty",
+      "arguments": {
+        "up": "80",
+        "down": "80",
+        "credit": "0"
+      },
+      "harness": "bind outcome = exact_credited_ballots(80, 80, 0);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1136359577947336271931632877004667456667613940\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "unrestricted_eighty",
+      "arguments": {
+        "up": "80",
+        "down": "80",
+        "credit": "80"
+      },
+      "harness": "bind outcome = exact_credited_ballots(80, 80, 80);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 92045125813734238026462263037378063990076729140\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "credit_zero_endpoint",
+      "arguments": {
+        "up": "80",
+        "down": "79",
+        "credit": "0"
+      },
+      "harness": "bind outcome = exact_credited_ballots(80, 79, 0);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1136359577947336271931632877004667456667613940\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "credit_one_endpoint",
+      "arguments": {
+        "up": "79",
+        "down": "80",
+        "credit": "1"
+      },
+      "harness": "bind outcome = exact_credited_ballots(79, 80, 1);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1136359577947336271931632877004667456667613940\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "not_enough_even_with_credit",
+      "arguments": {
+        "up": "3",
+        "down": "20",
+        "credit": "9"
+      },
+      "harness": "bind outcome = exact_credited_ballots(3, 20, 9);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "bad_up",
+      "arguments": {
+        "up": "81",
+        "down": "1",
+        "credit": "0"
+      },
+      "harness": "bind outcome = exact_credited_ballots(81, 1, 0);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error bounds\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "bad_down",
+      "arguments": {
+        "up": "0",
+        "down": "-1",
+        "credit": "80"
+      },
+      "harness": "bind outcome = exact_credited_ballots(0, -1, 80);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error bounds\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "bad_credit",
+      "arguments": {
+        "up": "0",
+        "down": "0",
+        "credit": "81"
+      },
+      "harness": "bind outcome = exact_credited_ballots(0, 0, 81);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error bounds\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "bigint",
+      "loops",
+      "result"
+    ],
+    "invariant": "The reflected paths account exactly for words visiting -1, with no multiplicity from later visits.",
+    "approach": "Subtract the rotated-boundary reflection count from the unrestricted binomial count. A path that first touches -1 reflects through that level; the transformed path has down-credit-1 down steps.",
+    "pitfalls": [
+      "Ignore credit or remove paths that just reach zero.",
+      "Use an off-by-one reflection binomial or a fixed-width accumulator."
+    ],
+    "boundary_reason": "Boundary credit, impossible endpoints and Catalan(80) distinguish parsing bounds, reflection, and exact arithmetic.",
+    "usage": "Measure an exact transformation cost when inserting and deleting have different prices."
+  }
+}

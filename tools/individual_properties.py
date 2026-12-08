@@ -12,6 +12,16 @@ from subprocess import SubprocessError
 from check_individual_lookup import harness as list_harness, expected_output as list_oracle, require
 from individual_quality import render_harness
 
+import individual_sequence_algorithms as sequence_algorithms
+import individual_exact_graphs as exact_graphs
+import individual_exact_geometry as exact_geometry
+import individual_exact_counting as exact_counting
+import individual_exact_transformations as exact_transformations
+import individual_exact_optimization as exact_optimization
+import individual_exact_witnesses as exact_witnesses
+import individual_exact_combinatorics as exact_combinatorics
+import individual_exact_sweeps as exact_sweeps
+
 CHUNK_SIZE = 12
 MIN, MAX = -(2**63), 2**63 - 1
 ALPHABET = (-1, 0, 1)
@@ -33,6 +43,33 @@ def sequences():
 
 
 def domains(slug):
+    if slug in exact_sweeps.TASKS:
+        yield from exact_sweeps.domains(slug)
+        return
+    if slug in exact_combinatorics.TASKS:
+        yield from exact_combinatorics.domains(slug)
+        return
+    if slug in exact_witnesses.TASKS:
+        yield from exact_witnesses.domains(slug)
+        return
+    if slug in exact_optimization.TASKS:
+        yield from exact_optimization.domains(slug)
+        return
+    if slug in exact_transformations.TASKS:
+        yield from exact_transformations.domains(slug)
+        return
+    if slug in exact_counting.TASKS:
+        yield from exact_counting.domains(slug)
+        return
+    if slug in exact_geometry.TASKS:
+        yield from exact_geometry.domains(slug)
+        return
+    if slug in exact_graphs.TASKS:
+        yield from exact_graphs.domains(slug)
+        return
+    if slug in sequence_algorithms.TASKS:
+        yield from sequence_algorithms.domains(slug)
+        return
     if slug == "safe-list-index":
         for xs in sequences():
             for index in range(-1, len(xs) + 2):
@@ -71,6 +108,15 @@ def domains(slug):
     elif slug == "median-three-integers":
         for values in itertools.product((MIN, -1, 0, 1, MAX), repeat=3):
             yield {"values": list(map(str, values))}
+    elif slug == "exact-continued-fraction":
+        yield {"coefficients": []}
+        for first in (MIN, -4, -1, 0, 1, 4, MAX):
+            for length in range(4):
+                for tail in itertools.product((-1, 0, 1, 2, 3), repeat=length):
+                    yield {"coefficients": list(map(str, (first, *tail)))}
+        for first in (MIN, -1, 0, 1, MAX):
+            for tail in ((1,) * 14 + (2,), (MAX,) * 15, (2, MAX) * 7 + (2,)):
+                yield {"coefficients": list(map(str, (first, *tail)))}
     elif slug == "normalize-rational":
         for n, d in itertools.product(range(-4, 5), repeat=2):
             yield {"n": n, "d": d}
@@ -126,6 +172,46 @@ def domains(slug):
         for values in ((MIN, MIN, MAX), (MIN + 1, MAX - 1), (MIN, 0, MAX)):
             for lower, upper in ((MIN, MAX), (MIN, MIN + 1), (MAX - 1, MAX)):
                 yield {"xs": list(map(str, values)), "lower": str(lower), "upper": str(upper)}
+    elif slug == "earliest-longest-increasing-subsequence":
+        for length in range(7):
+            for values in itertools.product(ALPHABET, repeat=length):
+                yield {"xs": list(map(str, values))}
+        for values in itertools.product((MIN, 0, MAX), repeat=4):
+            yield {"xs": list(map(str, values))}
+        for values in (tuple(range(16)), tuple(range(16, 0, -1)),
+                       (MAX,) * 16, (MAX, MIN) * 8, (MIN, MAX) * 8,
+                       (MAX, *range(14), MIN)):
+            yield {"xs": list(map(str, values))}
+    elif slug == "weighted-interval-schedule":
+        universe = ((-3, 0, 7), (-3, 0, -1), (-1, 2, 10),
+                    (0, 1, 5), (1, 2, 6), (2, 5, 4))
+        for length in range(4):
+            for jobs in itertools.product(universe, repeat=length):
+                yield {"jobs": [list(map(str, row)) for row in jobs]}
+        extremes = ((MIN, -1, MAX), (-1, 0, MAX), (0, MAX, MAX), (MIN, MAX, MIN))
+        for jobs in itertools.permutations(extremes):
+            yield {"jobs": [list(map(str, row)) for row in jobs]}
+        for weight in (MIN, -1, 0, 1, MAX):
+            competing = [(2*i, 2*i+2, weight) for i in range(12)]
+            yield {"jobs": [list(map(str, row)) for row in competing[::-1]]}
+    elif slug == "maximum-circular-sum":
+        for length in range(6):
+            for values in itertools.product(ALPHABET, repeat=length):
+                yield {"xs": list(map(str, values))}
+        for values in itertools.product((MIN, -1, 0, 1, MAX), repeat=3):
+            yield {"xs": list(map(str, values))}
+        for values in ((MAX,) * 64, (MIN,) * 64, (MAX, MIN) * 32,
+                       (MAX,) * 31 + (MIN,) + (MAX,) * 32, tuple(range(-32, 32))):
+            yield {"xs": list(map(str, values))}
+    elif slug == "exact-binomial":
+        pairs = itertools.chain(
+            ((n, k) for n in range(17) for k in range(-1, n + 2)),
+            ((n, k) for n in (31, 65, 67, 100, 127, 199, 200)
+             for k in (0, 1, 2, n // 2 - 1, n // 2, n // 2 + 1, n - 2, n - 1, n, n + 1)),
+            itertools.product((MIN, -1, 0, 1, 199, 200, 201, MAX), (MIN, -1, 0, 1, 200, MAX)),
+        )
+        for n, k in pairs:
+            yield {"n": str(n), "k": str(k)}
     elif slug == "next-greater-index":
         for length in range(6):
             for values in itertools.product(ALPHABET, repeat=length):
@@ -176,6 +262,17 @@ def domains(slug):
                 yield {"xs": list(map(str, values)), "offset": str(offset)}
         for offset in (MIN, MAX, -63, 64, 65):
             yield {"xs": list(map(str, range(64))), "offset": str(offset)}
+    elif slug == "exact-polynomial-value-derivative":
+        for length in range(5):
+            for coefficients in itertools.product(ALPHABET, repeat=length):
+                for x in (-3, -1, 0, 1, 3):
+                    yield {"coefficients": list(map(str, coefficients)), "x": str(x)}
+        for coefficients in itertools.product((MIN, 0, MAX), repeat=3):
+            for x in (MIN, -1, 0, 1, MAX):
+                yield {"coefficients": list(map(str, coefficients)), "x": str(x)}
+        for coefficients in ((MAX,) * 12, (MIN, MAX) * 6, (0,) * 11 + (MAX,)):
+            for x in (MIN, MAX):
+                yield {"coefficients": list(map(str, coefficients)), "x": str(x)}
     elif slug == "exact-factorial":
         for n in (MIN, -2, *range(101), 102, MAX):
             yield {"n": n}
@@ -230,8 +327,16 @@ def render_chunk(data, part, offset):
 
 def plans(slug, data, oracle):
     generated = cases(slug, data, oracle)
-    for offset in range(0, len(generated), CHUNK_SIZE):
-        part = generated[offset:offset+CHUNK_SIZE]
+    # BigInt distance bisection can span the full 64-bit signed gap;
+    # keep each report chunk inside the unchanged compiler work limit.
+    chunk_sizes = {sequence_algorithms.PAIR: 4, **exact_geometry.PROPERTY_CHUNK_SIZE,
+                   **exact_counting.PROPERTY_CHUNK_SIZE,
+                   **exact_transformations.PROPERTY_CHUNK_SIZE, **exact_optimization.PROPERTY_CHUNK_SIZE,
+                   **exact_witnesses.PROPERTY_CHUNK_SIZE, **exact_combinatorics.PROPERTY_CHUNK_SIZE,
+                   **exact_sweeps.PROPERTY_CHUNK_SIZE}
+    chunk_size = chunk_sizes.get(slug, CHUNK_SIZE)
+    for offset in range(0, len(generated), chunk_size):
+        part = generated[offset:offset + chunk_size]
         yield render_chunk(data, part, offset), part
 
 

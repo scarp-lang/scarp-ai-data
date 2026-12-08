@@ -1,0 +1,13 @@
+import "cell.srp" as cell;
+
+pub pure funcra apply(state: map<string, record cell.Cell>, key: string, delta: integer) -> map<string, record cell.Cell> {
+    bind current = map_get(state, key);
+    match on current {
+        case None { return map_set(state, key, cell.append(cell.empty(), delta)); }
+        case Some(previous) { return map_set(state, key, cell.append(previous, delta)); }
+    }
+}
+
+pub pure funcra remove(state: map<string, record cell.Cell>, key: string) -> map<string, record cell.Cell> {
+    return map_remove(state, key);
+}
