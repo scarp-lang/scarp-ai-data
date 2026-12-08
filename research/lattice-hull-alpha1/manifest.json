@@ -1,0 +1,68 @@
+{
+  "format": "scarp-research-lattice-hull/v1",
+  "intended_use": "curated_training_candidate",
+  "validation": {"status": "pending"},
+  "license_status": "pending_review",
+  "compiler": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+  "syntax_references": [
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/loops.srp",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/docs/fixed-arrays.md"
+  ],
+  "tasks": {
+    "vertices": {
+      "contract": "Return Some(count, vertex mask) of strict convex hull vertices of a nine-bit grid occupancy. Index 3*x+y labels a point. Empty and degenerate inputs have their natural hull.",
+      "invariant": "Pop clockwise and flat turns in each sorted chain. A collinear edge retains only its most distant endpoints.",
+      "cases": [
+        ["empty", [0], "some 0 0"],
+        ["singleton", [1], "some 1 1"],
+        ["three_on_one_line", [7], "some 2 5"],
+        ["square_with_interior", [341], "some 4 325"],
+        ["full_grid_excludes_edge_centers", [511], "some 4 325"],
+        ["slanted_triangle", [37], "some 3 37"],
+        ["invalid_mask", [512], "none"]
+      ]
+    },
+    "pick": {
+      "contract": "Return Some(twice polygon area, lattice points on boundary, strictly interior lattice points). For a degenerate hull, boundary is the entire segment or point and area and interior are zero.",
+      "invariant": "Sum cross products over cyclic edges and gcds of edge coordinate deltas. Use Pick's identity only for a genuine 2D lattice polygon.",
+      "cases": [
+        ["full_grid", [511], "some 8 8 1"],
+        ["wide_square", [325], "some 8 8 1"],
+        ["slanted_triangle", [37], "some 2 4 0"],
+        ["three_on_one_line", [7], "some 0 3 0"],
+        ["unit_diagonal", [17], "some 0 2 0"],
+        ["singleton", [16], "some 0 1 0"],
+        ["empty", [0], "some 0 0 0"],
+        ["invalid_mask", [-1], "none"]
+      ]
+    },
+    "location": {
+      "contract": "Classify a query on the doubled-coordinate grid from 0 through 4 on either axis as 0 outside, 1 boundary, or 2 interior. Out-of-range query or shape masks return None.",
+      "invariant": "A polygon contains points on the nonnegative side of every directed hull edge. Segments and points have no strict interior.",
+      "cases": [
+        ["interior_half_grid", [325,1,1], "some 2"],
+        ["boundary_edge", [325,2,0], "some 1"],
+        ["outside_small_diagonal", [17,2,0], "some 0"],
+        ["interior_of_degenerate_segment", [17,1,1], "some 1"],
+        ["collinear_but_past_segment", [3,0,3], "some 0"],
+        ["singleton_exact", [16,2,2], "some 1"],
+        ["empty", [0,0,0], "some 0"],
+        ["invalid_half_grid", [511,5,2], "none"]
+      ]
+    },
+    "diameter": {
+      "contract": "Return the maximum squared Euclidean distance and its canonical pair of indices. Tie-break by the smallest sorted pair of original point indices; an empty or invalid shape returns None.",
+      "invariant": "At least one maximal pair occurs on the convex hull. Compare integer squared distances and lexicographic pairs without rounding.",
+      "cases": [
+        ["square_equal_diagonals", [325], "some 8 0 8"],
+        ["center_cannot_increase_diameter", [341], "some 8 0 8"],
+        ["slanted_triangle", [37], "some 5 0 5"],
+        ["singleton", [16], "some 0 4 4"],
+        ["axis_segment", [7], "some 4 0 2"],
+        ["empty", [0], "none"],
+        ["invalid", [512], "none"]
+      ]
+    }
+  }
+}

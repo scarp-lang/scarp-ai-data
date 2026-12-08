@@ -1,0 +1,30 @@
+pure funcra graph_in_domain(graph: integer) -> boolean {
+    return graph >= 0 and graph < 1024;
+}
+
+// For vertex j, the j consecutive bits starting at j*(j-1)/2
+// encode direct predecessors i=0,...,j-1 in target-major order.
+pure funcra predecessors(graph: integer, vertex: integer) -> integer {
+    bind start = vertex * (vertex - 1) / 2;
+    return (graph >> start) & ((1 << vertex) - 1);
+}
+
+pure funcra extensions(graph: integer) -> array<integer, 32> {
+    var available = [array: 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1];
+    var emitted = 30;
+    while emitted >= 0 {
+        var vertex = 0;
+        var completions = 0;
+        while vertex < 5 {
+            bind bit = 1 << vertex;
+            bind required = predecessors(graph, vertex);
+            if (emitted & bit) == 0 and (emitted & required) == required {
+                completions += available[emitted | bit];
+            }
+            vertex += 1;
+        }
+        available = array_set(available, emitted, completions);
+        emitted -= 1;
+    }
+    return available;
+}

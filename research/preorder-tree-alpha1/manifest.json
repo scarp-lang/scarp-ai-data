@@ -1,0 +1,65 @@
+{
+  "format": "scarp-research-preorder-tree/v1",
+  "intended_use": "curated_training_candidate",
+  "validation": {"status": "pending"},
+  "license_status": "pending_review",
+  "compiler": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+  "syntax_references": [
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/docs/fixed-arrays.md",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/loops.srp",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs"
+  ],
+  "tasks": {
+    "stats": {
+      "contract": "Parse exactly one three-node binary tree from seven preorder tokens and return Some(height, leaf count, label sum). Positive labels are 1–3; zero denotes a null child. Malformed tapes return None.",
+      "invariant": "Pending slots carry their depth; a leaf has two consecutive null children. Height counts nodes on a longest root-to-leaf path.",
+      "cases": [
+        ["balanced", [[1,2,0,0,3,0,0]], "some 2 2 6"],
+        ["left_chain", [[1,2,3,0,0,0,0]], "some 3 1 6"],
+        ["right_chain", [[3,0,2,0,1,0,0]], "some 3 1 6"],
+        ["repeated_labels", [[2,2,0,0,2,0,0]], "some 2 2 6"],
+        ["surplus_after_empty_tree", [[0,1,2,3,0,0,0]], "none"],
+        ["incomplete_tape", [[1,2,3,1,0,0,0]], "none"],
+        ["outside_label", [[1,2,0,0,4,0,0]], "none"]
+      ]
+    },
+    "extent": {
+      "contract": "Return Some(start token index, token length) of the subtree rooted at the specified zero-based non-null preorder ordinal; invalid tape or ordinal returns None.",
+      "invariant": "Begin with one pending subtree slot at the selected node. Its exact exclusive end is the first point that consumes all internal and null slots.",
+      "cases": [
+        ["whole_tree", [[1,2,0,0,3,0,0],0], "some 0 7"],
+        ["left_child_extent", [[1,2,3,0,0,0,0],1], "some 1 5"],
+        ["leaf_extent", [[1,2,3,0,0,0,0],2], "some 2 3"],
+        ["right_of_sibling", [[1,2,0,0,3,0,0],2], "some 4 3"],
+        ["negative_ordinal", [[1,2,0,0,3,0,0],-1], "none"],
+        ["excess_ordinal", [[1,2,0,0,3,0,0],3], "none"],
+        ["malformed_tape", [[0,1,2,3,0,0,0],0], "none"]
+      ]
+    },
+    "mirror": {
+      "contract": "Return the canonical preorder tape of the mirrored tree, swapping all left and right children without changing the input tape. Invalid serialization returns None.",
+      "invariant": "Each internal node emits its own label then recursively mirrored right and left through exact child span locations.",
+      "cases": [
+        ["balanced_swaps_labels", [[1,2,0,0,3,0,0]], "some 1 3 0 0 2 0 0"],
+        ["left_to_right_chain", [[1,2,3,0,0,0,0]], "some 1 0 2 0 3 0 0"],
+        ["right_to_left_chain", [[1,0,2,0,3,0,0]], "some 1 2 3 0 0 0 0"],
+        ["symmetry_with_repeat_labels", [[2,2,0,0,2,0,0]], "some 2 2 0 0 2 0 0"],
+        ["invalid_null_root", [[0,1,2,3,0,0,0]], "none"],
+        ["invalid_outside_label", [[2,2,0,0,-1,0,0]], "none"]
+      ]
+    },
+    "ancestor": {
+      "contract": "For two valid non-null preorder ordinals return the ordinal of their lowest common ancestor. A node is its own ancestor. Invalid ordinals or tapes return None.",
+      "invariant": "A subtree has a single contiguous tape interval. Among roots whose intervals contain both nodes, the last eligible root is the deepest common ancestor.",
+      "cases": [
+        ["shared_parent", [[1,2,0,0,3,0,0],1,2], "some 0"],
+        ["middle_of_chain", [[1,2,3,0,0,0,0],1,2], "some 1"],
+        ["ordinal_not_label", [[2,2,0,0,2,0,0],2,2], "some 2"],
+        ["swapped_order", [[1,2,3,0,0,0,0],2,1], "some 1"],
+        ["invalid_first", [[1,2,0,0,3,0,0],-1,0], "none"],
+        ["invalid_second", [[1,2,0,0,3,0,0],0,3], "none"],
+        ["malformed_tape", [[1,2,3,1,0,0,0],0,1], "none"]
+      ]
+    }
+  }
+}

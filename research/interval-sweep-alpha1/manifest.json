@@ -1,0 +1,86 @@
+{
+  "format": "scarp-research-interval-sweep/v1",
+  "intended_use": "curated_training_candidate",
+  "validation": {
+    "status": "pending"
+  },
+  "license_status": "pending_review",
+  "compiler": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+  "syntax_references": [
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/loops.srp",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/docs/fixed-arrays.md"
+  ],
+  "tasks": {
+    "peak": {
+      "contract": "For up to four half-open signed integer intervals, return Some(peak weighted load, earliest coordinate with that peak), or Some(0,0) for a valid all-zero schedule. Each slot weight is an unsigned three-bit field in a validated 12-bit integer, least-significant slot first.",
+      "invariant": "Aggregate every event at a coordinate before comparing the resulting load. A strict improvement selects the earliest positive maximum.",
+      "cases": [
+        ["earliest_tie", [2, -7, 1, 0, 0, -5, 3, 0, 0, 36], "some 4 -7"],
+        ["weighted_nested", [3, -3, 0, 2, 0, 10, 5, 4, 0, 482], "some 13 2"],
+        ["simultaneous_end_and_start", [2, 0, 3, 0, 0, 3, 6, 0, 0, 52], "some 6 3"],
+        ["zero_weight", [2, -5, -4, 0, 0, 4, 10, 0, 0, 0], "some 0 0"],
+        ["empty_weight_ignored", [2, -5, 4, 0, 0, -5, 7, 0, 0, 15], "some 1 4"],
+        ["negative_origin", [2, -9223372036854775808, -1, 0, 0, -1, 0, 0, 0, 55], "some 7 -9223372036854775808"],
+        ["max_slots_and_weights", [4, 0, -1, 0, 0, 5, 8, 8, 7, 4095], "some 28 0"],
+        ["padding_ignored", [1, -2, 9223372036854775807, 0, 0, 4, -9223372036854775808, 0, 0, 4093], "some 5 -2"],
+        ["negative_packed", [1, 0, 0, 0, 0, 2, 0, 0, 0, -1], "none"],
+        ["too_many_slots", [5, 0, 0, 0, 0, 2, 0, 0, 0, 1], "none"],
+        ["reversed", [1, 3, 0, 0, 0, -2, 0, 0, 0, 1], "none"]
+      ]
+    },
+    "overload": {
+      "contract": "For the same weighted input and nonnegative signed capacity, return Some(first coordinate with load strictly above capacity, actual load), or Some(0,0) for a valid schedule with no overload.",
+      "invariant": "Test only the final simultaneous load, not intermediary event ordering. Equality is allowed and no valid positive overload can produce the no-overload payload.",
+      "cases": [
+        ["exact_capacity", [2, 0, 2, 0, 0, 2, 4, 0, 0, 27, 3], "some 0 0"],
+        ["simultaneous_overload", [3, -3, 0, 0, 0, 3, 2, 3, 0, 298, 7], "some 0 11"],
+        ["starts_and_ends_atomic", [3, 0, 2, 1, 0, 2, 4, 3, 0, 100, 5], "some 0 0"],
+        ["reports_first_not_peak", [3, -10, -3, 0, 0, 4, 3, 2, 0, 227, 2], "some -10 3"],
+        ["zero_capacity_at_negative_origin", [1, -9223372036854775808, 0, 0, 0, -1, 0, 0, 0, 1, 0], "some -9223372036854775808 1"],
+        ["zero_capacity_with_empty_intervals", [2, 9, 0, 0, 0, 9, 2, 0, 0, 7, 0], "some 0 0"],
+        ["largest_signed_capacity", [4, 0, 0, 0, 0, 1, 1, 1, 1, 4095, 9223372036854775807], "some 0 0"],
+        ["negative_capacity", [1, 0, 0, 0, 0, 1, 0, 0, 0, 7, -1], "none"],
+        ["packed_overflow", [1, 0, 0, 0, 0, 1, 0, 0, 0, 4096, 5], "none"],
+        ["reversed_slot", [1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 5], "none"],
+        ["no_active_slots", [0, 9223372036854775807, 0, 0, 0, -9223372036854775808, 0, 0, 0, 4095, 0], "some 0 0"]
+      ]
+    },
+    "coverage": {
+      "contract": "Return Some(union length, length with at least two covering intervals), or None when any exact length exceeds the largest signed integer. Length is counted once per segment, not per pair.",
+      "invariant": "Accrue length from the preceding coordinate with the previous segment's active count. Skip idle gaps entirely and check both subtraction and accumulation before executing them.",
+      "cases": [
+        ["idle_gap", [2, 1, 4, 0, 0, 2, 6, 0, 0], "some 3 0"],
+        ["single_interval", [1, -4, 0, 0, 0, 1, 0, 0, 0], "some 5 0"],
+        ["adjacent", [2, -1, 2, 0, 0, 2, 5, 0, 0], "some 6 0"],
+        ["triple_overlap_measured_once", [3, -5, -2, -1, 0, 2, 3, 1, 0], "some 8 4"],
+        ["duplicates_are_distinct", [4, 1, 1, 1, 1, 3, 3, 3, 3], "some 2 2"],
+        ["empty_and_nonempty", [2, 1, -1, 0, 0, 1, 2, 0, 0], "some 3 0"],
+        ["large_uncovered_gap_is_safe", [2, -9223372036854775808, 9223372036854775806, 0, 0, -9223372036854775807, 9223372036854775807, 0, 0], "some 2 0"],
+        ["largest_length_fits", [1, -9223372036854775808, 0, 0, 0, -1, 0, 0, 0], "some 9223372036854775807 0"],
+        ["single_gap_length_overflow", [1, -9223372036854775808, 0, 0, 0, 0, 0, 0, 0], "none"],
+        ["accumulated_length_overflow", [2, -9223372036854775808, 1, 0, 0, -1, 2, 0, 0], "none"],
+        ["overlap_length_near_ceiling", [2, 0, 1, 0, 0, 9223372036854775807, 9223372036854775807, 0, 0], "some 9223372036854775807 9223372036854775806"],
+        ["reversed", [1, 9223372036854775807, 0, 0, 0, -9223372036854775808, 0, 0, 0], "none"],
+        ["ignored_tape", [0, 9223372036854775807, -4, 0, 0, -9223372036854775808, 88, 0, 0], "some 0 0"]
+      ]
+    },
+    "pairs": {
+      "contract": "Return Some(number of overlapping index pairs, lexicographically least first index, least corresponding second index). Pairs are normalized with the smaller original index first. Return Some(0,-1,-1) if no pair intersects with positive length.",
+      "invariant": "End events remove active indexes before equally placed starts; empty intervals never enter the mask. A new start pairs once with each open interval, independent of discovery order.",
+      "cases": [
+        ["touch_only", [2, -2, 0, 0, 0, 0, 3, 0, 0], "some 0 -1 -1"],
+        ["lexicographic_not_chronological", [4, 5, 6, 0, 1, 10, 7, 4, 2], "some 2 0 1"],
+        ["three_equal_starts", [4, 0, 0, 0, 4, 4, 3, 2, 5], "some 3 0 1"],
+        ["four_identical_nonempty_intervals", [4, -1, -1, -1, -1, 1, 1, 1, 1], "some 6 0 1"],
+        ["empty_does_not_pair", [3, 1, 0, 0, 0, 1, 2, 3, 0], "some 1 1 2"],
+        ["nested_disjoint_inners", [4, 0, 1, 2, 3, 10, 2, 3, 4], "some 3 0 1"],
+        ["full_width_no_measure_required", [3, -9223372036854775808, -9223372036854775808, 9223372036854775806, 0, 9223372036854775807, -1, 9223372036854775807, 0], "some 2 0 1"],
+        ["validation_precedes_sort", [3, 0, 4, 0, 0, 2, 1, 1, 0], "none"],
+        ["maximum_invalid_count", [9223372036854775807, 0, 0, 0, 0, 0, 0, 0, 0], "none"],
+        ["padding_not_part_of_pair", [1, 0, 0, 0, 0, 2, 2, 2, 2], "some 0 -1 -1"],
+        ["first_pair_by_second_index", [4, 0, 5, 1, 2, 9, 9, 3, 3], "some 4 0 1"]
+      ]
+    }
+  }
+}

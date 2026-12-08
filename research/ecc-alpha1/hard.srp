@@ -1,0 +1,14 @@
+pure funcra ecc_hard(word: integer) -> option<tuple<integer, integer, integer>> {
+    if not is_octet(word) { return new option<tuple<integer, integer, integer>>::None(); }
+    bind error = syndrome(word);
+    bind odd = parity(word);
+    if odd == 0 and error == 0 {
+        return new option<tuple<integer, integer, integer>>::Some((0, payload(word), -1));
+    }
+    if odd == 0 {
+        return new option<tuple<integer, integer, integer>>::Some((2, -1, -1));
+    }
+    var place = error - 1;
+    if error == 0 { place = 7; }
+    return new option<tuple<integer, integer, integer>>::Some((1, payload(word ^ (1 << place)), place));
+}

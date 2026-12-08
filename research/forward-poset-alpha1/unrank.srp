@@ -1,0 +1,29 @@
+pure funcra poset_unrank(graph: integer, rank: integer) -> option<integer> {
+    if not graph_in_domain(graph) or rank < 0 { return new option<integer>::None(); }
+    bind ways = extensions(graph);
+    if rank >= ways[0] { return new option<integer>::None(); }
+    var cursor = rank;
+    var emitted = 0;
+    var digits = 0;
+    while emitted != 31 {
+        var vertex = 0;
+        var selected = false;
+        while vertex < 5 and not selected {
+            bind bit = 1 << vertex;
+            bind required = predecessors(graph, vertex);
+            if (emitted & bit) == 0 and (emitted & required) == required {
+                bind next = emitted | bit;
+                bind block = ways[next];
+                if cursor < block {
+                    selected = true;
+                    emitted = next;
+                    digits = digits * 10 + vertex + 1;
+                } else {
+                    cursor -= block;
+                }
+            }
+            vertex += 1;
+        }
+    }
+    return new option<integer>::Some(digits);
+}

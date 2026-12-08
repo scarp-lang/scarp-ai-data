@@ -1,0 +1,2 @@
+# Weighted three-face distributions
+A word encodes three independent two-bit multiplicities for values 0, 1, 2. Zero total is invalid. The routines count exact ordered outcomes without floating point, support conditional selection in lexicographic face-pair order with repetitions, and compare normalized cumulative probabilities without division. Cases include different-scale equivalent distributions and incomparable distributions. Research candidates only; validation and license review remain pending.

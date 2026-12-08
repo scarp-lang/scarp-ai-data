@@ -1,0 +1,3 @@
+pure funcra game_misere(a: integer, b: integer, c: integer) -> option<tuple<integer, integer, integer>> {
+    return winning_moves(1, a, b, c);
+}

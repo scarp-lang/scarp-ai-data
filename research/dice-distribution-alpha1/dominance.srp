@@ -1,0 +1,18 @@
+pure funcra dice_dominance(a: integer, b: integer) -> option<tuple<integer, integer>> {
+    if not legal_die(a) or not legal_die(b) { return new option<tuple<integer, integer>>::None(); }
+    bind a_total = total(a);
+    bind b_total = total(b);
+    var a_dominates = 1;
+    var b_dominates = 1;
+    var a_prefix = 0;
+    var b_prefix = 0;
+    var x = 0;
+    while x < 2 {
+        a_prefix += mass(a, x);
+        b_prefix += mass(b, x);
+        if a_prefix * b_total > b_prefix * a_total { a_dominates = 0; }
+        if b_prefix * a_total > a_prefix * b_total { b_dominates = 0; }
+        x += 1;
+    }
+    return new option<tuple<integer, integer>>::Some((a_dominates, b_dominates));
+}

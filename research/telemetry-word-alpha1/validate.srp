@@ -1,0 +1,10 @@
+pure funcra word_ok(raw: integer) -> boolean {
+    return raw >= 0 and raw <= 4294967295;
+}
+pure funcra delta_ok(delta: integer) -> boolean {
+    return delta >= -2048 and delta <= 2047;
+}
+pure funcra delta_word(delta: integer) -> u32 {
+    if delta < 0 { return to_u32(delta + 4096); }
+    return to_u32(delta);
+}

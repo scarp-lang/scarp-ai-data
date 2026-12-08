@@ -1,0 +1,7 @@
+pure funcra signal_convolution(a: integer, b: integer) -> option<tuple<integer, integer, integer, integer>> {
+    if not valid_signal(a) or not valid_signal(b) { return new option<tuple<integer, integer, integer, integer>>::None(); }
+    return new option<tuple<integer, integer, integer, integer>>::Some((
+        convolution_cell(a, b, 0), convolution_cell(a, b, 1),
+        convolution_cell(a, b, 2), convolution_cell(a, b, 3)
+    ));
+}

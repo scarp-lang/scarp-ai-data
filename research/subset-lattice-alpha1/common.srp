@@ -1,0 +1,29 @@
+pure funcra fits_lattice(values: array<integer, 8>, limit: integer) -> boolean {
+    var index = 0;
+    while index < 8 {
+        if values[index] < -limit or values[index] > limit { return false; }
+        index += 1;
+    }
+    return true;
+}
+
+pure funcra subset_butterfly(values: array<integer, 8>, undo: boolean) -> array<integer, 8> {
+    var answer = values;
+    var bit = 1;
+    while bit < 8 {
+        var mask = 0;
+        while mask < 8 {
+            if (mask & bit) != 0 {
+                bind without = answer[mask - bit];
+                if undo {
+                    answer = array_set(answer, mask, answer[mask] - without);
+                } else {
+                    answer = array_set(answer, mask, answer[mask] + without);
+                }
+            }
+            mask += 1;
+        }
+        bit <<= 1;
+    }
+    return answer;
+}

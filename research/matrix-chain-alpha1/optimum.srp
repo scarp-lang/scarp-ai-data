@@ -1,0 +1,12 @@
+pure funcra chain_optimum(word: integer) -> option<tuple<integer, integer>> {
+    if not legal_chain(word) { return new option<tuple<integer, integer>>::None(); }
+    bind costs = matrix_plans(word);
+    bind best = minimum_cost(costs);
+    var count = 0;
+    var i = 0;
+    while i < 5 {
+        if costs[i] == best { count += 1; }
+        i += 1;
+    }
+    return new option<tuple<integer, integer>>::Some((best, count));
+}

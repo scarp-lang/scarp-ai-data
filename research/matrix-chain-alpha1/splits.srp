@@ -1,0 +1,12 @@
+pure funcra chain_splits(word: integer) -> option<integer> {
+    if not legal_chain(word) { return new option<integer>::None(); }
+    bind costs = matrix_plans(word);
+    bind best = minimum_cost(costs);
+    var mask = 0;
+    var i = 0;
+    while i < 5 {
+        if costs[i] == best { mask = mask | (1 << (top_split(i) - 1)); }
+        i += 1;
+    }
+    return new option<integer>::Some(mask);
+}

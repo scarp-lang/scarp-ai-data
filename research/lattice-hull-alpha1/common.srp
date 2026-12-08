@@ -1,0 +1,61 @@
+pure funcra mask_valid(mask: integer) -> boolean {
+    return mask >= 0 and mask < 512;
+}
+
+pure funcra px(index: integer) -> integer { return index / 3; }
+pure funcra py(index: integer) -> integer { return index % 3; }
+pure funcra selected(mask: integer, index: integer) -> boolean {
+    return (mask & (1 << index)) != 0;
+}
+
+pure funcra turn(a: integer, b: integer, c: integer) -> integer {
+    return (px(b)-px(a))*(py(c)-py(a)) - (py(b)-py(a))*(px(c)-px(a));
+}
+
+pure funcra hull(mask: integer) -> tuple<integer, array<integer, 18>> {
+    var stack = [array: 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+    var size = 0;
+    var end = 0;
+    var point = 0;
+    while point < 9 {
+        if selected(mask, point) {
+            while size >= 2 and turn(stack[size-2], stack[size-1], point) <= 0 {
+                size -= 1;
+            }
+            stack = array_set(stack, size, point);
+            size += 1;
+            end = point;
+        }
+        point += 1;
+    }
+    if size <= 1 { return (size, stack); }
+    bind minimum = size + 1;
+    point = end - 1;
+    while point >= 0 {
+        if selected(mask, point) {
+            while size >= minimum and turn(stack[size-2], stack[size-1], point) <= 0 {
+                size -= 1;
+            }
+            stack = array_set(stack, size, point);
+            size += 1;
+        }
+        point -= 1;
+    }
+    return (size - 1, stack);
+}
+
+pure funcra magnitude(value: integer) -> integer {
+    if value < 0 { return -value; }
+    return value;
+}
+
+pure funcra lattice_gcd(a: integer, b: integer) -> integer {
+    var left = magnitude(a);
+    var right = magnitude(b);
+    while right != 0 {
+        bind next = left % right;
+        left = right;
+        right = next;
+    }
+    return left;
+}

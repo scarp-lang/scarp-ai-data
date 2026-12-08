@@ -1,0 +1,5 @@
+pure funcra poset_count(graph: integer) -> option<integer> {
+    if not graph_in_domain(graph) { return new option<integer>::None(); }
+    bind ways = extensions(graph);
+    return new option<integer>::Some(ways[0]);
+}

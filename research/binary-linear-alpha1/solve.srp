@@ -1,0 +1,16 @@
+pure funcra binary_solve(matrix: integer, rhs: integer) -> option<tuple<integer, integer>> {
+    if not valid_matrix(matrix) or rhs < 0 or rhs >= 8 {
+        return new option<tuple<integer, integer>>::None();
+    }
+    var count = 0;
+    var first = -1;
+    var x = 0;
+    while x < 8 {
+        if apply(matrix, x) == rhs {
+            if count == 0 { first = x; }
+            count += 1;
+        }
+        x += 1;
+    }
+    return new option<tuple<integer, integer>>::Some((count, first));
+}

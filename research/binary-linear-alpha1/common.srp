@@ -1,0 +1,54 @@
+pure funcra valid_matrix(matrix: integer) -> boolean {
+    return matrix >= 0 and matrix < 512;
+}
+pure funcra vector_bit(vector: integer, column: integer) -> integer {
+    return (vector >> column) & 1;
+}
+pure funcra row(word: integer, index: integer, width: integer) -> integer {
+    return (word >> (index * width)) & ((1 << width) - 1);
+}
+pure funcra set_row(word: integer, index: integer, width: integer, data: integer) -> integer {
+    return word ^ ((row(word, index, width) ^ data) << (width * index));
+}
+// Reduce the first three columns of a three-row matrix (possibly augmented).
+pure funcra eliminate(word: integer, width: integer) -> tuple<integer, integer> {
+    var result = word;
+    var rank = 0;
+    var column = 0;
+    while column < 3 {
+        var pivot = rank;
+        while pivot < 3 and vector_bit(row(result, pivot, width), column) == 0 { pivot += 1; }
+        if pivot < 3 {
+            bind selected = row(result, pivot, width);
+            result = set_row(result, pivot, width, row(result, rank, width));
+            result = set_row(result, rank, width, selected);
+            var index = 0;
+            while index < 3 {
+                bind other = row(result, index, width);
+                if index != rank and vector_bit(other, column) == 1 {
+                    result = set_row(result, index, width, other ^ selected);
+                }
+                index += 1;
+            }
+            rank += 1;
+        }
+        column += 1;
+    }
+    return (rank, result);
+}
+// Independent operator over columns, not derived from row reduction.
+pure funcra apply(matrix: integer, vector: integer) -> integer {
+    var value = 0;
+    var i = 0;
+    while i < 3 {
+        var j = 0;
+        var parity = 0;
+        while j < 3 {
+            parity ^= vector_bit(row(matrix, i, 3) & vector, j);
+            j += 1;
+        }
+        value |= parity << i;
+        i += 1;
+    }
+    return value;
+}

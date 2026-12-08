@@ -1,0 +1,36 @@
+pure funcra valid_tree(tape: array<integer, 7>) -> boolean {
+    var slots = 1;
+    var index = 0;
+    while index < 7 {
+        bind token = tape[index];
+        if slots == 0 or token < 0 or token > 3 { return false; }
+        slots -= 1;
+        if token != 0 { slots += 2; }
+        index += 1;
+    }
+    return slots == 0;
+}
+
+pure funcra node_position(tape: array<integer, 7>, ordinal: integer) -> integer {
+    var current = 0;
+    var index = 0;
+    while index < 7 {
+        if tape[index] != 0 {
+            if current == ordinal { return index; }
+            current += 1;
+        }
+        index += 1;
+    }
+    return -1;
+}
+
+pure funcra subtree_end(tape: array<integer, 7>, start: integer) -> integer {
+    var index = start;
+    var slots = 1;
+    while slots > 0 {
+        slots -= 1;
+        if tape[index] != 0 { slots += 2; }
+        index += 1;
+    }
+    return index;
+}

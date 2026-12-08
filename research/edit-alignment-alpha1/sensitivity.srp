@@ -1,0 +1,6 @@
+pure funcra edit_sensitivity(a: integer, b: integer, profile: integer) -> option<integer> {
+    if not edit_valid(a, b, profile) { return new option<integer>::None(); }
+    bind ordinary = edit_table(a, b, profile, false);
+    bind restricted = edit_table(a, b, profile, true);
+    return new option<integer>::Some(restricted[0][0] - ordinary[0][0]);
+}

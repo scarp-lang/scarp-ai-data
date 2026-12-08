@@ -1,0 +1,12 @@
+pure funcra gf5_gcd(a: integer, b: integer) -> option<integer> {
+    if not canonical(a) or not canonical(b) { return new option<integer>::None(); }
+    var left = a;
+    var right = b;
+    while right != 0 {
+        bind remainder = long_divide(left, right)[1];
+        left = right;
+        right = remainder;
+    }
+    if left == 0 { return new option<integer>::Some(0); }
+    return new option<integer>::Some(scale(left, inv_scalar(coeff(left, peak(left)))));
+}

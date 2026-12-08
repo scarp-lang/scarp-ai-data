@@ -1,0 +1,18 @@
+pure funcra affine_power(a: integer, b: integer, exponent: integer) -> option<tuple<integer, integer>> {
+    if not is_residue(a) or not is_residue(b) or exponent < 0 { return new option<tuple<integer, integer>>::None(); }
+    var n = exponent;
+    var multiplier = 1;
+    var offset = 0;
+    var factor = a;
+    var delta = b;
+    while n > 0 {
+        if n % 2 == 1 {
+            offset = affine_step(factor, delta, offset);
+            multiplier = factor * multiplier % 12;
+        }
+        delta = affine_step(factor, delta, delta);
+        factor = factor * factor % 12;
+        n = n / 2;
+    }
+    return new option<tuple<integer, integer>>::Some((multiplier, offset));
+}

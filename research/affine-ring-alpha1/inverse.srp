@@ -1,0 +1,7 @@
+pure funcra affine_inverse(a: integer, b: integer) -> option<tuple<integer, integer>> {
+    if not is_residue(a) or not is_residue(b) { return new option<tuple<integer, integer>>::None(); }
+    bind coefficients = bezout(a);
+    if coefficients[0] != 1 { return new option<tuple<integer, integer>>::None(); }
+    bind multiplier = normalize(coefficients[1], 12);
+    return new option<tuple<integer, integer>>::Some((multiplier, normalize(-b * multiplier, 12)));
+}

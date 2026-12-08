@@ -1,0 +1,4 @@
+pure funcra lattice_mobius(sums: array<integer, 8>) -> option<array<integer, 8>> {
+    if not fits_lattice(sums, 8000000) { return new option<array<integer, 8>>::None(); }
+    return new option<array<integer, 8>>::Some(subset_butterfly(sums, true));
+}

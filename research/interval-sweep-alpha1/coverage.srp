@@ -1,0 +1,33 @@
+pure funcra sweep_coverage(count: integer, starts: array<integer, 4>, ends: array<integer, 4>) -> option<tuple<integer, integer>> {
+    if not sweep_valid(count, starts, ends) { return new option<tuple<integer, integer>>::None(); }
+    bind schedule = sweep_events(count, starts, ends);
+    bind codes = schedule[0];
+    bind length = schedule[1];
+    var position = 0;
+    var active = 0;
+    var previous = 0;
+    var union_units = 0;
+    var repeated_units = 0;
+    while position < length {
+        bind current = sweep_time(codes[position], starts, ends);
+        if active > 0 {
+            match on sweep_add_measure(union_units, previous, current) {
+                case None { return new option<tuple<integer, integer>>::None(); }
+                case Some(total) { union_units = total; }
+            }
+            if active > 1 {
+                match on sweep_add_measure(repeated_units, previous, current) {
+                    case None { return new option<tuple<integer, integer>>::None(); }
+                    case Some(total) { repeated_units = total; }
+                }
+            }
+        }
+        while position < length and sweep_time(codes[position], starts, ends) == current {
+            if codes[position] % 2 == 0 { active -= 1; }
+            else { active += 1; }
+            position += 1;
+        }
+        previous = current;
+    }
+    return new option<tuple<integer, integer>>::Some((union_units, repeated_units));
+}

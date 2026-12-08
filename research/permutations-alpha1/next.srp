@@ -1,0 +1,24 @@
+pure funcra permutation_next(xs: array<integer, 4>) -> result<option<array<integer, 4>>, string> {
+    if not valid_permutation(xs) { return new result<option<array<integer, 4>>, string>::Err("invalid_permutation"); }
+    var pivot = 2;
+    while pivot >= 0 {
+        if xs[pivot] < xs[pivot + 1] { break; }
+        pivot -= 1;
+    }
+    if pivot < 0 {
+        return new result<option<array<integer, 4>>, string>::Ok(new option<array<integer, 4>>::None());
+    }
+    var swap_index = 3;
+    while xs[swap_index] < xs[pivot] {
+        swap_index -= 1;
+    }
+    var answer = array_swap(xs, pivot, swap_index);
+    var left = pivot + 1;
+    var right = 3;
+    while left < right {
+        answer = array_swap(answer, left, right);
+        left += 1;
+        right -= 1;
+    }
+    return new result<option<array<integer, 4>>, string>::Ok(new option<array<integer, 4>>::Some(answer));
+}

@@ -1,0 +1,39 @@
+pure funcra valid_grid_mask(mask: integer) -> boolean {
+    return mask >= 0 and mask < 4096;
+}
+
+pure funcra grid_open(mask: integer, index: integer) -> boolean {
+    return (mask & (1 << index)) == 0;
+}
+
+pure funcra grid_prefix_counts(mask: integer) -> array<integer, 12> {
+    var counts = [array: 0,0,0,0,0,0,0,0,0,0,0,0];
+    var index = 0;
+    while index < 12 {
+        if grid_open(mask, index) {
+            var ways = 0;
+            if index == 0 { ways = 1; }
+            if index >= 4 { ways += counts[index - 4]; }
+            if index % 4 != 0 { ways += counts[index - 1]; }
+            counts = array_set(counts, index, ways);
+        }
+        index += 1;
+    }
+    return counts;
+}
+
+pure funcra grid_suffix_counts(mask: integer) -> array<integer, 12> {
+    var counts = [array: 0,0,0,0,0,0,0,0,0,0,0,0];
+    var index = 11;
+    while index >= 0 {
+        if grid_open(mask, index) {
+            var ways = 0;
+            if index == 11 { ways = 1; }
+            if index < 8 { ways += counts[index + 4]; }
+            if index % 4 != 3 { ways += counts[index + 1]; }
+            counts = array_set(counts, index, ways);
+        }
+        index -= 1;
+    }
+    return counts;
+}

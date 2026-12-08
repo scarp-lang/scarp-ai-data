@@ -1,0 +1,60 @@
+{
+  "format": "scarp-research-binary-dfa/v1",
+  "candidate_status": "pending",
+  "license_status": "pending_review",
+  "compiler": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+  "syntax_references": [
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/docs/fixed-arrays.md",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/loops.srp",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs"
+  ],
+  "tasks": {
+    "run": {
+      "title": "Resume a binary DFA from a supplied checkpoint",
+      "contract": "Validate descriptor, initial state, and the declared word width. Return Some(final state, accepting flag); return None on invalid input.",
+      "invariant": "After consuming k symbols, state is the result of the first k transitions from the supplied initial state. Consume bits most significant first, without dropping leading zeroes.",
+      "cases": [
+        ["zero_symbols", [17, 0, 0, 0], "some 0 true"],
+        ["resume_from_one", [38, 1, 3, 5], "some 1 true"],
+        ["toggle_twice", [38, 0, 3, 5], "some 0 false"],
+        ["leading_zero", [17, 0, 2, 1], "some 0 true"],
+        ["all_encoded_bits", [63, 0, 1, 0], "some 1 true"],
+        ["upper_width", [38, 0, 6, 63], "some 0 false"],
+        ["invalid_descriptor", [64, 0, 3, 5], "none"],
+        ["invalid_initial", [38, 2, 3, 5], "none"],
+        ["invalid_word_value", [38, 0, 2, 5], "none"],
+        ["invalid_width", [38, 0, 7, 1], "none"]
+      ]
+    },
+    "prefixes": {
+      "title": "Count accepted nonempty prefixes without replaying them",
+      "contract": "Start in state zero and count every accepting state reached after consuming a symbol. Include the whole word, but not the empty prefix. Return None on malformed input.",
+      "invariant": "Update the DFA state once per symbol and add exactly one if that prefix is accepted.",
+      "cases": [
+        ["empty_but_accepting", [16, 0, 0], "some 0"],
+        ["three_prefixes", [38, 4, 9], "some 3"],
+        ["leading_zeroes", [17, 3, 1], "some 2"],
+        ["no_accepting_prefix", [0, 6, 31], "some 0"],
+        ["all_accepting", [63, 6, 63], "some 6"],
+        ["negative_width", [63, -1, 0], "none"],
+        ["invalid_descriptor", [-1, 2, 1], "none"],
+        ["negative_bits", [63, 2, -1], "none"]
+      ]
+    },
+    "difference": {
+      "title": "Prove equivalence or return a shortest distinguishing binary word",
+      "contract": "For two valid descriptors starting in state zero, return Ok(None) if the languages agree. Otherwise return Ok(Some((width,bits))) for the shortest distinguishing word, choosing the lexicographically smallest among ties. Invalid descriptors return Err.",
+      "invariant": "The queue orders newly reachable state pairs by increasing path length and lexicographic input order. A previously seen pair has the same continuation behavior, so retain only its first witness.",
+      "cases": [
+        ["same_descriptor", [38, 38], "equivalent"],
+        ["unreachable_difference", [0, 8], "equivalent"],
+        ["empty_witness", [0, 16], "witness 0 0"],
+        ["single_bit", [0, 38], "witness 1 1"],
+        ["lexical_tie", [17, 29], "witness 2 0"],
+        ["swapped_languages", [29, 17], "witness 2 0"],
+        ["invalid_left", [-1, 16], "error invalid_descriptor"],
+        ["invalid_right", [0, 64], "error invalid_descriptor"]
+      ]
+    }
+  }
+}

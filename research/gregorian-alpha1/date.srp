@@ -1,0 +1,6 @@
+pure funcra gregorian_date(serial: integer) -> option<tuple<integer, integer, integer>> {
+    if serial < 1 or serial > 3652059 {
+        return new option<tuple<integer, integer, integer>>::None();
+    }
+    return new option<tuple<integer, integer, integer>>::Some(serial_to_date(serial));
+}

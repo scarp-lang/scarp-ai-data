@@ -1,0 +1,35 @@
+pure funcra edit_unrank(a: integer, b: integer, profile: integer, rank: integer) -> option<integer> {
+    if not edit_valid(a, b, profile) { return new option<integer>::None(); }
+    bind table = edit_table(a, b, profile, false);
+    bind best = table[0];
+    bind ways = table[1];
+    if rank < 0 or rank >= ways[0] { return new option<integer>::None(); }
+    bind na = edit_length(a);
+    bind nb = edit_length(b);
+    var remaining = rank;
+    var script = 0;
+    var i = 0;
+    var j = 0;
+    while i < na or j < nb {
+        bind cell = i * 4 + j;
+        var operation = 0;
+        if i < na and j < nb {
+            bind trial = edit_diagonal(a, na, i, b, nb, j, profile, false) + best[cell + 5];
+            if trial == best[cell] {
+                if remaining < ways[cell + 5] { operation = 1; }
+                else { remaining -= ways[cell + 5]; }
+            }
+        }
+        if operation == 0 and i < na {
+            if edit_delete(profile) + best[cell + 4] == best[cell] {
+                if remaining < ways[cell + 4] { operation = 2; }
+                else { remaining -= ways[cell + 4]; }
+            }
+        }
+        if operation == 0 { operation = 3; }
+        script = script * 4 + operation;
+        if operation != 3 { i += 1; }
+        if operation != 2 { j += 1; }
+    }
+    return new option<integer>::Some(script);
+}

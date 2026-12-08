@@ -1,0 +1,48 @@
+pure funcra choose_node(weights: array<integer, 4>, membership: array<integer, 4>, omit: integer) -> integer {
+    var best = -1;
+    var current = 0;
+    while current < 4 {
+        if current != omit and membership[current] != 0 {
+            if best < 0 or weights[current] < weights[best] {
+                best = current;
+            }
+        }
+        current += 1;
+    }
+    return best;
+}
+
+pure funcra prefix_lengths(input: array<integer, 4>) -> option<array<integer, 4>> {
+    var index = 0;
+    while index < 4 {
+        if input[index] < 0 or input[index] > 1000000 {
+            return new option<array<integer, 4>>::None();
+        }
+        index += 1;
+    }
+    var depths = [array: 0, 0, 0, 0];
+    var members = [array: 1, 2, 4, 8];
+    var weights = input;
+    repeat 3 as merge_round {
+        bind first = choose_node(weights, members, -1);
+        bind second = choose_node(weights, members, first);
+        bind combined = members[first] | members[second];
+        var leaf = 0;
+        while leaf < 4 {
+            if (combined & (1 << leaf)) != 0 {
+                depths = array_set(depths, leaf, depths[leaf] + 1);
+            }
+            leaf += 1;
+        }
+        var keep = first;
+        var remove = second;
+        if second < first {
+            keep = second;
+            remove = first;
+        }
+        weights = array_set(weights, keep, weights[first] + weights[second]);
+        members = array_set(members, keep, combined);
+        members = array_set(members, remove, 0);
+    }
+    return new option<array<integer, 4>>::Some(depths);
+}

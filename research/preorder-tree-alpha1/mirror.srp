@@ -1,0 +1,22 @@
+pure funcra tree_mirror(tape: array<integer, 7>) -> option<array<integer, 7>> {
+    if not valid_tree(tape) { return new option<array<integer, 7>>::None(); }
+    var pending = [array: 0,0,0,0,0,0,0];
+    var result = [array: 0,0,0,0,0,0,0];
+    var top = 1;
+    var out = 0;
+    while top > 0 {
+        top -= 1;
+        bind start = pending[top];
+        bind node = tape[start];
+        result = array_set(result, out, node);
+        out += 1;
+        if node != 0 {
+            bind left = start + 1;
+            bind right = subtree_end(tape, left);
+            pending = array_set(pending, top, left);
+            pending = array_set(pending, top + 1, right);
+            top += 2;
+        }
+    }
+    return new option<array<integer, 7>>::Some(result);
+}

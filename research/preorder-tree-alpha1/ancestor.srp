@@ -1,0 +1,19 @@
+pure funcra tree_ancestor(tape: array<integer, 7>, left: integer, right: integer) -> option<integer> {
+    if not valid_tree(tape) or left < 0 or left >= 3 or right < 0 or right >= 3 {
+        return new option<integer>::None();
+    }
+    bind first = node_position(tape, left);
+    bind second = node_position(tape, right);
+    var index = 0;
+    var ordinal = 0;
+    var closest = 0;
+    while index <= first and index <= second {
+        if tape[index] != 0 {
+            bind end = subtree_end(tape, index);
+            if first < end and second < end { closest = ordinal; }
+            ordinal += 1;
+        }
+        index += 1;
+    }
+    return new option<integer>::Some(closest);
+}

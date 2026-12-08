@@ -1,0 +1,70 @@
+{
+  "format": "scarp-research-affine-ring/v1",
+  "intended_use": "curated_training_candidate",
+  "validation": {"status": "pending"},
+  "license_status": "pending_review",
+  "compiler": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+  "syntax_references": [
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/loops.srp",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/docs/fixed-arrays.md"
+  ],
+  "tasks": {
+    "power": {
+      "contract": "Return Some(multiplier, offset) for composing x -> a*x+b modulo twelve with itself exponent times. Coefficients must be canonical residues and the exponent a nonnegative signed 64-bit integer.",
+      "invariant": "The remaining exponent decomposes into binary digits; squaring the pending affine transformation squares the multiplier but also transforms the offset. Zero exponent gives the identity including for constant maps.",
+      "cases": [
+        ["zero_exponent", [0,9,0], "some 1 0"],
+        ["translation", [1,3,5], "some 1 3"],
+        ["nonunit_accumulates_offset", [2,1,3], "some 8 7"],
+        ["constant_map", [0,11,17], "some 0 11"],
+        ["largest_signed_exponent", [1,1,9223372036854775807], "some 1 7"],
+        ["largest_exponent_with_nontrivial_multiplier", [5,3,9223372036854775807], "some 5 9"],
+        ["negative_exponent", [5,3,-1], "none"],
+        ["noncanonical_coefficient", [12,0,0], "none"]
+      ]
+    },
+    "orbit": {
+      "contract": "Return Some(tail length, cycle length, cycle entry) for a canonical seed in the affine functional graph, or None for noncanonical arguments.",
+      "invariant": "The meeting point from fast and slow cursors can be moved to the first cycle vertex with a restarted seed cursor. Measuring from that entry gives the cycle length independently of the tail.",
+      "cases": [
+        ["transient_to_nonzero_cycle", [2,1,0], "some 2 2 3"],
+        ["nonzero_fixed_point", [0,7,7], "some 0 1 7"],
+        ["constant_after_one_step", [0,7,1], "some 1 1 7"],
+        ["full_cycle", [1,1,11], "some 0 12 11"],
+        ["reflection_fixed_point", [11,0,6], "some 0 1 6"],
+        ["reflection_pair", [11,0,1], "some 0 2 1"],
+        ["invalid_seed", [1,1,-1], "none"],
+        ["invalid_offset", [1,12,0], "none"]
+      ]
+    },
+    "inverse": {
+      "contract": "Find the unique canonical inverse affine coefficients if the map is bijective. A nonunit multiplier or noncanonical input returns None.",
+      "invariant": "An inverse exists iff gcd(a,12)=1. Its multiplier is the Bezout coefficient modulo twelve and its offset cancels b after scaling.",
+      "cases": [
+        ["identity", [1,0], "some 1 0"],
+        ["translated_unit", [5,3], "some 5 9"],
+        ["negative_bezout_coefficient", [11,2], "some 11 2"],
+        ["translation_wraps", [1,11], "some 1 1"],
+        ["nonunit", [6,0], "none"],
+        ["constant", [0,3], "none"],
+        ["negative_multiplier", [-1,0], "none"],
+        ["oversized_offset", [1,9223372036854775807], "none"]
+      ]
+    },
+    "fiber": {
+      "contract": "For valid coefficients and target return Some(count, mask) of all canonical inverse images, including Some(0,0) for an empty fiber. Bit x denotes a preimage at x.",
+      "invariant": "A fiber is nonempty iff gcd(a,12) divides the normalized offset difference. Its solutions form one residue class modulo twelve divided by that gcd.",
+      "cases": [
+        ["shifted_nonunit", [4,1,9], "some 4 2340"],
+        ["empty_nonunit", [4,1,0], "some 0 0"],
+        ["constant_full", [0,7,7], "some 12 4095"],
+        ["constant_empty", [0,7,0], "some 0 0"],
+        ["two_preimages", [2,1,7], "some 2 520"],
+        ["wraps_negative_difference", [1,11,0], "some 1 2"],
+        ["maximum_bit", [1,0,11], "some 1 2048"],
+        ["invalid_target", [1,0,12], "none"]
+      ]
+    }
+  }
+}

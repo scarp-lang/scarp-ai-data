@@ -1,0 +1,13 @@
+pure funcra dfa_run(d: integer, start: integer, width: integer, bits: integer) -> option<tuple<integer, boolean>> {
+    if not valid_descriptor(d) or start < 0 or start > 1 or not valid_binary_word(width, bits) {
+        return new option<tuple<integer, boolean>>::None();
+    }
+    bind powers = [array: 1, 2, 4, 8, 16, 32, 64];
+    var position = width;
+    var state = start;
+    while position > 0 {
+        position -= 1;
+        state = transition_state(d, state, (bits / powers[position]) % 2);
+    }
+    return new option<tuple<integer, boolean>>::Some((state, accepts_state(d, state)));
+}

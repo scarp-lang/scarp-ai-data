@@ -1,0 +1,18 @@
+pure funcra ecc_erasure(word: integer, erased: integer) -> option<tuple<integer, integer>> {
+    if not is_octet(word) or not is_octet(erased) {
+        return new option<tuple<integer, integer>>::None();
+    }
+    bind known = 255 ^ erased;
+    var count = 0;
+    var chosen = -1;
+    var data = 0;
+    while data < 16 {
+        if ((word ^ codeword(data)) & known) == 0 {
+            count += 1;
+            chosen = data;
+        }
+        data += 1;
+    }
+    if count != 1 { chosen = -1; }
+    return new option<tuple<integer, integer>>::Some((count, chosen));
+}

@@ -1,0 +1,10 @@
+pure funcra permutation_inverse(xs: array<integer, 4>) -> option<array<integer, 4>> {
+    if not valid_permutation(xs) { return new option<array<integer, 4>>::None(); }
+    var answer = [array: 0, 0, 0, 0];
+    var source = 0;
+    while source < 4 {
+        answer = array_set(answer, xs[source], source);
+        source += 1;
+    }
+    return new option<array<integer, 4>>::Some(answer);
+}

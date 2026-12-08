@@ -1,0 +1,32 @@
+pure funcra grid_best(mask: integer, costs: array<integer, 12>) -> option<tuple<integer, integer>> {
+    if not valid_grid_mask(mask) { return new option<tuple<integer, integer>>::None(); }
+    var index = 0;
+    while index < 12 {
+        if costs[index] < -1000000 or costs[index] > 1000000 {
+            return new option<tuple<integer, integer>>::None();
+        }
+        index += 1;
+    }
+    bind ways = grid_suffix_counts(mask);
+    if ways[0] == 0 { return new option<tuple<integer, integer>>::None(); }
+    var totals = [array: 0,0,0,0,0,0,0,0,0,0,0,0];
+    var paths = [array: 0,0,0,0,0,0,0,0,0,0,0,0];
+    totals = array_set(totals, 11, costs[11]);
+    index = 10;
+    while index >= 0 {
+        if ways[index] > 0 {
+            bind down_ok = index < 8 and ways[index + 4] > 0;
+            bind right_ok = index % 4 != 3 and ways[index + 1] > 0;
+            if down_ok and (not right_ok or totals[index + 4] <= totals[index + 1]) {
+                totals = array_set(totals, index, costs[index] + totals[index + 4]);
+                paths = array_set(paths, index, paths[index + 4]);
+            } else {
+                bind suffix_width = 4 - (index / 4) - (index % 4);
+                totals = array_set(totals, index, costs[index] + totals[index + 1]);
+                paths = array_set(paths, index, (1 << suffix_width) | paths[index + 1]);
+            }
+        }
+        index -= 1;
+    }
+    return new option<tuple<integer, integer>>::Some((totals[0], paths[0]));
+}

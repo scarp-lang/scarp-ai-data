@@ -1,0 +1,10 @@
+pure funcra decimal_round(n: integer, d: integer, p: integer) -> option<integer> {
+    if not valid_fraction(n, d) or not valid_precision(p) {
+        return new option<integer>::None();
+    }
+    bind scaled = magnitude(n) * scale(p);
+    var quotient = scaled / d;
+    bind doubled = (scaled % d) * 2;
+    if doubled > d or (doubled == d and quotient % 2 == 1) { quotient += 1; }
+    return new option<integer>::Some(signed(n, quotient));
+}

@@ -1,0 +1,280 @@
+{
+  "format": "scarp-research-matrix-chain/v1",
+  "intended_use": "curated_training_candidate",
+  "validation": {
+    "status": "pending"
+  },
+  "license_status": "pending_review",
+  "compiler": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+  "syntax_references": [
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/loops.srp",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/docs/fixed-arrays.md"
+  ],
+  "tasks": {
+    "optimum": {
+      "contract": "Return minimum scalar products and number of cheapest parenthesizations.",
+      "invariant": "Every binary plan is evaluated once in the fixed four-matrix domain.",
+      "cases": [
+        [
+          "all_equal",
+          [
+            0
+          ],
+          "some 3 5"
+        ],
+        [
+          "asymmetric",
+          [
+            6
+          ],
+          "some 9 1"
+        ],
+        [
+          "all_four",
+          [
+            1023
+          ],
+          "some 192 5"
+        ],
+        [
+          "middle",
+          [
+            63
+          ],
+          "some 36 3"
+        ],
+        [
+          "alternating",
+          [
+            204
+          ],
+          "some 9 1"
+        ],
+        [
+          "invalid",
+          [
+            -1
+          ],
+          "none"
+        ],
+        [
+          "upper_invalid",
+          [
+            1024
+          ],
+          "none"
+        ],
+        [
+          "largest_invalid",
+          [
+            9223372036854775807
+          ],
+          "none"
+        ]
+      ]
+    },
+    "splits": {
+      "contract": "Return a mask of final split positions among optimal plans.",
+      "invariant": "Many optimal plans can share one final split and set just one bit.",
+      "cases": [
+        [
+          "all_equal",
+          [
+            0
+          ],
+          "some 7"
+        ],
+        [
+          "asymmetric",
+          [
+            6
+          ],
+          "some 1"
+        ],
+        [
+          "reverse_word",
+          [
+            341
+          ],
+          "some 7"
+        ],
+        [
+          "single",
+          [
+            1
+          ],
+          "some 1"
+        ],
+        [
+          "all_four",
+          [
+            1023
+          ],
+          "some 7"
+        ],
+        [
+          "invalid",
+          [
+            -1
+          ],
+          "none"
+        ],
+        [
+          "upper_invalid",
+          [
+            1024
+          ],
+          "none"
+        ],
+        [
+          "middle",
+          [
+            63
+          ],
+          "some 5"
+        ]
+      ]
+    },
+    "feasible": {
+      "contract": "Return count and ordinal mask of all plans within inclusive budget.",
+      "invariant": "The budget is compared directly to each cost, without arithmetic on the potentially extreme budget.",
+      "cases": [
+        [
+          "boundary",
+          [
+            0,
+            3
+          ],
+          "some 5 31"
+        ],
+        [
+          "all",
+          [
+            6,
+            9223372036854775807
+          ],
+          "some 5 31"
+        ],
+        [
+          "partial",
+          [
+            6,
+            10
+          ],
+          "some 3 28"
+        ],
+        [
+          "none",
+          [
+            0,
+            2
+          ],
+          "some 0 0"
+        ],
+        [
+          "min",
+          [
+            1023,
+            -9223372036854775808
+          ],
+          "some 0 0"
+        ],
+        [
+          "invalid",
+          [
+            1024,
+            5
+          ],
+          "none"
+        ],
+        [
+          "exact_max",
+          [
+            1023,
+            192
+          ],
+          "some 5 31"
+        ],
+        [
+          "below_max",
+          [
+            1023,
+            191
+          ],
+          "some 0 0"
+        ]
+      ]
+    },
+    "select": {
+      "contract": "Recover the ordinal and final split of the zero-based rank among cheapest plans.",
+      "invariant": "Nonoptimal plans consume no rank, and ties preserve documented ordinal order.",
+      "cases": [
+        [
+          "first",
+          [
+            0,
+            0
+          ],
+          "some 0 3"
+        ],
+        [
+          "skip",
+          [
+            1,
+            0
+          ],
+          "some 3 1"
+        ],
+        [
+          "middle",
+          [
+            0,
+            2
+          ],
+          "some 2 2"
+        ],
+        [
+          "last",
+          [
+            0,
+            4
+          ],
+          "some 4 1"
+        ],
+        [
+          "at_end",
+          [
+            0,
+            5
+          ],
+          "none"
+        ],
+        [
+          "negative",
+          [
+            0,
+            -1
+          ],
+          "none"
+        ],
+        [
+          "huge",
+          [
+            1023,
+            9223372036854775807
+          ],
+          "none"
+        ],
+        [
+          "invalid",
+          [
+            1024,
+            0
+          ],
+          "none"
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,12 @@
+pure funcra word_occurrences(word: integer, length: integer, pattern: integer, width: integer) -> option<integer> {
+    if not valid(word, length) or not valid(pattern, width) { return new option<integer>::None(); }
+    var mask = 0;
+    var offset = 0;
+    while offset + width <= length {
+        if pair_equal(word, offset, pattern, 0, width) {
+            mask += power(2, offset);
+        }
+        offset += 1;
+    }
+    return new option<integer>::Some(mask);
+}

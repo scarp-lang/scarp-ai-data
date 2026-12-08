@@ -1,0 +1,31 @@
+pure funcra is_residue(value: integer) -> boolean {
+    return value >= 0 and value < 12;
+}
+
+pure funcra affine_step(a: integer, b: integer, x: integer) -> integer {
+    return (a * x + b) % 12;
+}
+
+pure funcra normalize(value: integer, modulus: integer) -> integer {
+    bind remainder = value % modulus;
+    if remainder < 0 { return remainder + modulus; }
+    return remainder;
+}
+
+// The coefficient c satisfies a*c == gcd(a,12) modulo 12.
+pure funcra bezout(a: integer) -> tuple<integer, integer> {
+    var previous = 12;
+    var current = a;
+    var previous_c = 0;
+    var current_c = 1;
+    while current != 0 {
+        bind quotient = previous / current;
+        bind next = previous - quotient * current;
+        bind next_c = previous_c - quotient * current_c;
+        previous = current;
+        current = next;
+        previous_c = current_c;
+        current_c = next_c;
+    }
+    return (previous, previous_c);
+}

@@ -1,0 +1,20 @@
+pure funcra sample_valid(x: integer) -> boolean {
+    return x >= -3 and x <= 4;
+}
+pure funcra signal_inverse(s: integer, d: integer, a: integer, b: integer) -> option<integer> {
+    if s < -12 or s > 16 or d < -14 or d > 14 or a < -7 or a > 7 or b < -7 or b > 7 {
+        return new option<integer>::None();
+    }
+    if (s + d) % 2 != 0 { return new option<integer>::None(); }
+    bind first = (s + d) / 2;
+    bind second = (s - d) / 2;
+    if (first + a) % 2 != 0 or (second + b) % 2 != 0 { return new option<integer>::None(); }
+    bind x = (first + a) / 2;
+    bind y = (first - a) / 2;
+    bind z = (second + b) / 2;
+    bind w = (second - b) / 2;
+    if not sample_valid(x) or not sample_valid(y) or not sample_valid(z) or not sample_valid(w) {
+        return new option<integer>::None();
+    }
+    return new option<integer>::Some((x + 3) + 8 * (y + 3) + 64 * (z + 3) + 512 * (w + 3));
+}

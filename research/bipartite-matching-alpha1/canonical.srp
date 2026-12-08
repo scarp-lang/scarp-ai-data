@@ -1,0 +1,24 @@
+pure funcra matching_canonical(graph: integer) -> option<array<integer, 3>> {
+    if not encoded_graph_ok(graph) { return new option<array<integer, 3>>::None(); }
+    bind best = matching_table(graph);
+    var assigned = [array: 3,3,3];
+    var left = 0;
+    var used = 0;
+    while left < 3 {
+        var right = 0;
+        bind score = best[8 * left + used];
+        while right < 3 {
+            if right_available(used, right) and has_edge(graph, left, right) {
+                bind extended = used | (1 << right);
+                if best[8 * (left + 1) + extended] + 1 == score {
+                    assigned = array_set(assigned, left, right);
+                    used = extended;
+                    break;
+                }
+            }
+            right += 1;
+        }
+        left += 1;
+    }
+    return new option<array<integer, 3>>::Some(assigned);
+}
