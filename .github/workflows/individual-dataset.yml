@@ -5,10 +5,18 @@ on:
       - 'datasets/individual/**'
       - 'tools/check_individual_lookup.py'
       - 'tools/check_individual_batch.py'
+      - 'tools/individual_record.py'
+      - 'tools/test_individual_record.py'
+      - 'tools/individual_compiler.py'
+      - 'tools/test_individual_compiler.py'
       - 'tools/individual_quality.py'
       - 'tools/test_individual_quality.py'
+      - 'tools/individual_runtime.py'
+      - 'tools/test_individual_runtime.py'
       - 'tools/individual_properties.py'
       - 'tools/test_individual_properties.py'
+      - 'tools/replay_individual_reports.py'
+      - 'tools/test_individual_replay.py'
       - '.github/workflows/individual-dataset.yml'
   push:
     branches: [main]
@@ -16,10 +24,18 @@ on:
       - 'datasets/individual/**'
       - 'tools/check_individual_lookup.py'
       - 'tools/check_individual_batch.py'
+      - 'tools/individual_record.py'
+      - 'tools/test_individual_record.py'
+      - 'tools/individual_compiler.py'
+      - 'tools/test_individual_compiler.py'
       - 'tools/individual_quality.py'
       - 'tools/test_individual_quality.py'
+      - 'tools/individual_runtime.py'
+      - 'tools/test_individual_runtime.py'
       - 'tools/individual_properties.py'
       - 'tools/test_individual_properties.py'
+      - 'tools/replay_individual_reports.py'
+      - 'tools/test_individual_replay.py'
       - '.github/workflows/individual-dataset.yml'
   workflow_dispatch:
 permissions:
@@ -36,12 +52,13 @@ jobs:
       - run: python -m unittest discover -s tools -p 'test_individual_*.py' -v
       - run: python tools/check_individual_lookup.py --live
       - run: python tools/check_individual_batch.py --live
+      - run: python tools/replay_individual_reports.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: individual-dataset-reports
           path: |
             reports/individual-safe-list-index.json
-            reports/individual-batch-002-010.json
+            reports/individual-batch.json
           if-no-files-found: warn
           retention-days: 30

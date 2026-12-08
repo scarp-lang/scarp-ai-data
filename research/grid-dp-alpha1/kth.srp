@@ -1,0 +1,21 @@
+pure funcra grid_kth(mask: integer, ordinal: integer) -> option<integer> {
+    if not valid_grid_mask(mask) or ordinal < 0 { return new option<integer>::None(); }
+    bind counts = grid_suffix_counts(mask);
+    if ordinal >= counts[0] { return new option<integer>::None(); }
+    var remaining = ordinal;
+    var current = 0;
+    var code = 0;
+    while current != 11 {
+        var down = 0;
+        if current < 8 { down = counts[current + 4]; }
+        code <<= 1;
+        if remaining < down {
+            current += 4;
+        } else {
+            remaining -= down;
+            code |= 1;
+            current += 1;
+        }
+    }
+    return new option<integer>::Some(code);
+}

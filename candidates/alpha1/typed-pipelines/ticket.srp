@@ -1,0 +1,17 @@
+import "identity.srp" as identity;
+
+pub pure funcra issue(id: integer, label: string, copies: integer) -> result<string, string> {
+    bind admitted: record identity.Badge = identity.admit(id, label)?;
+    bind count: integer = check_copies(copies)?;
+    var payload = "";
+    repeat count as index {
+        if index > 0 { payload = text_concat(payload, "|"); }
+        payload = text_concat(payload, admitted->label);
+    }
+    return new result<string, string>::Ok(payload);
+}
+
+pure funcra check_copies(copies: integer) -> result<integer, string> {
+    if copies < 0 or copies > 4 { return new result<integer, string>::Err("copies"); }
+    return new result<integer, string>::Ok(copies);
+}

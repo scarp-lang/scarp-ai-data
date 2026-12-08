@@ -1,0 +1,15 @@
+pure funcra space_release(cells: array<integer, 8>, owner: integer, start: integer, width: integer) -> result<array<integer, 8>, string> {
+    if not valid_space(cells) or owner < 1 or owner > 3 or not valid_span(start, width) {
+        return new result<array<integer, 8>, string>::Err("invalid");
+    }
+    if not owns_span(cells, owner, start, width) {
+        return new result<array<integer, 8>, string>::Err("source_conflict");
+    }
+    var updated = cells;
+    var index = start;
+    while index < start + width {
+        updated = array_set(updated, index, 0);
+        index += 1;
+    }
+    return new result<array<integer, 8>, string>::Ok(updated);
+}

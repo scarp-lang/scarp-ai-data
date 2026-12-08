@@ -1,0 +1,15 @@
+pure funcra chain_select(word: integer, rank: integer) -> option<tuple<integer, integer>> {
+    if not legal_chain(word) or rank < 0 { return new option<tuple<integer, integer>>::None(); }
+    bind costs = matrix_plans(word);
+    bind best = minimum_cost(costs);
+    var left = rank;
+    var i = 0;
+    while i < 5 {
+        if costs[i] == best {
+            if left == 0 { return new option<tuple<integer, integer>>::Some((i, top_split(i))); }
+            left -= 1;
+        }
+        i += 1;
+    }
+    return new option<tuple<integer, integer>>::None();
+}

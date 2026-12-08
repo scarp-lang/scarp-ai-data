@@ -1,0 +1,21 @@
+{
+  "id": "record-constructor-and-imported-builder",
+  "entry": "main.srp",
+  "files": {
+    "main.srp": [
+      "import [[r:import:record_module|\"record.srp\"]] as [[d:import_alias:stock:main:record.srp|stock]];",
+      "bind [[d:binding:entry:main|entry]]: record stock.Item = [[r:namespace:stock|stock]].[[r:call:build|of]](\"世\", 5);",
+      "print([[r:read:entry|entry]]->tag, [[r:read:entry|entry]]->quantity);"
+    ],
+    "record.srp": [
+      "pub record [[d:record:item:record_module:public|Item]] { tag: string, quantity: integer }",
+      "pub pure funcra [[d:function:build:record_module:public|of]]([[d:parameter:tag:build|tag]]: string, [[d:parameter:quantity:build|quantity]]: integer) -> record Item {",
+      "    return new [[r:read:item|Item]] { tag: [[r:read:tag|tag]], quantity: [[r:read:quantity|quantity]] };",
+      "}"
+    ]
+  },
+  "modules": {
+    "main": "main.srp",
+    "record_module": "record.srp"
+  }
+}

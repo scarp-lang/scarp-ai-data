@@ -1,0 +1,320 @@
+{
+  "format": "scarp-research-decimal-expansion/v1",
+  "intended_use": "curated_training_candidate",
+  "validation": {
+    "status": "pending"
+  },
+  "license_status": "pending_review",
+  "compiler": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+  "syntax_references": [
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/loops.srp",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/docs/fixed-arrays.md"
+  ],
+  "tasks": {
+    "prefix": {
+      "contract": "Return signed truncated decimal prefix scaled by 10^p and exact nonnegative remainder magnitude.",
+      "invariant": "Scaled magnitude is quotient times denominator plus remainder.",
+      "cases": [
+        [
+          "negative",
+          [
+            -7,
+            11,
+            4
+          ],
+          "some -6363 7"
+        ],
+        [
+          "changes_residual",
+          [
+            1,
+            7,
+            2
+          ],
+          "some 14 2"
+        ],
+        [
+          "empty_precision",
+          [
+            8,
+            3,
+            0
+          ],
+          "some 2 2"
+        ],
+        [
+          "terminating",
+          [
+            7,
+            8,
+            4
+          ],
+          "some 8750 0"
+        ],
+        [
+          "integer",
+          [
+            -32,
+            4,
+            5
+          ],
+          "some -800000 0"
+        ],
+        [
+          "max",
+          [
+            512,
+            1,
+            8
+          ],
+          "some 51200000000 0"
+        ],
+        [
+          "small",
+          [
+            1,
+            61,
+            2
+          ],
+          "some 1 39"
+        ],
+        [
+          "invalid",
+          [
+            1,
+            0,
+            2
+          ],
+          "none"
+        ]
+      ]
+    },
+    "digit": {
+      "contract": "Return the p-th fractional decimal digit of the magnitude.",
+      "invariant": "The digit depends only on the previous scaled remainder.",
+      "cases": [
+        [
+          "first",
+          [
+            1,
+            7,
+            1
+          ],
+          "some 1"
+        ],
+        [
+          "mixed",
+          [
+            8,
+            3,
+            1
+          ],
+          "some 6"
+        ],
+        [
+          "late",
+          [
+            1,
+            7,
+            8
+          ],
+          "some 4"
+        ],
+        [
+          "terminates",
+          [
+            -7,
+            8,
+            6
+          ],
+          "some 0"
+        ],
+        [
+          "negative",
+          [
+            -13,
+            17,
+            4
+          ],
+          "some 7"
+        ],
+        [
+          "strict_boundary",
+          [
+            1,
+            11,
+            1
+          ],
+          "some 0"
+        ],
+        [
+          "invalid_zero_place",
+          [
+            2,
+            4,
+            0
+          ],
+          "none"
+        ],
+        [
+          "invalid_denominator",
+          [
+            2,
+            0,
+            1
+          ],
+          "none"
+        ]
+      ]
+    },
+    "round": {
+      "contract": "Round the signed rational at p decimal places, with ties to even.",
+      "invariant": "Magnitude rounding is symmetric; exact half chooses the even scaled integer.",
+      "cases": [
+        [
+          "even_tie",
+          [
+            5,
+            2,
+            0
+          ],
+          "some 2"
+        ],
+        [
+          "strict_up",
+          [
+            8,
+            3,
+            0
+          ],
+          "some 3"
+        ],
+        [
+          "odd_tie",
+          [
+            7,
+            2,
+            0
+          ],
+          "some 4"
+        ],
+        [
+          "negative_even",
+          [
+            -5,
+            2,
+            0
+          ],
+          "some -2"
+        ],
+        [
+          "negative_odd",
+          [
+            -7,
+            2,
+            0
+          ],
+          "some -4"
+        ],
+        [
+          "fractional_tie",
+          [
+            1,
+            8,
+            2
+          ],
+          "some 12"
+        ],
+        [
+          "below",
+          [
+            7,
+            3,
+            0
+          ],
+          "some 2"
+        ],
+        [
+          "invalid",
+          [
+            0,
+            2,
+            9
+          ],
+          "none"
+        ]
+      ]
+    },
+    "cycle": {
+      "contract": "Return transient decimal prefix length and minimal repeat period (zero if terminating).",
+      "invariant": "Reduce first; only factors two and five contribute transient places.",
+      "cases": [
+        [
+          "fraction_reduces",
+          [
+            4,
+            28
+          ],
+          "some 0 6"
+        ],
+        [
+          "mixed_base_factors",
+          [
+            1,
+            20
+          ],
+          "some 2 0"
+        ],
+        [
+          "terminates",
+          [
+            1,
+            64
+          ],
+          "some 6 0"
+        ],
+        [
+          "pure_repeat",
+          [
+            1,
+            7
+          ],
+          "some 0 6"
+        ],
+        [
+          "zero",
+          [
+            0,
+            63
+          ],
+          "some 0 0"
+        ],
+        [
+          "integer",
+          [
+            12,
+            3
+          ],
+          "some 0 0"
+        ],
+        [
+          "signed",
+          [
+            -5,
+            12
+          ],
+          "some 2 1"
+        ],
+        [
+          "invalid",
+          [
+            1,
+            0
+          ],
+          "none"
+        ]
+      ]
+    }
+  }
+}

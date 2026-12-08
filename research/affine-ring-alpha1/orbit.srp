@@ -1,0 +1,23 @@
+pure funcra affine_orbit(a: integer, b: integer, seed: integer) -> option<tuple<integer, integer, integer>> {
+    if not is_residue(a) or not is_residue(b) or not is_residue(seed) { return new option<tuple<integer, integer, integer>>::None(); }
+    var slow = affine_step(a, b, seed);
+    var fast = affine_step(a, b, slow);
+    while slow != fast {
+        slow = affine_step(a, b, slow);
+        fast = affine_step(a, b, affine_step(a, b, fast));
+    }
+    slow = seed;
+    var tail = 0;
+    while slow != fast {
+        slow = affine_step(a, b, slow);
+        fast = affine_step(a, b, fast);
+        tail += 1;
+    }
+    fast = affine_step(a, b, slow);
+    var cycle = 1;
+    while slow != fast {
+        fast = affine_step(a, b, fast);
+        cycle += 1;
+    }
+    return new option<tuple<integer, integer, integer>>::Some((tail, cycle, slow));
+}

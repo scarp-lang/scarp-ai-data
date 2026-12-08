@@ -1,0 +1,4 @@
+pure funcra game_grundy(n: integer) -> option<integer> {
+    if not valid_heap(n) { return new option<integer>::None(); }
+    return new option<integer>::Some(grundy(n));
+}

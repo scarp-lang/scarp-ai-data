@@ -1,0 +1,286 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-exact-contiguous-partition",
+  "title": "Minimize the exact maximum load of contiguous nonempty groups",
+  "difficulty": "advanced",
+  "intended_use": "curated_training_candidate",
+  "contract": "Partition the original nonnegative integer list into exactly groups nonempty contiguous groups and return their smallest possible maximum sum as BigInt. Only empty list with zero groups succeeds with zero. An invalid group count returns Err(\"groups\") before Err(\"weight\") for a negative element.",
+  "signature": "pure funcra exact_partition_capacity(values: list<integer>, groups: integer) -> result<bigint, string>",
+  "reference": "pure funcra exact_partition_capacity(values: list<integer>, groups: integer) -> result<bigint, string> {\n    bind length = list_len(values);\n    bind zero = bigint_from_integer(0);\n    if length == 0 and groups == 0 { return new result<bigint, string>::Ok(zero); }\n    if groups <= 0 or groups > length {\n        return new result<bigint, string>::Err(\"groups\");\n    }\n    bind one = bigint_from_integer(1);\n    bind two = bigint_from_integer(2);\n    var lower = zero;\n    var upper = zero;\n    var i = 0;\n    while i < length {\n        if values[i] < 0 { return new result<bigint, string>::Err(\"weight\"); }\n        bind value = bigint_from_integer(values[i]);\n        if value > lower { lower = value; }\n        upper = upper + value;\n        i += 1;\n    }\n    while lower < upper {\n        bind middle = (lower + upper) / two;\n        var count = 1;\n        var running = zero;\n        i = 0;\n        while i < length {\n            bind value = bigint_from_integer(values[i]);\n            bind candidate = running + value;\n            if candidate > middle {\n                running = value;\n                count += 1;\n            } else {\n                running = candidate;\n            }\n            i += 1;\n        }\n        if count > groups {\n            lower = middle + one;\n        } else {\n            upper = middle;\n        }\n    }\n    return new result<bigint, string>::Ok(lower);\n}\n",
+  "explanation": "With nonnegative weights, the greedy feasibility check uses the minimum groups for a capacity; exact groups can be made by splitting further. Bisect between the largest part and the total using BigInt.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/bigint_arithmetic.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/persistent_list_updates.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs"
+    ],
+    "oracle": "tools/individual_exact_optimization.py:expected_output"
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "empty_zero_groups",
+      "arguments": {
+        "values": [],
+        "groups": "0"
+      },
+      "harness": "bind original = [list: <integer>];\nbind outcome = exact_partition_capacity(original, 0);\nassert(original == [list: <integer>]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "empty_one_group",
+      "arguments": {
+        "values": [],
+        "groups": "1"
+      },
+      "harness": "bind original = [list: <integer>];\nbind outcome = exact_partition_capacity(original, 1);\nassert(original == [list: <integer>]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error groups\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_group_rejected",
+      "arguments": {
+        "values": [
+          "0"
+        ],
+        "groups": "0"
+      },
+      "harness": "bind original = [list: 0];\nbind outcome = exact_partition_capacity(original, 0);\nassert(original == [list: 0]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error groups\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "more_groups_than_weights",
+      "arguments": {
+        "values": [
+          "2",
+          "3"
+        ],
+        "groups": "3"
+      },
+      "harness": "bind original = [list: 2, 3];\nbind outcome = exact_partition_capacity(original, 3);\nassert(original == [list: 2, 3]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error groups\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_weight",
+      "arguments": {
+        "values": [
+          "1",
+          "-1",
+          "0"
+        ],
+        "groups": "2"
+      },
+      "harness": "bind original = [list: 1, -1, 0];\nbind outcome = exact_partition_capacity(original, 2);\nassert(original == [list: 1, -1, 0]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error weight\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "groups_error_precedence",
+      "arguments": {
+        "values": [
+          "-9223372036854775808"
+        ],
+        "groups": "-1"
+      },
+      "harness": "bind original = [list: -9223372036854775808];\nbind outcome = exact_partition_capacity(original, -1);\nassert(original == [list: -9223372036854775808]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error groups\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "exact_fit",
+      "arguments": {
+        "values": [
+          "1",
+          "1"
+        ],
+        "groups": "2"
+      },
+      "harness": "bind original = [list: 1, 1];\nbind outcome = exact_partition_capacity(original, 2);\nassert(original == [list: 1, 1]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "wide_single_group",
+      "arguments": {
+        "values": [
+          "9223372036854775807",
+          "9223372036854775807"
+        ],
+        "groups": "1"
+      },
+      "harness": "bind original = [list: 9223372036854775807, 9223372036854775807];\nbind outcome = exact_partition_capacity(original, 1);\nassert(original == [list: 9223372036854775807, 9223372036854775807]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 18446744073709551614\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "more_than_one_group",
+      "arguments": {
+        "values": [
+          "1",
+          "4",
+          "4"
+        ],
+        "groups": "2"
+      },
+      "harness": "bind original = [list: 1, 4, 4];\nbind outcome = exact_partition_capacity(original, 2);\nassert(original == [list: 1, 4, 4]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 5\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "order_preserved",
+      "arguments": {
+        "values": [
+          "8",
+          "2",
+          "9",
+          "3"
+        ],
+        "groups": "2"
+      },
+      "harness": "bind original = [list: 8, 2, 9, 3];\nbind outcome = exact_partition_capacity(original, 2);\nassert(original == [list: 8, 2, 9, 3]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 12\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "all_zero_nonempty_groups",
+      "arguments": {
+        "values": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "groups": "7"
+      },
+      "harness": "bind original = [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];\nbind outcome = exact_partition_capacity(original, 7);\nassert(original == [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "one_weight_per_group",
+      "arguments": {
+        "values": [
+          "6",
+          "2",
+          "9"
+        ],
+        "groups": "3"
+      },
+      "harness": "bind original = [list: 6, 2, 9];\nbind outcome = exact_partition_capacity(original, 3);\nassert(original == [list: 6, 2, 9]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 9\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "wide_partition_limit",
+      "arguments": {
+        "values": [
+          "9223372036854775807",
+          "0",
+          "9223372036854775807",
+          "0",
+          "9223372036854775807"
+        ],
+        "groups": "2"
+      },
+      "harness": "bind original = [list: 9223372036854775807, 0, 9223372036854775807, 0, 9223372036854775807];\nbind outcome = exact_partition_capacity(original, 2);\nassert(original == [list: 9223372036854775807, 0, 9223372036854775807, 0, 9223372036854775807]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 18446744073709551614\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "near_half_cuts",
+      "arguments": {
+        "values": [
+          "9",
+          "1",
+          "9",
+          "1",
+          "9",
+          "1",
+          "1"
+        ],
+        "groups": "3"
+      },
+      "harness": "bind original = [list: 9, 1, 9, 1, 9, 1, 1];\nbind outcome = exact_partition_capacity(original, 3);\nassert(original == [list: 9, 1, 9, 1, 9, 1, 1]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 11\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "bigint",
+      "loops",
+      "result"
+    ],
+    "invariant": "Before each iteration the minimum feasible capacity remains in the inclusive interval; cutting greedily under capacity minimizes the number of groups.",
+    "approach": "With nonnegative weights, the greedy feasibility check uses the minimum groups for a capacity; exact groups can be made by splitting further. Bisect between the largest part and the total using BigInt.",
+    "pitfalls": [
+      "Allow empty groups or reorder weights.",
+      "Use signed integer loads or split when the candidate exactly equals capacity."
+    ],
+    "boundary_reason": "Zeros, one/all groups, negatives, exact fits and 9223372036854775807 weight repetitions distinguish optimization and validation behavior.",
+    "usage": "Measure an exact transformation cost when inserting and deleting have different prices."
+  }
+}

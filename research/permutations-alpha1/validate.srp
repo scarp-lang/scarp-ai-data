@@ -1,0 +1,14 @@
+pure funcra valid_permutation(xs: array<integer, 4>) -> boolean {
+    var left = 0;
+    while left < 4 {
+        bind value = xs[left];
+        if value < 0 or value >= 4 { return false; }
+        var right = left + 1;
+        while right < 4 {
+            if value == xs[right] { return false; }
+            right += 1;
+        }
+        left += 1;
+    }
+    return true;
+}

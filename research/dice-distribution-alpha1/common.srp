@@ -1,0 +1,9 @@
+pure funcra legal_die(word: integer) -> boolean {
+    return word > 0 and word < 64;
+}
+pure funcra mass(word: integer, face: integer) -> integer {
+    return (word >> (face * 2)) & 3;
+}
+pure funcra total(word: integer) -> integer {
+    return mass(word, 0) + mass(word, 1) + mass(word, 2);
+}

@@ -1,0 +1,339 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-exact-square-determinant",
+  "title": "Compute the exact determinant of a bounded square integer matrix",
+  "difficulty": "advanced",
+  "intended_use": "curated_training_candidate",
+  "contract": "For row-major cells and size 0..5, require precisely size² cells and return the signed exact BigInt determinant. The empty matrix has determinant one. Return Err(\"size\") before Err(\"cells\"); singular matrices yield zero.",
+  "signature": "pure funcra exact_square_determinant(size: integer, cells: list<integer>) -> result<bigint, string>",
+  "reference": "pure funcra exact_square_determinant(size: integer, cells: list<integer>) -> result<bigint, string> {\n    if size < 0 or size > 5 {\n        return new result<bigint, string>::Err(\"size\");\n    }\n    if list_len(cells) != size * size {\n        return new result<bigint, string>::Err(\"cells\");\n    }\n    bind zero = bigint_from_integer(0);\n    bind one = bigint_from_integer(1);\n    if size == 0 { return new result<bigint, string>::Ok(one); }\n    var matrix: list<bigint> = [list: <bigint>];\n    var index = 0;\n    while index < list_len(cells) {\n        matrix = list_push(matrix, bigint_from_integer(cells[index]));\n        index += 1;\n    }\n    var sign = one;\n    var previous = one;\n    var k = 0;\n    while k + 1 < size {\n        var pivot_row = k;\n        while pivot_row < size {\n            if matrix[pivot_row * size + k] != zero { break; }\n            pivot_row += 1;\n        }\n        if pivot_row == size { return new result<bigint, string>::Ok(zero); }\n        if pivot_row != k {\n            var j = k;\n            while j < size {\n                bind here = k * size + j;\n                bind other = pivot_row * size + j;\n                bind saved = matrix[here];\n                matrix = list_set(matrix, here, matrix[other]);\n                matrix = list_set(matrix, other, saved);\n                j += 1;\n            }\n            sign = zero - sign;\n        }\n        bind pivot = matrix[k * size + k];\n        var row = k + 1;\n        while row < size {\n            bind below = matrix[row * size + k];\n            var col = k + 1;\n            while col < size {\n                bind pos = row * size + col;\n                bind numerator = pivot * matrix[pos] - below * matrix[k * size + col];\n                matrix = list_set(matrix, pos, numerator / previous);\n                col += 1;\n            }\n            matrix = list_set(matrix, row * size + k, zero);\n            row += 1;\n        }\n        previous = pivot;\n        k += 1;\n    }\n    return new result<bigint, string>::Ok(sign * matrix[size * size - 1]);\n}\n",
+  "explanation": "Bareiss elimination keeps the previous pivot as an exact divisor. Swap in a nonzero pivot row, track sign, and preserve the active submatrix.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/bigint_arithmetic.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/persistent_list_updates.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs"
+    ],
+    "oracle": "tools/individual_exact_optimization.py:expected_output"
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "empty_identity",
+      "arguments": {
+        "size": "0",
+        "cells": []
+      },
+      "harness": "bind original = [list: <integer>];\nbind outcome = exact_square_determinant(0, original);\nassert(original == [list: <integer>]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "unit_zero",
+      "arguments": {
+        "size": "1",
+        "cells": [
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: 0];\nbind outcome = exact_square_determinant(1, original);\nassert(original == [list: 0]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "minimum_signed",
+      "arguments": {
+        "size": "1",
+        "cells": [
+          "-9223372036854775808"
+        ]
+      },
+      "harness": "bind original = [list: -9223372036854775808];\nbind outcome = exact_square_determinant(1, original);\nassert(original == [list: -9223372036854775808]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok -9223372036854775808\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "requires_swap",
+      "arguments": {
+        "size": "2",
+        "cells": [
+          "0",
+          "2",
+          "3",
+          "4"
+        ]
+      },
+      "harness": "bind original = [list: 0, 2, 3, 4];\nbind outcome = exact_square_determinant(2, original);\nassert(original == [list: 0, 2, 3, 4]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok -6\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "triangular_three",
+      "arguments": {
+        "size": "3",
+        "cells": [
+          "2",
+          "1",
+          "0",
+          "0",
+          "2",
+          "1",
+          "0",
+          "0",
+          "2"
+        ]
+      },
+      "harness": "bind original = [list: 2, 1, 0, 0, 2, 1, 0, 0, 2];\nbind outcome = exact_square_determinant(3, original);\nassert(original == [list: 2, 1, 0, 0, 2, 1, 0, 0, 2]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 8\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "two_swaps",
+      "arguments": {
+        "size": "3",
+        "cells": [
+          "0",
+          "1",
+          "0",
+          "0",
+          "0",
+          "1",
+          "1",
+          "0",
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: 0, 1, 0, 0, 0, 1, 1, 0, 0];\nbind outcome = exact_square_determinant(3, original);\nassert(original == [list: 0, 1, 0, 0, 0, 1, 1, 0, 0]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "no_pivot",
+      "arguments": {
+        "size": "3",
+        "cells": [
+          "0",
+          "1",
+          "2",
+          "0",
+          "3",
+          "4",
+          "0",
+          "5",
+          "6"
+        ]
+      },
+      "harness": "bind original = [list: 0, 1, 2, 0, 3, 4, 0, 5, 6];\nbind outcome = exact_square_determinant(3, original);\nassert(original == [list: 0, 1, 2, 0, 3, 4, 0, 5, 6]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "repeated_row",
+      "arguments": {
+        "size": "3",
+        "cells": [
+          "1",
+          "2",
+          "3",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ]
+      },
+      "harness": "bind original = [list: 1, 2, 3, 1, 2, 3, 4, 5, 6];\nbind outcome = exact_square_determinant(3, original);\nassert(original == [list: 1, 2, 3, 1, 2, 3, 4, 5, 6]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "opposite_extremes",
+      "arguments": {
+        "size": "2",
+        "cells": [
+          "-9223372036854775808",
+          "9223372036854775807",
+          "9223372036854775807",
+          "-9223372036854775808"
+        ]
+      },
+      "harness": "bind original = [list: -9223372036854775808, 9223372036854775807, 9223372036854775807, -9223372036854775808];\nbind outcome = exact_square_determinant(2, original);\nassert(original == [list: -9223372036854775808, 9223372036854775807, 9223372036854775807, -9223372036854775808]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 18446744073709551615\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "wide_positive",
+      "arguments": {
+        "size": "5",
+        "cells": [
+          "9223372036854775807",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "9223372036854775807",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "9223372036854775807",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "9223372036854775807",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind original = [list: 9223372036854775807, 0, 0, 0, 0, 0, 9223372036854775807, 0, 0, 0, 0, 0, 9223372036854775807, 0, 0, 0, 0, 0, 9223372036854775807, 0, 0, 0, 0, 0, 9223372036854775807];\nbind outcome = exact_square_determinant(5, original);\nassert(original == [list: 9223372036854775807, 0, 0, 0, 0, 0, 9223372036854775807, 0, 0, 0, 0, 0, 9223372036854775807, 0, 0, 0, 0, 0, 9223372036854775807, 0, 0, 0, 0, 0, 9223372036854775807]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 66749594872528440038659400431137192519314960677663778810642210898138927029830146832929608695807\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "wide_negative",
+      "arguments": {
+        "size": "5",
+        "cells": [
+          "-9223372036854775808",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-9223372036854775808",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-9223372036854775808",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-9223372036854775808",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-9223372036854775808"
+        ]
+      },
+      "harness": "bind original = [list: -9223372036854775808, 0, 0, 0, 0, 0, -9223372036854775808, 0, 0, 0, 0, 0, -9223372036854775808, 0, 0, 0, 0, 0, -9223372036854775808, 0, 0, 0, 0, 0, -9223372036854775808];\nbind outcome = exact_square_determinant(5, original);\nassert(original == [list: -9223372036854775808, 0, 0, 0, 0, 0, -9223372036854775808, 0, 0, 0, 0, 0, -9223372036854775808, 0, 0, 0, 0, 0, -9223372036854775808, 0, 0, 0, 0, 0, -9223372036854775808]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok -66749594872528440074844428317798503581334516323645399060845050244444366430645017188217565216768\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_size",
+      "arguments": {
+        "size": "-1",
+        "cells": []
+      },
+      "harness": "bind original = [list: <integer>];\nbind outcome = exact_square_determinant(-1, original);\nassert(original == [list: <integer>]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error size\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "oversize_precedes_cells",
+      "arguments": {
+        "size": "6",
+        "cells": [
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind original = [list: 9223372036854775807];\nbind outcome = exact_square_determinant(6, original);\nassert(original == [list: 9223372036854775807]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error size\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "wrong_cell_count",
+      "arguments": {
+        "size": "0",
+        "cells": [
+          "1"
+        ]
+      },
+      "harness": "bind original = [list: 1];\nbind outcome = exact_square_determinant(0, original);\nassert(original == [list: 1]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error cells\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "bigint",
+      "loops",
+      "result"
+    ],
+    "invariant": "At step k the active entries are signed minors scaled by the previous pivot; the divisions are exact.",
+    "approach": "Bareiss elimination keeps the previous pivot as an exact divisor. Swap in a nonzero pivot row, track sign, and preserve the active submatrix.",
+    "pitfalls": [
+      "Treat a zero diagonal as singular before looking below it.",
+      "Forget to negate on pivot swaps or divide by the previous pivot."
+    ],
+    "boundary_reason": "Empty, singular, swap, uneven sizes and five signed-extreme diagonal entries test parity, exactness and validation order.",
+    "usage": "Measure an exact transformation cost when inserting and deleting have different prices."
+  }
+}

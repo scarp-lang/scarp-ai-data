@@ -1,0 +1,70 @@
+{
+  "format": "scarp-research-forward-poset/v1",
+  "intended_use": "curated_training_candidate",
+  "validation": {"status": "pending"},
+  "license_status": "pending_review",
+  "compiler": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+  "syntax_references": [
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/loops.srp",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/docs/fixed-arrays.md"
+  ],
+  "tasks": {
+    "count": {
+      "contract": "Count orders of all five vertices respecting the input forward-edge DAG, or reject masks outside 0–1,023.",
+      "invariant": "For each emitted-vertex subset, sum completion counts after choosing each un-emitted vertex whose predecessors have all been emitted.",
+      "cases": [
+        ["unconstrained", [0], "some 120"],
+        ["single_constraint", [4], "some 60"],
+        ["reversed_pairs_have_order", [33], "some 30"],
+        ["triangle_constrains_three_vertices", [7], "some 20"],
+        ["one_order_from_sparse_chain", [549], "some 1"],
+        ["total_order", [1023], "some 1"],
+        ["negative_mask", [-1], "none"],
+        ["excess_mask", [1024], "none"]
+      ]
+    },
+    "unrank": {
+      "contract": "Select the zero-based lexicographic order at rank and encode labels 1 through 5 as decimal digits. Reject nonexistent or invalid ranks.",
+      "invariant": "Valid completions starting with each eligible next label form one consecutive lexicographic block; skip whole blocks using exact subset counts.",
+      "cases": [
+        ["first_allowed", [1,0], "some 12345"],
+        ["last_allowed", [1,59], "some 54312"],
+        ["second_unconstrained", [0,1], "some 12354"],
+        ["last_unconstrained", [0,119], "some 54321"],
+        ["first_outside_unconstrained", [0,120], "none"],
+        ["unique_sparse_order", [549,0], "some 12345"],
+        ["negative_rank", [0,-1], "none"],
+        ["oversized_rank", [0,9223372036854775807], "none"]
+      ]
+    },
+    "reduction": {
+      "contract": "Return Some(transitive reduction mask, transitive closure mask) for a valid graph. The reduction preserves exactly the original reachable pairs with no unnecessary edges.",
+      "invariant": "Visit targets in topological order. Every indirect predecessor of target is an ancestor of one of its direct predecessors.",
+      "cases": [
+        ["empty", [0], "some 0 0"],
+        ["triangle", [7], "some 5 7"],
+        ["missing_chain_shortcut", [5], "some 5 7"],
+        ["one_edge", [512], "some 512 512"],
+        ["sparse_chain", [549], "some 549 1023"],
+        ["dense_chain", [1023], "some 549 1023"],
+        ["disjoint_edges", [33], "some 33 33"],
+        ["negative", [-1], "none"]
+      ]
+    },
+    "boundary": {
+      "contract": "Return Some(true, maximal included vertices, eligible next vertices) for an order ideal. If not an ideal, return Some(false, missing direct predecessors, 0). Reject invalid graph or vertex masks.",
+      "invariant": "A subset is an ideal iff closed under direct predecessors. For ideals direct predecessor relations also determine maximal included vertices and the external frontier.",
+      "cases": [
+        ["triangle_ideal", [7,3], "some true 2 28"],
+        ["triangle_nonideal", [7,4], "some false 3 0"],
+        ["chain_nonideal", [5,4], "some false 2 0"],
+        ["empty_ideal", [0,0], "some true 0 31"],
+        ["chain_middle", [549,7], "some true 4 8"],
+        ["full_chain", [549,31], "some true 16 0"],
+        ["negative_subset", [0,-1], "none"],
+        ["oversized_subset", [0,32], "none"]
+      ]
+    }
+  }
+}

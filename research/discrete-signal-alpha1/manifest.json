@@ -1,0 +1,304 @@
+{
+  "format": "scarp-research-discrete-signal/v1",
+  "intended_use": "curated_training_candidate",
+  "validation": {
+    "status": "pending"
+  },
+  "license_status": "pending_review",
+  "compiler": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+  "syntax_references": [
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/loops.srp",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/docs/fixed-arrays.md"
+  ],
+  "tasks": {
+    "alignment": {
+      "contract": "Return minimal squared circular alignment distance, tie count and smallest shift.",
+      "invariant": "For fixed signal energies the distance is minimized by maximizing correlation.",
+      "cases": [
+        [
+          "unique_shift",
+          [
+            1756,
+            1763
+          ],
+          "some 0 1 1"
+        ],
+        [
+          "every_shift",
+          [
+            0,
+            0
+          ],
+          "some 0 4 0"
+        ],
+        [
+          "opposite",
+          [
+            0,
+            4095
+          ],
+          "some 196 4 0"
+        ],
+        [
+          "same_nonuniform",
+          [
+            4090,
+            4090
+          ],
+          "some 0 1 0"
+        ],
+        [
+          "zero",
+          [
+            1755,
+            1755
+          ],
+          "some 0 4 0"
+        ],
+        [
+          "periodic",
+          [
+            2267,
+            2267
+          ],
+          "some 0 1 0"
+        ],
+        [
+          "invalid",
+          [
+            4096,
+            0
+          ],
+          "none"
+        ],
+        [
+          "mixed",
+          [
+            123,
+            321
+          ],
+          "some 15 1 1"
+        ]
+      ]
+    },
+    "convolution": {
+      "contract": "Return all four exact circular convolution samples.",
+      "invariant": "Use modular difference rather than modular sum to pair the opposite component.",
+      "cases": [
+        [
+          "asymmetric",
+          [
+            1763,
+            1756
+          ],
+          "some 0 1 0 0"
+        ],
+        [
+          "last_impulse",
+          [
+            2267,
+            1756
+          ],
+          "some 0 0 0 1"
+        ],
+        [
+          "zero",
+          [
+            1755,
+            0
+          ],
+          "some 0 0 0 0"
+        ],
+        [
+          "negative",
+          [
+            0,
+            0
+          ],
+          "some 36 36 36 36"
+        ],
+        [
+          "max",
+          [
+            4095,
+            4095
+          ],
+          "some 64 64 64 64"
+        ],
+        [
+          "invalid",
+          [
+            0,
+            4096
+          ],
+          "none"
+        ],
+        [
+          "mixed",
+          [
+            123,
+            321
+          ],
+          "some -7 -8 1 20"
+        ],
+        [
+          "pair",
+          [
+            63,
+            128
+          ],
+          "some -12 -12 2 2"
+        ]
+      ]
+    },
+    "haar": {
+      "contract": "Return whole sum, first-pair minus second-pair sum, and the two ordered detail differences.",
+      "invariant": "Preserve unnormalized signed coefficients; no flooring or averaging.",
+      "cases": [
+        [
+          "nonconstant",
+          [
+            1756
+          ],
+          "some 1 1 1 0"
+        ],
+        [
+          "min",
+          [
+            0
+          ],
+          "some -12 0 0 0"
+        ],
+        [
+          "max",
+          [
+            4095
+          ],
+          "some 16 0 0 0"
+        ],
+        [
+          "zero",
+          [
+            1755
+          ],
+          "some 0 0 0 0"
+        ],
+        [
+          "second_impulse",
+          [
+            2267
+          ],
+          "some 1 -1 0 -1"
+        ],
+        [
+          "invalid",
+          [
+            4096
+          ],
+          "none"
+        ],
+        [
+          "mixed",
+          [
+            3334
+          ],
+          "some 4 -4 6 -2"
+        ],
+        [
+          "alternating",
+          [
+            3647
+          ],
+          "some 9 7 0 -7"
+        ]
+      ]
+    },
+    "inverse": {
+      "contract": "Reconstruct the packed samples if all sums and differences invert exactly and fit the domain.",
+      "invariant": "Reject incompatible parity before each division; reject samples outside the allowed range.",
+      "cases": [
+        [
+          "nonintegral_detail",
+          [
+            0,
+            0,
+            1,
+            0
+          ],
+          "none"
+        ],
+        [
+          "second_pair",
+          [
+            1,
+            -1,
+            0,
+            -1
+          ],
+          "some 2267"
+        ],
+        [
+          "zero",
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          "some 1755"
+        ],
+        [
+          "minimum",
+          [
+            -12,
+            0,
+            0,
+            0
+          ],
+          "some 0"
+        ],
+        [
+          "maximum",
+          [
+            16,
+            0,
+            0,
+            0
+          ],
+          "some 4095"
+        ],
+        [
+          "incompatible_first",
+          [
+            1,
+            0,
+            0,
+            0
+          ],
+          "none"
+        ],
+        [
+          "out_of_bounds",
+          [
+            16,
+            14,
+            0,
+            0
+          ],
+          "none"
+        ],
+        [
+          "negative",
+          [
+            -11,
+            1,
+            1,
+            0
+          ],
+          "some 1"
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "format": "scarp-research-space-map/v1",
+  "intended_use": "curated_training_candidate",
+  "validation": {"status": "pending"},
+  "license_status": "pending_review",
+  "compiler": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+  "syntax_references": [
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/docs/fixed-arrays.md",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/loops.srp",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs"
+  ],
+  "tasks": {
+    "first_fit": {
+      "goal": "Return the smallest aligned start of a completely free span.",
+      "contract": "Widths are 1 to 8; alignments are 1, 2, 4 or 8. Return Ok(None) for a valid request without a fitting span, and Err(invalid) for malformed arguments.",
+      "cases": [
+        ["skips_unaligned", [[2,0,0,1,0,0,1,0], 2, 2], "some 4"],
+        ["all_free", [[0,0,0,0,0,0,0,0], 8, 8], "some 0"],
+        ["last_position", [[1,1,1,2,2,2,0,0], 2, 2], "some 6"],
+        ["least_of_many", [[2,2,0,0,1,0,0,0], 1, 2], "some 2"],
+        ["fragmented", [[0,1,0,1,0,1,0,1], 2, 1], "none"],
+        ["invalid_width", [[0,0,0,0,0,0,0,0], 0, 1], "error invalid"],
+        ["invalid_alignment", [[0,0,0,0,0,0,0,0], 2, 3], "error invalid"],
+        ["invalid_owner_tag", [[4,0,0,0,0,0,0,0], 1, 1], "error invalid"]
+      ]
+    },
+    "release": {
+      "goal": "Release an owned span without changing any input alias.",
+      "contract": "Owner must be 1 to 3, and span bounds must fit. Return an updated snapshot only if every source cell has the requested owner; report source_conflict otherwise.",
+      "cases": [
+        ["partial_owned_run", [[0,1,1,1,0,0,0,2], 1, 2, 2], "ok 0 1 0 0 0 0 0 2"],
+        ["mixed_owners", [[0,1,1,2,0,0,0,2], 1, 2, 2], "error source_conflict"],
+        ["free_is_not_owned", [[0,1,1,0,0,0,0,2], 1, 3, 1], "error source_conflict"],
+        ["release_all", [[3,3,3,3,3,3,3,3], 3, 0, 8], "ok 0 0 0 0 0 0 0 0"],
+        ["release_last", [[0,0,0,0,0,0,0,2], 2, 7, 1], "ok 0 0 0 0 0 0 0 0"],
+        ["invalid_owner", [[0,0,0,0,0,0,0,0], 0, 0, 1], "error invalid"],
+        ["invalid_span", [[0,0,0,0,0,0,0,2], 2, 7, 2], "error invalid"]
+      ]
+    },
+    "move": {
+      "goal": "Relocate a single owned span atomically, allowing self-overlap.",
+      "contract": "Validate both ranges and source ownership first. Outside the source, destination cells must be free even if already tagged by the same owner. Reject without changing either snapshot.",
+      "cases": [
+        ["sliding_right", [[0,1,1,1,0,0,0,2], 1, 1, 3, 3], "ok 0 0 0 1 1 1 0 2"],
+        ["sliding_left", [[0,0,2,2,2,0,0,1], 2, 2, 1, 3], "ok 0 2 2 2 0 0 0 1"],
+        ["same_start", [[0,0,0,1,1,1,0,2], 1, 3, 3, 3], "ok 0 0 0 1 1 1 0 2"],
+        ["disjoint_move", [[0,3,3,0,0,0,0,2], 3, 1, 5, 2], "ok 0 0 0 0 0 3 3 2"],
+        ["foreign_destination", [[0,1,1,1,0,0,0,2], 1, 1, 5, 3], "error destination_conflict"],
+        ["same_owner_other_block", [[0,1,1,1,0,0,0,1], 1, 1, 5, 3], "error destination_conflict"],
+        ["source_fails_first", [[0,1,2,0,0,0,0,2], 1, 1, 6, 2], "error source_conflict"],
+        ["out_of_bounds", [[0,1,1,1,0,0,0,2], 1, 1, 7, 3], "error invalid"]
+      ]
+    },
+    "stats": {
+      "goal": "Report free cells, largest free run and number of free runs.",
+      "contract": "A free cell is tagged zero. Adjacent zeros form one maximal linear run. End and start never connect, and all allocated cells produce three zeroes.",
+      "cases": [
+        ["all_free", [[0,0,0,0,0,0,0,0]], "some 8 8 1"],
+        ["full", [[1,2,3,1,2,3,1,2]], "some 0 0 0"],
+        ["alternating", [[0,1,0,2,0,3,0,1]], "some 4 1 4"],
+        ["two_edges", [[0,0,1,1,1,2,0,0]], "some 4 2 2"],
+        ["mixed_runs", [[0,1,1,0,0,0,2,0]], "some 5 3 3"],
+        ["invalid_tag", [[0,1,1,0,0,0,4,0]], "none"]
+      ]
+    }
+  }
+}

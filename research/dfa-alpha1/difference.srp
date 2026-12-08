@@ -1,0 +1,34 @@
+pure funcra dfa_difference(left: integer, right: integer) -> result<option<tuple<integer, integer>>, string> {
+    if not valid_descriptor(left) or not valid_descriptor(right) {
+        return new result<option<tuple<integer, integer>>, string>::Err("invalid_descriptor");
+    }
+    var seen = [array: true, false, false, false];
+    var queue = [array: 0, 0, 0, 0];
+    var widths = [array: 0, 0, 0, 0];
+    var words = [array: 0, 0, 0, 0];
+    var read_offset = 0;
+    var write_offset = 1;
+    while read_offset < write_offset {
+        bind pair = queue[read_offset];
+        bind left_state = pair / 2;
+        bind right_state = pair % 2;
+        if accepts_state(left, left_state) != accepts_state(right, right_state) {
+            bind answer = new option<tuple<integer, integer>>::Some((widths[pair], words[pair]));
+            return new result<option<tuple<integer, integer>>, string>::Ok(answer);
+        }
+        var symbol = 0;
+        while symbol < 2 {
+            bind next_pair = 2 * transition_state(left, left_state, symbol) + transition_state(right, right_state, symbol);
+            if not seen[next_pair] {
+                seen = array_set(seen, next_pair, true);
+                queue = array_set(queue, write_offset, next_pair);
+                widths = array_set(widths, next_pair, widths[pair] + 1);
+                words = array_set(words, next_pair, words[pair] * 2 + symbol);
+                write_offset += 1;
+            }
+            symbol += 1;
+        }
+        read_offset += 1;
+    }
+    return new result<option<tuple<integer, integer>>, string>::Ok(new option<tuple<integer, integer>>::None());
+}

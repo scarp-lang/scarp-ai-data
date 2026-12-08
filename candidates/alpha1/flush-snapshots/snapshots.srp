@@ -1,0 +1,8 @@
+pub pure funcra rewrite(current: array<integer, 2>, slot: integer, reading: integer) -> array<integer, 2> {
+    return array_set(current, slot, reading);
+}
+
+pub pure funcra arrange(current: array<integer, 2>, flip: boolean) -> tuple<integer, integer> {
+    if flip { return (current[1], current[0]); }
+    return (current[0], current[1]);
+}

@@ -1,0 +1,28 @@
+pure funcra seat_hamilton(votes: array<integer, 4>, house: integer) -> option<array<integer, 4>> {
+    bind total = claim_total(votes);
+    if total <= 0 or not valid_house(house) { return new option<array<integer, 4>>::None(); }
+    var allocated = [array: 0,0,0,0];
+    var remainder = [array: 0,0,0,0];
+    var assigned = 0;
+    var i = 0;
+    while i < 4 {
+        bind scaled = votes[i] * house;
+        bind floor = scaled / total;
+        allocated = array_set(allocated, i, floor);
+        assigned += floor;
+        remainder = array_set(remainder, i, scaled % total);
+        i += 1;
+    }
+    while assigned < house {
+        var winner = 0;
+        var party = 1;
+        while party < 4 {
+            if remainder[party] > remainder[winner] { winner = party; }
+            party += 1;
+        }
+        allocated = array_set(allocated, winner, allocated[winner] + 1);
+        remainder = array_set(remainder, winner, -1);
+        assigned += 1;
+    }
+    return new option<array<integer, 4>>::Some(allocated);
+}

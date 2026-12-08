@@ -1,0 +1,510 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-strict-inversion-count",
+  "title": "Count strict inversions in a signed integer sequence",
+  "difficulty": "advanced",
+  "intended_use": "curated_training_candidate",
+  "contract": "Return the number of index pairs i<j for which values[i]>values[j]. Equal values do not count. Return Err(\"length\") for more than 64 elements.",
+  "signature": "pure funcra strict_inversion_count(values: list<integer>) -> result<integer, string>",
+  "reference": "pure funcra strict_inversion_count(values: list<integer>) -> result<integer, string> {\n    bind size = list_len(values);\n    if size > 64 { return new result<integer, string>::Err(\"length\"); }\n    var source = values;\n    var width = 1;\n    var inversions = 0;\n    while width < size {\n        var merged: list<integer> = [list: <integer>];\n        var start = 0;\n        while start < size {\n            var middle = start + width;\n            if middle > size { middle = size; }\n            var end = middle + width;\n            if end > size { end = size; }\n            var left = start;\n            var right = middle;\n            while left < middle and right < end {\n                if source[left] <= source[right] {\n                    merged = list_push(merged, source[left]);\n                    left += 1;\n                } else {\n                    merged = list_push(merged, source[right]);\n                    inversions += middle - left;\n                    right += 1;\n                }\n            }\n            while left < middle {\n                merged = list_push(merged, source[left]);\n                left += 1;\n            }\n            while right < end {\n                merged = list_push(merged, source[right]);\n                right += 1;\n            }\n            start = end;\n        }\n        source = merged;\n        width *= 2;\n    }\n    return new result<integer, string>::Ok(inversions);\n}\n",
+  "explanation": "Bottom-up stable merges count inversions when a right value precedes the remaining left run. The partial final run is handled at every width, and the input list remains unchanged.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/persistent_list_updates.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/bigint_arithmetic.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs"
+    ],
+    "oracle": "tools/individual_exact_sweeps.py:expected_output"
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "empty",
+      "arguments": {
+        "values": []
+      },
+      "harness": "bind original = [list: <integer>];\nbind answer = strict_inversion_count(original);\nassert(original == [list: <integer>]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "single",
+      "arguments": {
+        "values": [
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind original = [list: 9223372036854775807];\nbind answer = strict_inversion_count(original);\nassert(original == [list: 9223372036854775807]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "all_equal",
+      "arguments": {
+        "values": [
+          "13",
+          "13",
+          "13",
+          "13",
+          "13"
+        ]
+      },
+      "harness": "bind original = [list: 13, 13, 13, 13, 13];\nbind answer = strict_inversion_count(original);\nassert(original == [list: 13, 13, 13, 13, 13]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "ascending",
+      "arguments": {
+        "values": [
+          "-9223372036854775808",
+          "-1",
+          "0",
+          "1",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind original = [list: -9223372036854775808, -1, 0, 1, 9223372036854775807];\nbind answer = strict_inversion_count(original);\nassert(original == [list: -9223372036854775808, -1, 0, 1, 9223372036854775807]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "reverse_four",
+      "arguments": {
+        "values": [
+          "17",
+          "13",
+          "7",
+          "2"
+        ]
+      },
+      "harness": "bind original = [list: 17, 13, 7, 2];\nbind answer = strict_inversion_count(original);\nassert(original == [list: 17, 13, 7, 2]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 6\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "trailing_minimum",
+      "arguments": {
+        "values": [
+          "2",
+          "3",
+          "-7"
+        ]
+      },
+      "harness": "bind original = [list: 2, 3, -7];\nbind answer = strict_inversion_count(original);\nassert(original == [list: 2, 3, -7]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "repeat_cross",
+      "arguments": {
+        "values": [
+          "5",
+          "2",
+          "5",
+          "2",
+          "5",
+          "2"
+        ]
+      },
+      "harness": "bind original = [list: 5, 2, 5, 2, 5, 2];\nbind answer = strict_inversion_count(original);\nassert(original == [list: 5, 2, 5, 2, 5, 2]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 6\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "signed_extrema",
+      "arguments": {
+        "values": [
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: 9223372036854775807, -9223372036854775808, 9223372036854775807, -9223372036854775808, 0];\nbind answer = strict_inversion_count(original);\nassert(original == [list: 9223372036854775807, -9223372036854775808, 9223372036854775807, -9223372036854775808, 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 5\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "even_run",
+      "arguments": {
+        "values": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "-1",
+          "-2",
+          "-3",
+          "-4"
+        ]
+      },
+      "harness": "bind original = [list: 1, 2, 3, 4, -1, -2, -3, -4];\nbind answer = strict_inversion_count(original);\nassert(original == [list: 1, 2, 3, 4, -1, -2, -3, -4]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 22\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "all_equal_boundary",
+      "arguments": {
+        "values": [
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808"
+        ]
+      },
+      "harness": "bind original = [list: -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808];\nbind answer = strict_inversion_count(original);\nassert(original == [list: -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "reverse_boundary",
+      "arguments": {
+        "values": [
+          "64",
+          "63",
+          "62",
+          "61",
+          "60",
+          "59",
+          "58",
+          "57",
+          "56",
+          "55",
+          "54",
+          "53",
+          "52",
+          "51",
+          "50",
+          "49",
+          "48",
+          "47",
+          "46",
+          "45",
+          "44",
+          "43",
+          "42",
+          "41",
+          "40",
+          "39",
+          "38",
+          "37",
+          "36",
+          "35",
+          "34",
+          "33",
+          "32",
+          "31",
+          "30",
+          "29",
+          "28",
+          "27",
+          "26",
+          "25",
+          "24",
+          "23",
+          "22",
+          "21",
+          "20",
+          "19",
+          "18",
+          "17",
+          "16",
+          "15",
+          "14",
+          "13",
+          "12",
+          "11",
+          "10",
+          "9",
+          "8",
+          "7",
+          "6",
+          "5",
+          "4",
+          "3",
+          "2",
+          "1"
+        ]
+      },
+      "harness": "bind original = [list: 64, 63, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 41, 40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1];\nbind answer = strict_inversion_count(original);\nassert(original == [list: 64, 63, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 41, 40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2016\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "reject_65",
+      "arguments": {
+        "values": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];\nbind answer = strict_inversion_count(original);\nassert(original == [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error length\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "odd_boundary",
+      "arguments": {
+        "values": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20",
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20",
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20"
+        ]
+      },
+      "harness": "bind original = [list: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];\nbind answer = strict_inversion_count(original);\nassert(original == [list: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 630\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "coordinate compression",
+      "half-open boundaries",
+      "BigInt area",
+      "set union"
+    ],
+    "invariant": "Every rectangular cell between adjacent boundaries is covered completely or not covered at all; summing marked cells counts a point once regardless of overlapping inputs.",
+    "approach": "Sort and deduplicate axis boundaries. Membership remains constant inside each adjacent half-open cell, so test a cell's lower corner and count its exact area at most once.",
+    "pitfalls": [
+      "Subtracting signed endpoints before widening can overflow.",
+      "Adding individual areas double counts overlap.",
+      "Discarding zero-height input before validating coordinates can hide an inversion."
+    ],
+    "boundary_reason": "Touching, duplicate, nested, degenerate, inverted and full signed-span rectangles pin exact output semantics.",
+    "usage": "Measure the union of a small collection of rectangular extents without floating-point conversion."
+  }
+}

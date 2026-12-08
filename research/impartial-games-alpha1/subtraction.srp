@@ -1,0 +1,3 @@
+pure funcra game_subtraction(a: integer, b: integer, c: integer) -> option<tuple<integer, integer, integer>> {
+    return winning_moves(2, a, b, c);
+}

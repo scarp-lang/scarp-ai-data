@@ -1,0 +1,12 @@
+funcra stitch_visible(values: vector, offset: integer, count: integer) -> vector {
+    bind visible = window(values, offset, count);
+    bind empty = window(visible, count, 0);
+    print(len(empty));
+    return stitch(visible, values);
+}
+
+funcra convert_visible(entries: integers, offset: integer, count: integer) -> vector {
+    bind selected = ints_window(entries, offset, count);
+    print(ints_len(selected));
+    return ints_to_vector(selected);
+}

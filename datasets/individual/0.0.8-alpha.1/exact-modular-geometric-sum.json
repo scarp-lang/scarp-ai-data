@@ -1,0 +1,243 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-exact-modular-geometric-sum",
+  "title": "Sum a signed-base geometric sequence modulo a positive integer",
+  "difficulty": "advanced",
+  "intended_use": "curated_training_candidate",
+  "contract": "Return the unique nonnegative residue modulo modulus of the sum of base^i for integer 0 <= i < count. The empty sum is zero and base^0 is one even for base zero. Reject negative count before nonpositive modulus. Inputs fit signed integer; intermediates are exact.",
+  "signature": "pure funcra exact_modular_geometric_sum(base: integer, count: integer, modulus: integer) -> result<bigint, string>",
+  "reference": "pure funcra exact_modular_geometric_sum(base: integer, count: integer, modulus: integer) -> result<bigint, string> {\n    if count < 0 { return new result<bigint, string>::Err(\"count\"); }\n    if modulus <= 0 { return new result<bigint, string>::Err(\"modulus\"); }\n    bind zero = bigint_from_integer(0);\n    bind one = bigint_from_integer(1);\n    bind m = bigint_from_integer(modulus);\n    var n = count;\n    var block_power = bigint_from_integer(base) % m;\n    if block_power < zero { block_power = block_power + m; }\n    var block_sum = one % m;\n    var sum = zero;\n    var multiplier = one % m;\n    while n > 0 {\n        if n % 2 == 1 {\n            sum = (sum + multiplier * block_sum) % m;\n            multiplier = multiplier * block_power % m;\n        }\n        block_sum = (block_sum + block_power * block_sum) % m;\n        block_power = block_power * block_power % m;\n        n = n / 2;\n    }\n    return new result<bigint, string>::Ok(sum);\n}\n",
+  "explanation": "Concatenate binary-length blocks of terms, tracking each block's sum and power. An appended block is weighted by the power associated with all terms already taken.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/bigint_arithmetic.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/loops.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs"
+    ],
+    "oracle": "tools/individual_exact_combinatorics.py:expected_output"
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "empty_sum",
+      "arguments": {
+        "base": "2",
+        "count": "0",
+        "modulus": "101"
+      },
+      "harness": "bind outcome = exact_modular_geometric_sum(2, 0, 101);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "one_term",
+      "arguments": {
+        "base": "-99",
+        "count": "1",
+        "modulus": "101"
+      },
+      "harness": "bind outcome = exact_modular_geometric_sum(-99, 1, 101);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "four_terms",
+      "arguments": {
+        "base": "2",
+        "count": "4",
+        "modulus": "100"
+      },
+      "harness": "bind outcome = exact_modular_geometric_sum(2, 4, 100);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 15\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "three_terms",
+      "arguments": {
+        "base": "4",
+        "count": "3",
+        "modulus": "100"
+      },
+      "harness": "bind outcome = exact_modular_geometric_sum(4, 3, 100);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 21\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "base_one_wide",
+      "arguments": {
+        "base": "1",
+        "count": "9223372036854775807",
+        "modulus": "9223372036854775799"
+      },
+      "harness": "bind outcome = exact_modular_geometric_sum(1, 9223372036854775807, 9223372036854775799);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 8\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_base",
+      "arguments": {
+        "base": "0",
+        "count": "17",
+        "modulus": "13"
+      },
+      "harness": "bind outcome = exact_modular_geometric_sum(0, 17, 13);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_odd_pattern",
+      "arguments": {
+        "base": "-1",
+        "count": "9223372036854775807",
+        "modulus": "15"
+      },
+      "harness": "bind outcome = exact_modular_geometric_sum(-1, 9223372036854775807, 15);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_even_pattern",
+      "arguments": {
+        "base": "-1",
+        "count": "9223372036854775806",
+        "modulus": "15"
+      },
+      "harness": "bind outcome = exact_modular_geometric_sum(-1, 9223372036854775806, 15);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "wide_all_terms",
+      "arguments": {
+        "base": "9223372036854775807",
+        "count": "9223372036854775807",
+        "modulus": "16777225"
+      },
+      "harness": "bind outcome = exact_modular_geometric_sum(9223372036854775807, 9223372036854775807, 16777225);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 14933757\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "signed_minimum_base",
+      "arguments": {
+        "base": "-9223372036854775808",
+        "count": "2147483648",
+        "modulus": "9223372036854775799"
+      },
+      "harness": "bind outcome = exact_modular_geometric_sum(-9223372036854775808, 2147483648, 9223372036854775799);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 8795994629165148296\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "not_invertible",
+      "arguments": {
+        "base": "9",
+        "count": "9223372036854775807",
+        "modulus": "32"
+      },
+      "harness": "bind outcome = exact_modular_geometric_sum(9, 9223372036854775807, 32);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 7\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "modulus_one",
+      "arguments": {
+        "base": "-9223372036854775808",
+        "count": "9223372036854775807",
+        "modulus": "1"
+      },
+      "harness": "bind outcome = exact_modular_geometric_sum(-9223372036854775808, 9223372036854775807, 1);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "count_rejected_first",
+      "arguments": {
+        "base": "5",
+        "count": "-1",
+        "modulus": "0"
+      },
+      "harness": "bind outcome = exact_modular_geometric_sum(5, -1, 0);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error count\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "invalid_modulus",
+      "arguments": {
+        "base": "5",
+        "count": "0",
+        "modulus": "0"
+      },
+      "harness": "bind outcome = exact_modular_geometric_sum(5, 0, 0);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error modulus\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "bigint",
+      "loops",
+      "result"
+    ],
+    "invariant": "The accumulator is the sum of already-selected terms, and the multiplier is the corresponding power; both are reduced residues.",
+    "approach": "Concatenate binary-length blocks of terms, tracking each block's sum and power. An appended block is weighted by the power associated with all terms already taken.",
+    "pitfalls": [
+      "Assume base-1 has a modular inverse modulo every accepted modulus.",
+      "Double a block sum without weighting its second copy by the block power."
+    ],
+    "boundary_reason": "Large counts, composite moduli, negative bases and zero/one terms distinguish modular boundary semantics.",
+    "usage": "Measure an exact transformation cost when inserting and deleting have different prices."
+  }
+}

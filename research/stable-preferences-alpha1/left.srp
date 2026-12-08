@@ -1,0 +1,5 @@
+pure funcra preferences_left(left: integer, right: integer) -> option<integer> {
+    if not stable_valid(left, right) { return new option<integer>::None(); }
+    bind assignment = stable_propose(left, right);
+    return new option<integer>::Some(stable_encode(assignment));
+}

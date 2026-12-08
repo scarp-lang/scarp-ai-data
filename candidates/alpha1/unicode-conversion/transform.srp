@@ -1,0 +1,12 @@
+// Account labels preserve exact scalar spelling, while numeric parsing is explicit.
+pure funcra transform_label(label: string, target: string, replacement: string) -> string {
+    bind visible = text_trim(label);
+    return text_replace(visible, target, replacement);
+}
+
+pure funcra decimal_field(raw: string, trim_first: boolean) -> integer {
+    if trim_first {
+        return text_to_integer(text_trim(raw));
+    }
+    return text_to_integer(raw);
+}

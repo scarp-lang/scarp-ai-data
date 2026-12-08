@@ -1,0 +1,12 @@
+pure funcra signal_haar(word: integer) -> option<tuple<integer, integer, integer, integer>> {
+    if not valid_signal(word) { return new option<tuple<integer, integer, integer, integer>>::None(); }
+    bind x = value(word, 0);
+    bind y = value(word, 1);
+    bind z = value(word, 2);
+    bind w = value(word, 3);
+    bind first_sum = x + y;
+    bind second_sum = z + w;
+    return new option<tuple<integer, integer, integer, integer>>::Some((
+        first_sum + second_sum, first_sum - second_sum, x - y, z - w
+    ));
+}

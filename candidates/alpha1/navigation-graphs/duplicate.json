@@ -1,0 +1,22 @@
+{
+  "id": "same-basename-distinct-modules",
+  "entry": "main.srp",
+  "files": {
+    "main.srp": [
+      "import [[r:import:left_module|\"left/math.srp\"]] as [[d:import_alias:left:main:left/math.srp|left]];",
+      "import [[r:import:right_module|\"right/math.srp\"]] as [[d:import_alias:right:main:right/math.srp|right]];",
+      "print([[r:namespace:left|left]].[[r:call:left_compute|compute]](4), [[r:namespace:right|right]].[[r:call:right_compute|compute]](4));"
+    ],
+    "left/math.srp": [
+      "pub pure funcra [[d:function:left_compute:left_module:public|compute]]([[d:parameter:left_x:left_compute|x]]: integer) -> integer { return [[r:read:left_x|x]] * 2; }"
+    ],
+    "right/math.srp": [
+      "pub pure funcra [[d:function:right_compute:right_module:public|compute]]([[d:parameter:right_x:right_compute|x]]: integer) -> integer { return [[r:read:right_x|x]] + 2; }"
+    ]
+  },
+  "modules": {
+    "main": "main.srp",
+    "left_module": "left/math.srp",
+    "right_module": "right/math.srp"
+  }
+}

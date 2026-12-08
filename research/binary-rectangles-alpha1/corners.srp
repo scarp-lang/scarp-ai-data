@@ -1,0 +1,22 @@
+// A nondegenerate corner rectangle has two distinct rows and columns.
+// Adjacent rows/columns are not required and the interior may be empty.
+pure funcra rect_corners(mask: integer) -> option<integer> {
+    if not rect_valid(mask) { return new option<integer>::None(); }
+    var count = 0;
+    var first = 0;
+    while first < 4 {
+        var second = first+1;
+        while second < 4 {
+            var common = rect_row(mask,first) & rect_row(mask,second);
+            var shared = 0;
+            while common != 0 {
+                common &= common - 1;
+                shared += 1;
+            }
+            count += shared*(shared-1)/2;
+            second += 1;
+        }
+        first += 1;
+    }
+    return new option<integer>::Some(count);
+}

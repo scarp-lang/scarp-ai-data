@@ -1,0 +1,231 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-exact-decimal-period-shape",
+  "title": "Find the exact base-ten fractional preperiod and repetition lengths",
+  "difficulty": "advanced",
+  "intended_use": "curated_training_candidate",
+  "contract": "For signed numerator and denominator 1..256, return the number of fractional digits before the recurring part and the length of its shortest cycle for the absolute rational value in base ten. A terminating decimal has cycle length zero; an integer has both lengths zero. A denominator outside the range returns Err(\"denominator\").",
+  "signature": "pure funcra decimal_period_shape(numerator: integer, denominator: integer) -> result<tuple<integer, integer>, string>",
+  "reference": "pure funcra decimal_period_shape(numerator: integer, denominator: integer) -> result<tuple<integer, integer>, string> {\n    if denominator <= 0 or denominator > 256 {\n        return new result<tuple<integer, integer>, string>::Err(\"denominator\");\n    }\n    var remainder = numerator % denominator;\n    if remainder < 0 { remainder = -remainder; }\n    var seen: map<integer, integer> = [map: <integer, integer>];\n    var position = 0;\n    while remainder != 0 {\n        match on map_get(seen, remainder) {\n            case Some(first) {\n                return new result<tuple<integer, integer>, string>::Ok((first, position - first));\n            }\n            case None {\n                seen = map_set(seen, remainder, position);\n                remainder = remainder * 10 % denominator;\n                position += 1;\n            }\n        }\n    }\n    return new result<tuple<integer, integer>, string>::Ok((position, 0));\n}\n",
+  "explanation": "Long division's next digit is uniquely determined by its current remainder. Record the first position of each nonzero remainder; zero means termination and the first repeat yields the prefix and cycle lengths.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/persistent_list_updates.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/loops.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs"
+    ],
+    "oracle": "tools/individual_exact_counting.py:expected_output"
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "zero",
+      "arguments": {
+        "numerator": "0",
+        "denominator": "7"
+      },
+      "harness": "bind outcome = decimal_period_shape(0, 7);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "integer_reduces_fully",
+      "arguments": {
+        "numerator": "-15",
+        "denominator": "5"
+      },
+      "harness": "bind outcome = decimal_period_shape(-15, 5);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "one_seventh",
+      "arguments": {
+        "numerator": "1",
+        "denominator": "7"
+      },
+      "harness": "bind outcome = decimal_period_shape(1, 7);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 6\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_sign",
+      "arguments": {
+        "numerator": "-1",
+        "denominator": "6"
+      },
+      "harness": "bind outcome = decimal_period_shape(-1, 6);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "mixed",
+      "arguments": {
+        "numerator": "1",
+        "denominator": "12"
+      },
+      "harness": "bind outcome = decimal_period_shape(1, 12);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "terminating",
+      "arguments": {
+        "numerator": "1",
+        "denominator": "8"
+      },
+      "harness": "bind outcome = decimal_period_shape(1, 8);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 3 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "reduce_before_factors",
+      "arguments": {
+        "numerator": "6",
+        "denominator": "12"
+      },
+      "harness": "bind outcome = decimal_period_shape(6, 12);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "long_cycle",
+      "arguments": {
+        "numerator": "1",
+        "denominator": "97"
+      },
+      "harness": "bind outcome = decimal_period_shape(1, 97);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 96\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "maximum_denominator",
+      "arguments": {
+        "numerator": "1",
+        "denominator": "256"
+      },
+      "harness": "bind outcome = decimal_period_shape(1, 256);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 8 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "huge_negative",
+      "arguments": {
+        "numerator": "-9223372036854775808",
+        "denominator": "84"
+      },
+      "harness": "bind outcome = decimal_period_shape(-9223372036854775808, 84);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 6\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "huge_positive",
+      "arguments": {
+        "numerator": "9223372036854775807",
+        "denominator": "125"
+      },
+      "harness": "bind outcome = decimal_period_shape(9223372036854775807, 125);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 3 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_denominator",
+      "arguments": {
+        "numerator": "1",
+        "denominator": "0"
+      },
+      "harness": "bind outcome = decimal_period_shape(1, 0);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error denominator\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_denominator",
+      "arguments": {
+        "numerator": "-1",
+        "denominator": "-1"
+      },
+      "harness": "bind outcome = decimal_period_shape(-1, -1);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error denominator\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "deny_above_bound",
+      "arguments": {
+        "numerator": "1",
+        "denominator": "257"
+      },
+      "harness": "bind outcome = decimal_period_shape(1, 257);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error denominator\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "long division",
+      "state recurrence",
+      "period detection",
+      "persistent maps"
+    ],
+    "invariant": "At position t the current remainder determines every subsequent digit; the first-visit map stores exactly the states previously encountered at offsets below t.",
+    "approach": "Long division's next digit is uniquely determined by its current remainder. Record the first position of each nonzero remainder; zero means termination and the first repeat yields the prefix and cycle lengths.",
+    "pitfalls": [
+      "The first repeated quotient digit need not start the actual cycle.",
+      "The integer part is not a fractional prefix digit.",
+      "Taking abs of the entire signed numerator can overflow; normalize only the small remainder."
+    ],
+    "boundary_reason": "Integers, terminating powers of two, mixed denominators, coprime cycles and i64 minima pin the state behavior.",
+    "usage": "Determine exact fractional expansion shape without floats or materializing all the digits."
+  }
+}

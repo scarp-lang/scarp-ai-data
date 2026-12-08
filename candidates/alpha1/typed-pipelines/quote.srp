@@ -1,0 +1,32 @@
+pub pure funcra quote(
+    manual: option<integer>,
+    catalog: option<integer>,
+    floor: integer,
+    ceiling: integer
+) -> result<option<integer>, string>
+    needs floor <= ceiling;
+    {
+        match on manual {
+            case Some(value) { return checked(value, floor, ceiling, "manual"); }
+            case None {
+                match on catalog {
+                    case Some(value) { return checked(value, floor, ceiling, "catalog"); }
+                    case None {
+                        return new result<option<integer>, string>::Ok(new option<integer>::None());
+                    }
+                }
+            }
+        }
+    }
+
+pure funcra checked(
+    value: integer,
+    floor: integer,
+    ceiling: integer,
+    source: string
+) -> result<option<integer>, string> {
+    if value < floor or value > ceiling {
+        return new result<option<integer>, string>::Err(source);
+    }
+    return new result<option<integer>, string>::Ok(new option<integer>::Some(value));
+}

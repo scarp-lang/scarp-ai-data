@@ -1,0 +1,272 @@
+{
+  "format": "scarp-research-binary-linear/v1",
+  "intended_use": "curated_training_candidate",
+  "validation": {
+    "status": "pending"
+  },
+  "license_status": "pending_review",
+  "compiler": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+  "syntax_references": [
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/loops.srp",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/docs/fixed-arrays.md"
+  ],
+  "tasks": {
+    "rref": {
+      "contract": "Return rank and canonical reduced row echelon form.",
+      "invariant": "Every pivot is isolated in its column and pivot positions increase down the rows.",
+      "cases": [
+        [
+          "clear_above",
+          [
+            19
+          ],
+          "some 2 17"
+        ],
+        [
+          "last_column",
+          [
+            4
+          ],
+          "some 1 4"
+        ],
+        [
+          "zero",
+          [
+            0
+          ],
+          "some 0 0"
+        ],
+        [
+          "identity",
+          [
+            273
+          ],
+          "some 3 273"
+        ],
+        [
+          "all_parity",
+          [
+            511
+          ],
+          "some 1 7"
+        ],
+        [
+          "reverse_basis",
+          [
+            84
+          ],
+          "some 3 273"
+        ],
+        [
+          "invalid",
+          [
+            512
+          ],
+          "none"
+        ],
+        [
+          "dense",
+          [
+            431
+          ],
+          "some 3 273"
+        ]
+      ]
+    },
+    "kernel": {
+      "contract": "Return the bit set of all vectors taken to zero.",
+      "invariant": "The zero vector always belongs, and the kernel is closed under XOR.",
+      "cases": [
+        [
+          "identity",
+          [
+            273
+          ],
+          "some 1"
+        ],
+        [
+          "all_null",
+          [
+            0
+          ],
+          "some 255"
+        ],
+        [
+          "all_parity",
+          [
+            511
+          ],
+          "some 105"
+        ],
+        [
+          "last_column",
+          [
+            4
+          ],
+          "some 15"
+        ],
+        [
+          "dense",
+          [
+            431
+          ],
+          "some 1"
+        ],
+        [
+          "reverse_basis",
+          [
+            84
+          ],
+          "some 1"
+        ],
+        [
+          "invalid",
+          [
+            512
+          ],
+          "none"
+        ],
+        [
+          "first_column",
+          [
+            1
+          ],
+          "some 85"
+        ]
+      ]
+    },
+    "solve": {
+      "contract": "Return number and least packed witness to Ax=b.",
+      "invariant": "A valid infeasible system returns count zero, witness -1.",
+      "cases": [
+        [
+          "many_solutions",
+          [
+            1,
+            1
+          ],
+          "some 4 1"
+        ],
+        [
+          "infeasible",
+          [
+            1,
+            2
+          ],
+          "some 0 -1"
+        ],
+        [
+          "zero_rhs",
+          [
+            0,
+            0
+          ],
+          "some 8 0"
+        ],
+        [
+          "full_rank",
+          [
+            273,
+            4
+          ],
+          "some 1 4"
+        ],
+        [
+          "parity_odd",
+          [
+            511,
+            7
+          ],
+          "some 4 1"
+        ],
+        [
+          "nonuniform",
+          [
+            19,
+            3
+          ],
+          "some 2 2"
+        ],
+        [
+          "invalid_rhs",
+          [
+            1,
+            8
+          ],
+          "none"
+        ],
+        [
+          "invalid_matrix",
+          [
+            512,
+            0
+          ],
+          "none"
+        ]
+      ]
+    },
+    "inverse": {
+      "contract": "Return the inverse of a full-rank matrix and absence otherwise.",
+      "invariant": "Apply the same elementary row operations to the identity block.",
+      "cases": [
+        [
+          "nontrivial",
+          [
+            85
+          ],
+          "some 340"
+        ],
+        [
+          "identity",
+          [
+            273
+          ],
+          "some 273"
+        ],
+        [
+          "reverse_basis",
+          [
+            84
+          ],
+          "some 84"
+        ],
+        [
+          "zero",
+          [
+            0
+          ],
+          "none"
+        ],
+        [
+          "parity",
+          [
+            511
+          ],
+          "none"
+        ],
+        [
+          "lower_triangular",
+          [
+            345
+          ],
+          "some 345"
+        ],
+        [
+          "invalid",
+          [
+            512
+          ],
+          "none"
+        ],
+        [
+          "cycle",
+          [
+            76
+          ],
+          "none"
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,87 @@
+pure funcra stable_valid(left: integer, right: integer) -> boolean {
+    return left >= 0 and left < 216 and right >= 0 and right < 216;
+}
+
+pure funcra stable_permutation(code: integer, position: integer) -> integer {
+    bind first = code / 2;
+    var second = code % 2;
+    if first == 0 { second += 1; }
+    if first == 1 { second *= 2; }
+    if position == 0 { return first; }
+    if position == 1 { return second; }
+    return 3 - first - second;
+}
+
+pure funcra stable_row(table: integer, person: integer) -> integer {
+    if person == 0 { return table % 6; }
+    if person == 1 { return (table / 6) % 6; }
+    return table / 36;
+}
+
+pure funcra stable_rank(row: integer, person: integer) -> integer {
+    if stable_permutation(row, 0) == person { return 0; }
+    if stable_permutation(row, 1) == person { return 1; }
+    return 2;
+}
+
+pure funcra stable_encode(a: array<integer, 3>) -> integer {
+    return 9 * a[0] + 3 * a[1] + a[2];
+}
+
+pure funcra stable_decode(code: integer) -> array<integer, 3> {
+    return [array: code / 9, (code / 3) % 3, code % 3];
+}
+
+pure funcra stable_inverse(a: array<integer, 3>) -> array<integer, 3> {
+    var inverse = [array: 0,0,0];
+    var i = 0;
+    while i < 3 { inverse = array_set(inverse, a[i], i); i += 1; }
+    return inverse;
+}
+
+pure funcra stable_propose(proposer: integer, receiver: integer) -> array<integer, 3> {
+    var partners = [array: -1,-1,-1];
+    var held = [array: -1,-1,-1];
+    var offered = [array: 0,0,0];
+    var accepted = 0;
+    while accepted < 3 {
+        var person = 0;
+        while partners[person] != -1 { person += 1; }
+        bind index = offered[person];
+        bind target = stable_permutation(stable_row(proposer, person), index);
+        offered = array_set(offered, person, index + 1);
+        bind incumbent = held[target];
+        var takes_offer = incumbent == -1;
+        if incumbent != -1 {
+            bind row = stable_row(receiver, target);
+            takes_offer = stable_rank(row, person) < stable_rank(row, incumbent);
+        }
+        if takes_offer {
+            if incumbent == -1 { accepted += 1; }
+            else { partners = array_set(partners, incumbent, -1); }
+            held = array_set(held, target, person);
+            partners = array_set(partners, person, target);
+        }
+    }
+    return partners;
+}
+
+pure funcra stable_blockers(left: integer, right: integer, assignment: array<integer, 3>) -> integer {
+    bind inverse = stable_inverse(assignment);
+    var mask = 0;
+    var person = 0;
+    while person < 3 {
+        bind left_row = stable_row(left, person);
+        bind current = stable_rank(left_row, assignment[person]);
+        var target = 0;
+        while target < 3 {
+            bind right_row = stable_row(right, target);
+            if stable_rank(left_row, target) < current and stable_rank(right_row, person) < stable_rank(right_row, inverse[target]) {
+                mask |= 1 << (person * 3 + target);
+            }
+            target += 1;
+        }
+        person += 1;
+    }
+    return mask;
+}

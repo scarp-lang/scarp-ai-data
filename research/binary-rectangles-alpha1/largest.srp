@@ -1,0 +1,35 @@
+// Encode the canonical witness as four two-bit coordinates in order
+// (top,left,bottom,right), most significant coordinate first.
+pure funcra rect_largest(mask: integer) -> option<tuple<integer,integer>> {
+    if not rect_valid(mask) or mask == 0 { return new option<tuple<integer,integer>>::None(); }
+    var best_area = 0;
+    var best_key = 256;
+    var top = 0;
+    while top < 4 {
+        var band = 15;
+        var bottom = top;
+        while bottom < 4 {
+            band &= rect_row(mask,bottom);
+            // An area maximum for fixed rows uses an entire contiguous
+            // run; a strict subrun cannot tie the containing run.
+            var left = 0;
+            while left < 4 {
+                if not rect_has(band,1 << left) { left += 1; }
+                else {
+                    var end = left + 1;
+                    while end < 4 and rect_has(band,1 << end) { end += 1; }
+                    bind area = (bottom-top+1)*(end-left);
+                    bind key = 64*top + 16*left + 4*bottom + end-1;
+                    if area > best_area or (area == best_area and key < best_key) {
+                        best_area = area;
+                        best_key = key;
+                    }
+                    left = end;
+                }
+            }
+            bottom += 1;
+        }
+        top += 1;
+    }
+    return new option<tuple<integer,integer>>::Some((best_area,best_key));
+}

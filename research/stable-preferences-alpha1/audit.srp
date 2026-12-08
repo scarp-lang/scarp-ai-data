@@ -1,0 +1,8 @@
+pure funcra preferences_audit(left: integer, right: integer, matching: integer) -> option<integer> {
+    if not stable_valid(left, right) or matching < 0 or matching > 26 { return new option<integer>::None(); }
+    bind assignment = stable_decode(matching);
+    if assignment[0] == assignment[1] or assignment[0] == assignment[2] or assignment[1] == assignment[2] {
+        return new option<integer>::None();
+    }
+    return new option<integer>::Some(stable_blockers(left, right, assignment));
+}

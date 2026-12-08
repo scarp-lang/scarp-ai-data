@@ -1,0 +1,7 @@
+pure funcra decimal_prefix(n: integer, d: integer, p: integer) -> option<tuple<integer, integer>> {
+    if not valid_fraction(n, d) or not valid_precision(p) {
+        return new option<tuple<integer, integer>>::None();
+    }
+    bind scaled = magnitude(n) * scale(p);
+    return new option<tuple<integer, integer>>::Some((signed(n, scaled / d), scaled % d));
+}

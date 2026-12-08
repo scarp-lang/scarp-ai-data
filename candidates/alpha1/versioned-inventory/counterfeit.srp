@@ -1,0 +1,8 @@
+pub record Cell {
+    total: integer,
+    trail: list<integer>
+}
+
+pub pure funcra empty() -> record Cell {
+    return new Cell { total: 0, trail: [list: <integer>] };
+}

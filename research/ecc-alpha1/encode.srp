@@ -1,0 +1,4 @@
+pure funcra ecc_encode(data: integer) -> option<integer> {
+    if not is_nibble(data) { return new option<integer>::None(); }
+    return new option<integer>::Some(codeword(data));
+}

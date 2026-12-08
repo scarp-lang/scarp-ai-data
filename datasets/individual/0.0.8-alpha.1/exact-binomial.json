@@ -1,0 +1,244 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-exact-binomial",
+  "title": "Compute a bounded exact binomial coefficient",
+  "difficulty": "intermediate",
+  "intended_use": "curated_training_candidate",
+  "contract": "For signed integer inputs n,k with 0 <= k <= n <= 200, return Ok(C(n,k)) as bigint. For any other input, return Err(\"out_of_range\"). Treat C(0,0) and the boundaries of a valid row as one. No floating-point computations or fixed-width coefficient accumulators.",
+  "signature": "pure funcra binomial_exact(n: integer, k: integer) -> result<bigint, string>",
+  "reference": "pure funcra binomial_exact(n: integer, k: integer) -> result<bigint, string> {\n    if n < 0 or n > 200 {\n        return new result<bigint, string>::Err(\"out_of_range\");\n    }\n    if k < 0 or k > n {\n        return new result<bigint, string>::Err(\"out_of_range\");\n    }\n    var steps = k;\n    if n - k < steps {\n        steps = n - k;\n    }\n    var coefficient = bigint_from_integer(1);\n    var i = 1;\n    while i <= steps {\n        // Multiply before dividing: the product is divisible by i,\n        // but the previous coefficient on its own need not be.\n        bind numerator = bigint_from_integer(n - steps + i);\n        coefficient = (coefficient * numerator) / bigint_from_integer(i);\n        i += 1;\n    }\n    return new result<bigint, string>::Ok(coefficient);\n}\n",
+  "explanation": "Use symmetry to choose the shorter side of the row. After each loop iteration i, the accumulator holds C(n-steps+i,i), computed from the preceding term by multiplying before exact division. The small counters never approach the integer limit.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "oracle": "tools/check_individual_batch.py:expected_output",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/bigint_arithmetic.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/loops.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs"
+    ]
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "negative_n",
+      "arguments": {
+        "n": "-1",
+        "k": "0"
+      },
+      "harness": "bind answer = binomial_exact(-1, 0);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error out_of_range\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "outside_k_low",
+      "arguments": {
+        "n": "9",
+        "k": "-1"
+      },
+      "harness": "bind answer = binomial_exact(9, -1);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error out_of_range\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "outside_k_high",
+      "arguments": {
+        "n": "9",
+        "k": "10"
+      },
+      "harness": "bind answer = binomial_exact(9, 10);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error out_of_range\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "over_maximum_n",
+      "arguments": {
+        "n": "201",
+        "k": "0"
+      },
+      "harness": "bind answer = binomial_exact(201, 0);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error out_of_range\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "minimum_n",
+      "arguments": {
+        "n": "-9223372036854775808",
+        "k": "0"
+      },
+      "harness": "bind answer = binomial_exact(-9223372036854775808, 0);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error out_of_range\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "extreme_k",
+      "arguments": {
+        "n": "6",
+        "k": "-9223372036854775808"
+      },
+      "harness": "bind answer = binomial_exact(6, -9223372036854775808);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error out_of_range\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_choose_zero",
+      "arguments": {
+        "n": "0",
+        "k": "0"
+      },
+      "harness": "bind answer = binomial_exact(0, 0);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "left_edge",
+      "arguments": {
+        "n": "200",
+        "k": "0"
+      },
+      "harness": "bind answer = binomial_exact(200, 0);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "right_edge",
+      "arguments": {
+        "n": "200",
+        "k": "200"
+      },
+      "harness": "bind answer = binomial_exact(200, 200);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "nontrivial_division",
+      "arguments": {
+        "n": "7",
+        "k": "3"
+      },
+      "harness": "bind answer = binomial_exact(7, 3);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 35\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "noncentral_symmetry",
+      "arguments": {
+        "n": "23",
+        "k": "20"
+      },
+      "harness": "bind answer = binomial_exact(23, 20);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1771\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "central_even",
+      "arguments": {
+        "n": "10",
+        "k": "5"
+      },
+      "harness": "bind answer = binomial_exact(10, 5);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 252\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "first_signed_overflow",
+      "arguments": {
+        "n": "67",
+        "k": "33"
+      },
+      "harness": "bind answer = binomial_exact(67, 33);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 14226520737620288370\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "maximum_central",
+      "arguments": {
+        "n": "200",
+        "k": "100"
+      },
+      "harness": "bind answer = binomial_exact(200, 100);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 90548514656103281165404177077484163874504589675413336841320\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "neighbor_of_center",
+      "arguments": {
+        "n": "200",
+        "k": "101"
+      },
+      "harness": "bind answer = binomial_exact(200, 101);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 89651994709013149668717007007410063242083752153874590932000\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "bigint",
+      "exact_division",
+      "result",
+      "combinatorics"
+    ],
+    "invariant": "After i steps the coefficient is C(n-steps+i,i), including the initial value C(n-steps,0)=1.",
+    "approach": "Check all bounds before subtracting, use symmetry, and iterate a multiplicative recurrence in bigint.",
+    "pitfalls": [
+      "Divide the old coefficient before multiplying when it is not divisible by the iteration index.",
+      "Perform n-k before validating k, which can overflow for an extreme invalid k.",
+      "Use a fixed-width accumulator even though single inputs are small."
+    ],
+    "boundary_reason": "Row edges, near-middle symmetry, 67 choose 33 above signed integer range, the maximum supported row, and extreme invalid values distinguish exactness and correct validation.",
+    "usage": "Public curated candidate with pending review; not a held-out evaluation benchmark."
+  }
+}

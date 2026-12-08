@@ -1,0 +1,5 @@
+pure funcra edit_count(a: integer, b: integer, profile: integer) -> option<integer> {
+    if not edit_valid(a, b, profile) { return new option<integer>::None(); }
+    bind table = edit_table(a, b, profile, false);
+    return new option<integer>::Some(table[1][0]);
+}

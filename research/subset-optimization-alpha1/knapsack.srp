@@ -1,0 +1,22 @@
+pure funcra subset_knapsack(weights: integer, values: integer, capacity: integer) -> option<tuple<integer, integer, integer>> {
+    if not valid_pack(weights) or not valid_pack(values) or capacity < 0 or capacity > 28 {
+        return new option<tuple<integer, integer, integer>>::None();
+    }
+    var mask = 0;
+    var best = -1;
+    var optimum_weight = 29;
+    var witness = -1;
+    while mask < 16 {
+        bind weight = selected_sum(weights, mask);
+        if weight <= capacity {
+            bind value = selected_sum(values, mask);
+            if value > best or (value == best and weight < optimum_weight) {
+                best = value;
+                optimum_weight = weight;
+                witness = mask;
+            }
+        }
+        mask += 1;
+    }
+    return new option<tuple<integer, integer, integer>>::Some((best, optimum_weight, witness));
+}

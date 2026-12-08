@@ -1,0 +1,21 @@
+// Decode signed weights by subtracting three from each radix-8 digit.
+pure funcra subset_target(weights: integer, target: integer) -> option<tuple<integer, integer, integer>> {
+    if not valid_pack(weights) or target < -12 or target > 16 { return new option<tuple<integer, integer, integer>>::None(); }
+    var mask = 0;
+    var ways = 0;
+    var best = 5;
+    var first = -1;
+    while mask < 16 {
+        bind size = cardinality(mask);
+        if selected_sum(weights, mask) - 3 * size == target {
+            ways += 1;
+            if size < best {
+                best = size;
+                first = mask;
+            }
+        }
+        mask += 1;
+    }
+    if first == -1 { best = -1; }
+    return new option<tuple<integer, integer, integer>>::Some((ways, best, first));
+}

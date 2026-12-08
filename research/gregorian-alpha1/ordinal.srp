@@ -1,0 +1,4 @@
+pure funcra gregorian_ordinal(year: integer, month: integer, day: integer) -> option<integer> {
+    if not valid_gregorian_date(year, month, day) { return new option<integer>::None(); }
+    return new option<integer>::Some(date_to_serial(year, month, day));
+}

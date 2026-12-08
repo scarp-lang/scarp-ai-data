@@ -1,0 +1,236 @@
+{
+  "format": "scarp-research-binary-rectangles/v1",
+  "intended_use": "curated_training_candidate",
+  "validation": {
+    "status": "pending"
+  },
+  "license_status": "pending_review",
+  "compiler": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+  "syntax_references": [
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/loops.srp",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/docs/fixed-arrays.md"
+  ],
+  "tasks": {
+    "solid": {
+      "contract": "Count all solid nonempty cell rectangles, including singletons. Mask is a nonnegative 16-bit integer; other masks return None.",
+      "invariant": "Intersect row masks through each bottom row and count each horizontal run's valid suffixes.",
+      "cases": [
+        [
+          "empty",
+          [
+            0
+          ],
+          "some 0"
+        ],
+        [
+          "last_cell",
+          [
+            32768
+          ],
+          "some 1"
+        ],
+        [
+          "gapped_row",
+          [
+            5
+          ],
+          "some 2"
+        ],
+        [
+          "left_column",
+          [
+            273
+          ],
+          "some 6"
+        ],
+        [
+          "full_grid",
+          [
+            65535
+          ],
+          "some 100"
+        ],
+        [
+          "missing_center",
+          [
+            65503
+          ],
+          "some 64"
+        ],
+        [
+          "negative_mask",
+          [
+            -1
+          ],
+          "none"
+        ]
+      ]
+    },
+    "largest": {
+      "contract": "Return area and lexicographically smallest (top,left,bottom,right) packed in base four. Empty or invalid masks return None. Mask is a nonnegative 16-bit integer; other masks return None.",
+      "invariant": "For a fixed row span, only a full contiguous column run can maximize area.",
+      "cases": [
+        [
+          "empty",
+          [
+            0
+          ],
+          "none"
+        ],
+        [
+          "gapped_row",
+          [
+            5
+          ],
+          "some 1 0"
+        ],
+        [
+          "left_column",
+          [
+            273
+          ],
+          "some 3 8"
+        ],
+        [
+          "full_grid",
+          [
+            65535
+          ],
+          "some 16 15"
+        ],
+        [
+          "corners_only",
+          [
+            36873
+          ],
+          "some 1 0"
+        ],
+        [
+          "oversized_mask",
+          [
+            65536
+          ],
+          "none"
+        ],
+        [
+          "equal_three_cell_arms",
+          [
+            279
+          ],
+          "some 3 2"
+        ]
+      ]
+    },
+    "corners": {
+      "contract": "Count axis-aligned rectangles with four occupied corner cells and distinct rows/columns, regardless of interior. Mask is a nonnegative 16-bit integer; other masks return None.",
+      "invariant": "Each row pair admits exactly choose(common occupied columns,2) unordered column pairs.",
+      "cases": [
+        [
+          "empty",
+          [
+            0
+          ],
+          "some 0"
+        ],
+        [
+          "diagonal_pair",
+          [
+            33
+          ],
+          "some 0"
+        ],
+        [
+          "left_column",
+          [
+            273
+          ],
+          "some 0"
+        ],
+        [
+          "full_grid",
+          [
+            65535
+          ],
+          "some 36"
+        ],
+        [
+          "corners_only",
+          [
+            36873
+          ],
+          "some 1"
+        ],
+        [
+          "missing_center",
+          [
+            65503
+          ],
+          "some 27"
+        ],
+        [
+          "oversized_mask",
+          [
+            65536
+          ],
+          "none"
+        ]
+      ]
+    },
+    "maximal": {
+      "contract": "Count solid nonempty rectangles not strictly contained in another solid one, regardless of global area. Mask is a nonnegative 16-bit integer; other masks return None.",
+      "invariant": "Each row band's horizontal runs already prevent left/right expansion; test one adjacent row in each vertical direction.",
+      "cases": [
+        [
+          "empty",
+          [
+            0
+          ],
+          "some 0"
+        ],
+        [
+          "gapped_row",
+          [
+            5
+          ],
+          "some 2"
+        ],
+        [
+          "offset_column",
+          [
+            4352
+          ],
+          "some 1"
+        ],
+        [
+          "full_grid",
+          [
+            65535
+          ],
+          "some 1"
+        ],
+        [
+          "missing_center",
+          [
+            65503
+          ],
+          "some 4"
+        ],
+        [
+          "equal_three_cell_arms",
+          [
+            279
+          ],
+          "some 2"
+        ],
+        [
+          "negative_mask",
+          [
+            -1
+          ],
+          "none"
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,6 @@
+pure funcra gf5_division(a: integer, b: integer) -> option<tuple<integer, integer>> {
+    if not canonical(a) or not canonical(b) or b == 0 {
+        return new option<tuple<integer, integer>>::None();
+    }
+    return new option<tuple<integer, integer>>::Some(long_divide(a, b));
+}

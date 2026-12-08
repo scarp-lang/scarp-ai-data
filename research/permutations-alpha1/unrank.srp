@@ -1,0 +1,26 @@
+pure funcra permutation_unrank(rank: integer) -> option<array<integer, 4>> {
+    if rank < 0 or rank >= 24 { return new option<array<integer, 4>>::None(); }
+    bind blocks: array<integer, 4> = [array: 6, 2, 1, 1];
+    var remaining = rank;
+    var available = [array: true, true, true, true];
+    var answer = [array: 0, 0, 0, 0];
+    var pos = 0;
+    while pos < 4 {
+        var ordinal = remaining / blocks[pos];
+        remaining %= blocks[pos];
+        var candidate = 0;
+        while candidate < 4 {
+            if available[candidate] {
+                if ordinal == 0 {
+                    answer = array_set(answer, pos, candidate);
+                    available = array_set(available, candidate, false);
+                    break;
+                }
+                ordinal -= 1;
+            }
+            candidate += 1;
+        }
+        pos += 1;
+    }
+    return new option<array<integer, 4>>::Some(answer);
+}

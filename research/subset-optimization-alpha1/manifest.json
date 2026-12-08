@@ -1,0 +1,296 @@
+{
+  "format": "scarp-research-subset-optimization/v1",
+  "intended_use": "curated_training_candidate",
+  "validation": {
+    "status": "pending"
+  },
+  "license_status": "pending_review",
+  "compiler": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+  "syntax_references": [
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/loops.srp",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/docs/fixed-arrays.md"
+  ],
+  "tasks": {
+    "target": {
+      "contract": "Count exact signed subset-sum witnesses and choose a minimum-cardinality one.",
+      "invariant": "Decode each weight as radix-eight digit minus three; break ties by smaller mask.",
+      "cases": [
+        [
+          "negative",
+          [
+            0,
+            -3
+          ],
+          "some 4 1 1"
+        ],
+        [
+          "tied_minimum",
+          [
+            0,
+            -6
+          ],
+          "some 6 2 3"
+        ],
+        [
+          "empty",
+          [
+            0,
+            0
+          ],
+          "some 1 0 0"
+        ],
+        [
+          "positive",
+          [
+            4095,
+            16
+          ],
+          "some 1 4 15"
+        ],
+        [
+          "ties",
+          [
+            1755,
+            0
+          ],
+          "some 16 0 0"
+        ],
+        [
+          "none",
+          [
+            0,
+            1
+          ],
+          "some 0 -1 -1"
+        ],
+        [
+          "invalid",
+          [
+            4096,
+            0
+          ],
+          "none"
+        ],
+        [
+          "mixed",
+          [
+            1368,
+            1
+          ],
+          "some 2 2 12"
+        ]
+      ]
+    },
+    "partition": {
+      "contract": "Return minimum imbalance, count of optimal unlabeled partitions and earliest representative.",
+      "invariant": "Require item zero in reported first group, counting each complement pair once.",
+      "cases": [
+        [
+          "zero",
+          [
+            0
+          ],
+          "some 0 8 1"
+        ],
+        [
+          "exact_balance",
+          [
+            9
+          ],
+          "some 0 4 1"
+        ],
+        [
+          "one",
+          [
+            1
+          ],
+          "some 1 8 1"
+        ],
+        [
+          "all_max",
+          [
+            4095
+          ],
+          "some 0 3 3"
+        ],
+        [
+          "mixed",
+          [
+            3456
+          ],
+          "some 0 4 5"
+        ],
+        [
+          "same",
+          [
+            585
+          ],
+          "some 0 3 3"
+        ],
+        [
+          "different",
+          [
+            200
+          ],
+          "some 2 4 3"
+        ],
+        [
+          "invalid",
+          [
+            4096
+          ],
+          "none"
+        ]
+      ]
+    },
+    "knapsack": {
+      "contract": "Choose the maximum-value subset under capacity, minimizing weight then mask.",
+      "invariant": "Capacity is inclusive and zero-weight items remain eligible.",
+      "cases": [
+        [
+          "exact_capacity",
+          [
+            1,
+            7,
+            1
+          ],
+          "some 7 1 1"
+        ],
+        [
+          "lighter_tie",
+          [
+            17,
+            9,
+            2
+          ],
+          "some 1 1 1"
+        ],
+        [
+          "zero_weight",
+          [
+            0,
+            4095,
+            0
+          ],
+          "some 28 0 15"
+        ],
+        [
+          "capacity_zero",
+          [
+            585,
+            4095,
+            0
+          ],
+          "some 0 0 0"
+        ],
+        [
+          "all_items",
+          [
+            4095,
+            4095,
+            28
+          ],
+          "some 28 28 15"
+        ],
+        [
+          "invalid_capacity",
+          [
+            0,
+            0,
+            29
+          ],
+          "none"
+        ],
+        [
+          "invalid_weights",
+          [
+            4096,
+            0,
+            4
+          ],
+          "none"
+        ],
+        [
+          "invalid_values",
+          [
+            0,
+            -1,
+            4
+          ],
+          "none"
+        ]
+      ]
+    },
+    "pareto": {
+      "contract": "Return a bit set of all nondominated masks.",
+      "invariant": "Dominance requires weak improvement in both objectives and strict in at least one.",
+      "cases": [
+        [
+          "identical",
+          [
+            0,
+            0
+          ],
+          "some 65535"
+        ],
+        [
+          "same_cost",
+          [
+            0,
+            7
+          ],
+          "some 43690"
+        ],
+        [
+          "same_value",
+          [
+            4095,
+            0
+          ],
+          "some 1"
+        ],
+        [
+          "equal_items",
+          [
+            585,
+            585
+          ],
+          "some 65535"
+        ],
+        [
+          "tradeoffs",
+          [
+            3456,
+            1368
+          ],
+          "some 49356"
+        ],
+        [
+          "dense",
+          [
+            4095,
+            4095
+          ],
+          "some 65535"
+        ],
+        [
+          "invalid",
+          [
+            0,
+            4096
+          ],
+          "none"
+        ],
+        [
+          "one",
+          [
+            7,
+            2
+          ],
+          "some 65535"
+        ]
+      ]
+    }
+  }
+}
