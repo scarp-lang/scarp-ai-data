@@ -1,0 +1,312 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-modular-prefix-sums",
+  "title": "Accumulate modular prefix sums without overflowing signed integers",
+  "difficulty": "intermediate",
+  "intended_use": "curated_training_candidate",
+  "contract": "Given up to 64 signed 64-bit integers and a positive signed 64-bit modulus m, return the residue in [0,m) of each inclusive prefix sum. Maintain the original element order and do not modify the input.",
+  "signature": "funcra modular_prefixes(xs: list<integer>, modulus: integer) -> list<integer>",
+  "reference": "funcra modular_prefixes(xs: list<integer>, modulus: integer) -> list<integer> {\n    var residues: list<integer> = [list: <integer>];\n    var residue = 0;\n    var i = 0;\n    while i < list_len(xs) {\n        var reduced = xs[i] % modulus;\n        if reduced < 0 { reduced += modulus; }\n        bind wrap = modulus - reduced;\n        if residue >= wrap {\n            residue -= wrap;\n        } else {\n            residue += reduced;\n        }\n        residues = list_push(residues, residue);\n        i += 1;\n    }\n    return residues;\n}\n",
+  "explanation": "Normalize each signed remainder to [0,m). If the current residue reaches m minus the incoming residue, subtract that difference instead of first forming a potentially overflowing sum.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "oracle": "tools/check_individual_batch.py:expected_output",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/booleans.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/persistent_list_updates.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/tuples.srp"
+    ]
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "empty",
+      "arguments": {
+        "xs": [],
+        "modulus": "9223372036854775807"
+      },
+      "harness": "bind original = [list: <integer>];\nbind residues = modular_prefixes(original, 9223372036854775807);\nassert(original == [list: <integer>]);\nprint(list_len(residues));\nvar i = 0;\nwhile i < list_len(residues) {\n    print(residues[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "positive_without_wrap",
+      "arguments": {
+        "xs": [
+          "1",
+          "2",
+          "3"
+        ],
+        "modulus": "7"
+      },
+      "harness": "bind original = [list: 1, 2, 3];\nbind residues = modular_prefixes(original, 7);\nassert(original == [list: 1, 2, 3]);\nprint(list_len(residues));\nvar i = 0;\nwhile i < list_len(residues) {\n    print(residues[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "3\n1\n3\n6\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "exact_wrap",
+      "arguments": {
+        "xs": [
+          "3",
+          "2"
+        ],
+        "modulus": "5"
+      },
+      "harness": "bind original = [list: 3, 2];\nbind residues = modular_prefixes(original, 5);\nassert(original == [list: 3, 2]);\nprint(list_len(residues));\nvar i = 0;\nwhile i < list_len(residues) {\n    print(residues[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "2\n3\n0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_first",
+      "arguments": {
+        "xs": [
+          "-3",
+          "7",
+          "-4"
+        ],
+        "modulus": "5"
+      },
+      "harness": "bind original = [list: -3, 7, -4];\nbind residues = modular_prefixes(original, 5);\nassert(original == [list: -3, 7, -4]);\nprint(list_len(residues));\nvar i = 0;\nwhile i < list_len(residues) {\n    print(residues[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "3\n2\n4\n0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "long_negative",
+      "arguments": {
+        "xs": [
+          "-5",
+          "-6",
+          "-7",
+          "-13"
+        ],
+        "modulus": "11"
+      },
+      "harness": "bind original = [list: -5, -6, -7, -13];\nbind residues = modular_prefixes(original, 11);\nassert(original == [list: -5, -6, -7, -13]);\nprint(list_len(residues));\nvar i = 0;\nwhile i < list_len(residues) {\n    print(residues[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "4\n6\n0\n4\n2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "modulus_one",
+      "arguments": {
+        "xs": [
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-3",
+          "0"
+        ],
+        "modulus": "1"
+      },
+      "harness": "bind original = [list: -9223372036854775808, 9223372036854775807, -3, 0];\nbind residues = modular_prefixes(original, 1);\nassert(original == [list: -9223372036854775808, 9223372036854775807, -3, 0]);\nprint(list_len(residues));\nvar i = 0;\nwhile i < list_len(residues) {\n    print(residues[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "4\n0\n0\n0\n0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "max_modulus_wrap",
+      "arguments": {
+        "xs": [
+          "9223372036854775806",
+          "9223372036854775806",
+          "9223372036854775806"
+        ],
+        "modulus": "9223372036854775807"
+      },
+      "harness": "bind original = [list: 9223372036854775806, 9223372036854775806, 9223372036854775806];\nbind residues = modular_prefixes(original, 9223372036854775807);\nassert(original == [list: 9223372036854775806, 9223372036854775806, 9223372036854775806]);\nprint(list_len(residues));\nvar i = 0;\nwhile i < list_len(residues) {\n    print(residues[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "3\n9223372036854775806\n9223372036854775805\n9223372036854775804\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "mixed_extrema",
+      "arguments": {
+        "xs": [
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807"
+        ],
+        "modulus": "9223372036854775806"
+      },
+      "harness": "bind original = [list: -9223372036854775808, 9223372036854775807, -9223372036854775808, 9223372036854775807];\nbind residues = modular_prefixes(original, 9223372036854775806);\nassert(original == [list: -9223372036854775808, 9223372036854775807, -9223372036854775808, 9223372036854775807]);\nprint(list_len(residues));\nvar i = 0;\nwhile i < list_len(residues) {\n    print(residues[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "4\n9223372036854775804\n9223372036854775805\n9223372036854775803\n9223372036854775804\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "min_input",
+      "arguments": {
+        "xs": [
+          "-9223372036854775808"
+        ],
+        "modulus": "9223372036854775807"
+      },
+      "harness": "bind original = [list: -9223372036854775808];\nbind residues = modular_prefixes(original, 9223372036854775807);\nassert(original == [list: -9223372036854775808]);\nprint(list_len(residues));\nvar i = 0;\nwhile i < list_len(residues) {\n    print(residues[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "1\n9223372036854775806\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_residue",
+      "arguments": {
+        "xs": [
+          "9223372036854775807",
+          "9223372036854775807",
+          "0",
+          "0"
+        ],
+        "modulus": "9223372036854775807"
+      },
+      "harness": "bind original = [list: 9223372036854775807, 9223372036854775807, 0, 0];\nbind residues = modular_prefixes(original, 9223372036854775807);\nassert(original == [list: 9223372036854775807, 9223372036854775807, 0, 0]);\nprint(list_len(residues));\nvar i = 0;\nwhile i < list_len(residues) {\n    print(residues[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "4\n0\n0\n0\n0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "max_length",
+      "arguments": {
+        "xs": [
+          "-9223372036854775808",
+          "9223372036854775806",
+          "0",
+          "1",
+          "-9223372036854775808",
+          "9223372036854775806",
+          "0",
+          "1",
+          "-9223372036854775808",
+          "9223372036854775806",
+          "0",
+          "1",
+          "-9223372036854775808",
+          "9223372036854775806",
+          "0",
+          "1",
+          "-9223372036854775808",
+          "9223372036854775806",
+          "0",
+          "1",
+          "-9223372036854775808",
+          "9223372036854775806",
+          "0",
+          "1",
+          "-9223372036854775808",
+          "9223372036854775806",
+          "0",
+          "1",
+          "-9223372036854775808",
+          "9223372036854775806",
+          "0",
+          "1",
+          "-9223372036854775808",
+          "9223372036854775806",
+          "0",
+          "1",
+          "-9223372036854775808",
+          "9223372036854775806",
+          "0",
+          "1",
+          "-9223372036854775808",
+          "9223372036854775806",
+          "0",
+          "1",
+          "-9223372036854775808",
+          "9223372036854775806",
+          "0",
+          "1",
+          "-9223372036854775808",
+          "9223372036854775806",
+          "0",
+          "1",
+          "-9223372036854775808",
+          "9223372036854775806",
+          "0",
+          "1",
+          "-9223372036854775808",
+          "9223372036854775806",
+          "0",
+          "1",
+          "-9223372036854775808",
+          "9223372036854775806",
+          "0",
+          "1"
+        ],
+        "modulus": "9223372036854775807"
+      },
+      "harness": "bind original = [list: -9223372036854775808, 9223372036854775806, 0, 1, -9223372036854775808, 9223372036854775806, 0, 1, -9223372036854775808, 9223372036854775806, 0, 1, -9223372036854775808, 9223372036854775806, 0, 1, -9223372036854775808, 9223372036854775806, 0, 1, -9223372036854775808, 9223372036854775806, 0, 1, -9223372036854775808, 9223372036854775806, 0, 1, -9223372036854775808, 9223372036854775806, 0, 1, -9223372036854775808, 9223372036854775806, 0, 1, -9223372036854775808, 9223372036854775806, 0, 1, -9223372036854775808, 9223372036854775806, 0, 1, -9223372036854775808, 9223372036854775806, 0, 1, -9223372036854775808, 9223372036854775806, 0, 1, -9223372036854775808, 9223372036854775806, 0, 1, -9223372036854775808, 9223372036854775806, 0, 1, -9223372036854775808, 9223372036854775806, 0, 1];\nbind residues = modular_prefixes(original, 9223372036854775807);\nassert(original == [list: -9223372036854775808, 9223372036854775806, 0, 1, -9223372036854775808, 9223372036854775806, 0, 1, -9223372036854775808, 9223372036854775806, 0, 1, -9223372036854775808, 9223372036854775806, 0, 1, -9223372036854775808, 9223372036854775806, 0, 1, -9223372036854775808, 9223372036854775806, 0, 1, -9223372036854775808, 9223372036854775806, 0, 1, -9223372036854775808, 9223372036854775806, 0, 1, -9223372036854775808, 9223372036854775806, 0, 1, -9223372036854775808, 9223372036854775806, 0, 1, -9223372036854775808, 9223372036854775806, 0, 1, -9223372036854775808, 9223372036854775806, 0, 1, -9223372036854775808, 9223372036854775806, 0, 1, -9223372036854775808, 9223372036854775806, 0, 1, -9223372036854775808, 9223372036854775806, 0, 1, -9223372036854775808, 9223372036854775806, 0, 1]);\nprint(list_len(residues));\nvar i = 0;\nwhile i < list_len(residues) {\n    print(residues[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "64\n9223372036854775806\n9223372036854775805\n9223372036854775805\n9223372036854775806\n9223372036854775805\n9223372036854775804\n9223372036854775804\n9223372036854775805\n9223372036854775804\n9223372036854775803\n9223372036854775803\n9223372036854775804\n9223372036854775803\n9223372036854775802\n9223372036854775802\n9223372036854775803\n9223372036854775802\n9223372036854775801\n9223372036854775801\n9223372036854775802\n9223372036854775801\n9223372036854775800\n9223372036854775800\n9223372036854775801\n9223372036854775800\n9223372036854775799\n9223372036854775799\n9223372036854775800\n9223372036854775799\n9223372036854775798\n9223372036854775798\n9223372036854775799\n9223372036854775798\n9223372036854775797\n9223372036854775797\n9223372036854775798\n9223372036854775797\n9223372036854775796\n9223372036854775796\n9223372036854775797\n9223372036854775796\n9223372036854775795\n9223372036854775795\n9223372036854775796\n9223372036854775795\n9223372036854775794\n9223372036854775794\n9223372036854775795\n9223372036854775794\n9223372036854775793\n9223372036854775793\n9223372036854775794\n9223372036854775793\n9223372036854775792\n9223372036854775792\n9223372036854775793\n9223372036854775792\n9223372036854775791\n9223372036854775791\n9223372036854775792\n9223372036854775791\n9223372036854775790\n9223372036854775790\n9223372036854775791\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "positive_multiple_overflow",
+      "arguments": {
+        "xs": [
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807"
+        ],
+        "modulus": "11"
+      },
+      "harness": "bind original = [list: 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807];\nbind residues = modular_prefixes(original, 11);\nassert(original == [list: 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807]);\nprint(list_len(residues));\nvar i = 0;\nwhile i < list_len(residues) {\n    print(residues[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "4\n7\n3\n10\n6\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "modular arithmetic",
+      "overflow avoidance",
+      "prefix invariants",
+      "signed remainder"
+    ],
+    "invariant": "Before each element, residue is the exact previous prefix sum modulo m and lies between 0 and m−1 inclusive.",
+    "approach": "Normalize the input's remainder without taking the absolute value. Compute wrap = m−reduced. When residue >= wrap return residue−wrap, otherwise residue+reduced is representable and below m.",
+    "pitfalls": [
+      "Do not sum original signed inputs or sum two residues before checking the threshold.",
+      "A negative remainder needs normalization, not its absolute magnitude.",
+      "Equality at the wrap threshold means the next residue is zero."
+    ],
+    "boundary_reason": "The most negative signed integer cannot safely be negated, and two valid residues just below m can overflow when m is near the signed limit. The inequality avoids ever evaluating that overflowing sum.",
+    "usage": "modular_prefixes([list: -3, 7, -4], 5) yields [list: 2, 4, 0]."
+  }
+}

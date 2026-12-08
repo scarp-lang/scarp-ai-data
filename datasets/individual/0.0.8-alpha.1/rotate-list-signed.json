@@ -1,0 +1,312 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-rotate-list-signed",
+  "title": "Rotate a persistent integer list by a signed offset",
+  "difficulty": "intermediate",
+  "intended_use": "curated_training_candidate",
+  "contract": "Return a right rotation of up to 64 signed integer values. Negative offsets rotate left; offsets larger than the length wrap. Return an empty list unchanged, preserve duplicate values, and do not modify the input. Accept every signed 64-bit offset.",
+  "signature": "funcra rotate_right(xs: list<integer>, offset: integer) -> list<integer>",
+  "reference": "funcra rotate_right(xs: list<integer>, offset: integer) -> list<integer> {\n    bind size = list_len(xs);\n    if size == 0 { return xs; }\n    var shift = offset % size;\n    if shift < 0 { shift += size; }\n    var source = (size - shift) % size;\n    var rotated: list<integer> = [list: <integer>];\n    var i = 0;\n    while i < size {\n        rotated = list_push(rotated, xs[source]);\n        source += 1;\n        if source == size { source = 0; }\n        i += 1;\n    }\n    return rotated;\n}\n",
+  "explanation": "Guard empty input before computing a remainder. Convert a negative remainder to its equivalent nonnegative shift, then walk a circular source index.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "oracle": "tools/check_individual_batch.py:expected_output",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/booleans.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/persistent_list_updates.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/tuples.srp"
+    ]
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "empty",
+      "arguments": {
+        "xs": [],
+        "offset": "-9223372036854775808"
+      },
+      "harness": "bind original = [list: <integer>];\nbind rotated = rotate_right(original, -9223372036854775808);\nassert(original == [list: <integer>]);\nprint(list_len(rotated));\nvar i = 0;\nwhile i < list_len(rotated) {\n    print(rotated[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "singleton",
+      "arguments": {
+        "xs": [
+          "9223372036854775807"
+        ],
+        "offset": "9223372036854775807"
+      },
+      "harness": "bind original = [list: 9223372036854775807];\nbind rotated = rotate_right(original, 9223372036854775807);\nassert(original == [list: 9223372036854775807]);\nprint(list_len(rotated));\nvar i = 0;\nwhile i < list_len(rotated) {\n    print(rotated[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "1\n9223372036854775807\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "positive_offset",
+      "arguments": {
+        "xs": [
+          "10",
+          "20",
+          "30"
+        ],
+        "offset": "1"
+      },
+      "harness": "bind original = [list: 10, 20, 30];\nbind rotated = rotate_right(original, 1);\nassert(original == [list: 10, 20, 30]);\nprint(list_len(rotated));\nvar i = 0;\nwhile i < list_len(rotated) {\n    print(rotated[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "3\n30\n10\n20\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_offset",
+      "arguments": {
+        "xs": [
+          "10",
+          "20",
+          "30"
+        ],
+        "offset": "-1"
+      },
+      "harness": "bind original = [list: 10, 20, 30];\nbind rotated = rotate_right(original, -1);\nassert(original == [list: 10, 20, 30]);\nprint(list_len(rotated));\nvar i = 0;\nwhile i < list_len(rotated) {\n    print(rotated[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "3\n20\n30\n10\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero",
+      "arguments": {
+        "xs": [
+          "1",
+          "2"
+        ],
+        "offset": "0"
+      },
+      "harness": "bind original = [list: 1, 2];\nbind rotated = rotate_right(original, 0);\nassert(original == [list: 1, 2]);\nprint(list_len(rotated));\nvar i = 0;\nwhile i < list_len(rotated) {\n    print(rotated[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "2\n1\n2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "full_turn",
+      "arguments": {
+        "xs": [
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "offset": "4"
+      },
+      "harness": "bind original = [list: 4, 5, 6, 7];\nbind rotated = rotate_right(original, 4);\nassert(original == [list: 4, 5, 6, 7]);\nprint(list_len(rotated));\nvar i = 0;\nwhile i < list_len(rotated) {\n    print(rotated[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "4\n4\n5\n6\n7\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "positive_multiple",
+      "arguments": {
+        "xs": [
+          "11",
+          "12",
+          "13"
+        ],
+        "offset": "7"
+      },
+      "harness": "bind original = [list: 11, 12, 13];\nbind rotated = rotate_right(original, 7);\nassert(original == [list: 11, 12, 13]);\nprint(list_len(rotated));\nvar i = 0;\nwhile i < list_len(rotated) {\n    print(rotated[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "3\n13\n11\n12\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_multiple",
+      "arguments": {
+        "xs": [
+          "11",
+          "12",
+          "13"
+        ],
+        "offset": "-7"
+      },
+      "harness": "bind original = [list: 11, 12, 13];\nbind rotated = rotate_right(original, -7);\nassert(original == [list: 11, 12, 13]);\nprint(list_len(rotated));\nvar i = 0;\nwhile i < list_len(rotated) {\n    print(rotated[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "3\n12\n13\n11\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "smallest_offset",
+      "arguments": {
+        "xs": [
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "offset": "-9223372036854775808"
+      },
+      "harness": "bind original = [list: 3, 4, 5, 6, 7];\nbind rotated = rotate_right(original, -9223372036854775808);\nassert(original == [list: 3, 4, 5, 6, 7]);\nprint(list_len(rotated));\nvar i = 0;\nwhile i < list_len(rotated) {\n    print(rotated[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "5\n6\n7\n3\n4\n5\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "largest_offset",
+      "arguments": {
+        "xs": [
+          "-9223372036854775808",
+          "0",
+          "9223372036854775807"
+        ],
+        "offset": "9223372036854775807"
+      },
+      "harness": "bind original = [list: -9223372036854775808, 0, 9223372036854775807];\nbind rotated = rotate_right(original, 9223372036854775807);\nassert(original == [list: -9223372036854775808, 0, 9223372036854775807]);\nprint(list_len(rotated));\nvar i = 0;\nwhile i < list_len(rotated) {\n    print(rotated[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "3\n9223372036854775807\n-9223372036854775808\n0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "duplicates",
+      "arguments": {
+        "xs": [
+          "2",
+          "2",
+          "3",
+          "3",
+          "2"
+        ],
+        "offset": "2"
+      },
+      "harness": "bind original = [list: 2, 2, 3, 3, 2];\nbind rotated = rotate_right(original, 2);\nassert(original == [list: 2, 2, 3, 3, 2]);\nprint(list_len(rotated));\nvar i = 0;\nwhile i < list_len(rotated) {\n    print(rotated[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "5\n3\n2\n2\n2\n3\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "max_length",
+      "arguments": {
+        "xs": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20",
+          "21",
+          "22",
+          "23",
+          "24",
+          "25",
+          "26",
+          "27",
+          "28",
+          "29",
+          "30",
+          "31",
+          "32",
+          "33",
+          "34",
+          "35",
+          "36",
+          "37",
+          "38",
+          "39",
+          "40",
+          "41",
+          "42",
+          "43",
+          "44",
+          "45",
+          "46",
+          "47",
+          "48",
+          "49",
+          "50",
+          "51",
+          "52",
+          "53",
+          "54",
+          "55",
+          "56",
+          "57",
+          "58",
+          "59",
+          "60",
+          "61",
+          "62",
+          "63"
+        ],
+        "offset": "-9223372036854775807"
+      },
+      "harness": "bind original = [list: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63];\nbind rotated = rotate_right(original, -9223372036854775807);\nassert(original == [list: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63]);\nprint(list_len(rotated));\nvar i = 0;\nwhile i < list_len(rotated) {\n    print(rotated[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "64\n63\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\n37\n38\n39\n40\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\n51\n52\n53\n54\n55\n56\n57\n58\n59\n60\n61\n62\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "signed remainder",
+      "circular indexing",
+      "persistent lists",
+      "integer extrema"
+    ],
+    "invariant": "After producing k values, source denotes the original index for output position k, modulo the original length.",
+    "approach": "Handle the empty list first. Normalize offset modulo the positive length and start at (length − shift) modulo length. Copy the next source element and wrap strictly at length.",
+    "pitfalls": [
+      "Do not negate the offset; the smallest signed integer has no representable positive magnitude.",
+      "Do not compute remainder with a zero list length.",
+      "Do not use the signed remainder directly as an index."
+    ],
+    "boundary_reason": "An offset may be the smallest or largest signed integer even for a short list. Only the small normalized shift participates in index arithmetic.",
+    "usage": "rotate_right([list: 10, 20, 30], -1) yields [list: 20, 30, 10]."
+  }
+}

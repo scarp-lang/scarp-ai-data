@@ -51,6 +51,18 @@ def fields(a, *names):
     require(type(a) is dict and set(a) == set(names), "unexpected argument fields")
 
 
+def ordered_rows(rows):
+    require(type(rows) is list and len(rows) <= 32, "merge input length")
+    result, previous = [], None
+    for row in rows:
+        require(type(row) is list and len(row) == 2, "expected key/payload row")
+        key = integer(row[0])
+        require(previous is None or previous <= key, "merge input is not sorted")
+        previous = key
+        result.append(f"({key}, {scalar(row[1], 'string')})")
+    return "[list: " + (", ".join(result) if result else "<tuple<integer, string>>") + "]"
+
+
 def render_harness(slug, a):
     if slug == "generic-map-lookup":
         fields(a, "k", "v", "xs", "key")
@@ -100,6 +112,176 @@ def render_harness(slug, a):
         n = scalar(a["n"], "integer")
         return (f"bind answer = factorial_exact({n});\n"
                 'match on answer { case Err(e) { print("error", e); } case Ok(v) { print("ok", v); } }\n')
+    if slug == "encode-integer-runs":
+        fields(a, "xs")
+        require(type(a["xs"]) is list and len(a["xs"]) <= 64, "run input length")
+        xs = ", ".join(str(integer(x)) for x in a["xs"]) if a["xs"] else "<integer>"
+        return (f"bind original = [list: {xs}];\n"
+                "bind runs = encode_runs(original);\n"
+                f"assert(original == [list: {xs}]);\n"
+                "print(list_len(runs));\n"
+                "var index = 0;\n"
+                "while index < list_len(runs) {\n"
+                "    bind run = runs[index];\n"
+                "    print(run[0], run[1]);\n"
+                "    index += 1;\n"
+                "}\n")
+    if slug == "merge-sorted-runs":
+        fields(a, "left", "right")
+        left, right = ordered_rows(a["left"]), ordered_rows(a["right"])
+        return (f"bind left = {left};\nbind right = {right};\n"
+                "bind merged = merge_sorted(left, right);\n"
+                f"assert(left == {left});\nassert(right == {right});\n"
+                "print(list_len(merged));\n"
+                "var index = 0;\n"
+                "while index < list_len(merged) {\n"
+                "    bind entry = merged[index];\n"
+                "    print(entry[0], entry[1]);\n"
+                "    index += 1;\n"
+                "}\n")
+    if slug == "sorted-equal-range":
+        fields(a, "xs", "target")
+        require(type(a["xs"]) is list and len(a["xs"]) <= 64, "search input length")
+        values = [integer(value) for value in a["xs"]]
+        require(all(lo <= hi for lo, hi in zip(values, values[1:])), "search input is not sorted")
+        target = integer(a["target"])
+        xs = ", ".join(map(str, values)) if values else "<integer>"
+        return (f"bind original = [list: {xs}];\n"
+                f"bind span = equal_range(original, {target});\n"
+                f"assert(original == [list: {xs}]);\n"
+                "print(span[0], span[1]);\n")
+    if slug == "longest-nondecreasing-span":
+        fields(a, "xs")
+        require(type(a["xs"]) is list and len(a["xs"]) <= 64, "span input length")
+        values = [integer(value) for value in a["xs"]]
+        xs = ", ".join(map(str, values)) if values else "<integer>"
+        return (f"bind original = [list: {xs}];\n"
+                "bind span = longest_span(original);\n"
+                f"assert(original == [list: {xs}]);\n"
+                "print(span[0], span[1]);\n")
+    if slug == "sorted-multiset-intersection":
+        fields(a, "left", "right")
+        literals = {}
+        for name in ("left", "right"):
+            values = a[name]
+            require(type(values) is list and len(values) <= 64, f"{name}: invalid intersection length")
+            numbers = [integer(value) for value in values]
+            require(all(x <= y for x, y in zip(numbers, numbers[1:])), f"{name}: unsorted intersection input")
+            literals[name] = "[list: " + (", ".join(map(str, numbers)) if numbers else "<integer>") + "]"
+        left, right = literals["left"], literals["right"]
+        return (f"bind left = {left};\nbind right = {right};\n"
+                "bind shared = intersect_sorted(left, right);\n"
+                f"assert(left == {left});\nassert(right == {right});\n"
+                "print(list_len(shared));\n"
+                "var index = 0;\n"
+                "while index < list_len(shared) {\n"
+                "    print(shared[index]);\n"
+                "    index += 1;\n"
+                "}\n")
+    if slug == "closed-missing-intervals":
+        fields(a, "xs", "lower", "upper")
+        lower, upper = integer(a["lower"]), integer(a["upper"])
+        require(lower <= upper, "gap bounds are inverted")
+        require(type(a["xs"]) is list and len(a["xs"]) <= 64, "gap input length")
+        values = [integer(value) for value in a["xs"]]
+        require(all(lo <= hi for lo, hi in zip(values, values[1:])), "gap input is not sorted")
+        literal = "[list: " + (", ".join(map(str, values)) if values else "<integer>") + "]"
+        return (f"bind original = {literal};\n"
+                f"bind gaps = missing_intervals(original, {lower}, {upper});\n"
+                f"assert(original == {literal});\n"
+                "print(list_len(gaps));\n"
+                "var i = 0;\n"
+                "while i < list_len(gaps) {\n"
+                "    bind gap = gaps[i];\n"
+                "    print(gap[0], gap[1]);\n"
+                "    i += 1;\n"
+                "}\n")
+    if slug == "rotate-list-signed":
+        fields(a, "xs", "offset")
+        require(type(a["xs"]) is list and len(a["xs"]) <= 64, "rotation input length")
+        values = [integer(value) for value in a["xs"]]
+        offset = integer(a["offset"])
+        literal = "[list: " + (", ".join(map(str, values)) if values else "<integer>") + "]"
+        return (f"bind original = {literal};\n"
+                f"bind rotated = rotate_right(original, {offset});\n"
+                f"assert(original == {literal});\n"
+                "print(list_len(rotated));\n"
+                "var i = 0;\n"
+                "while i < list_len(rotated) {\n"
+                "    print(rotated[i]);\n"
+                "    i += 1;\n"
+                "}\n")
+    if slug == "minimum-grid-route":
+        fields(a, "height", "width", "cells")
+        h, w, xs = a["height"], a["width"], a["cells"]
+        require(type(h) is int and type(w) is int and 1 <= h <= 6 and 1 <= w <= 6, "grid dimensions")
+        require(type(xs) is list and len(xs) == h * w, "grid cell count")
+        literal = "[list: " + ", ".join(bounded(x) for x in xs) + "]"
+        return (f"bind original = {literal};\n"
+                f"bind best = min_route_cost(original, {h}, {w});\n"
+                f"assert(original == {literal});\n"
+                "print(best);\n")
+    if slug == "unicode-common-prefix":
+        fields(a, "texts")
+        texts = a["texts"]
+        require(type(texts) is list and len(texts) <= 12, "text list size")
+        quoted = [scalar(text, "string") for text in texts]
+        require(all(len(text) <= 32 for text in texts), "text scalar count")
+        literal = "[list: " + (", ".join(quoted) if quoted else "<string>") + "]"
+        return (f"bind original = {literal};\n"
+                "bind prefix = scalar_prefix(original);\n"
+                f"assert(original == {literal});\n"
+                "print(text_len(prefix));\n"
+                "print(prefix);\n")
+    if slug == "modular-prefix-sums":
+        fields(a, "xs", "modulus")
+        xs, modulus = a["xs"], integer(a["modulus"])
+        require(modulus > 0, "positive modulus required")
+        require(type(xs) is list and len(xs) <= 64, "prefix input length")
+        values = [integer(value) for value in xs]
+        literal = "[list: " + (", ".join(map(str, values)) if values else "<integer>") + "]"
+        return (f"bind original = {literal};\n"
+                f"bind residues = modular_prefixes(original, {modulus});\n"
+                f"assert(original == {literal});\n"
+                "print(list_len(residues));\n"
+                "var i = 0;\n"
+                "while i < list_len(residues) {\n"
+                "    print(residues[i]);\n"
+                "    i += 1;\n"
+                "}\n")
+    if slug == "stable-two-key-order":
+        fields(a, "jobs")
+        require(type(a["jobs"]) is list and len(a["jobs"]) <= 12, "job count")
+        values = []
+        for row in a["jobs"]:
+            require(type(row) is list and len(row) == 2, "job key pair")
+            deadline, priority = map(integer, row)
+            values.append(f"({deadline}, {priority})")
+        literal = "[list: " + (", ".join(values) if values else "<tuple<integer, integer>>") + "]"
+        return (f"bind original = {literal};\n"
+                "bind order = job_order(original);\n"
+                f"assert(original == {literal});\n"
+                "print(list_len(order));\n"
+                "var i = 0;\n"
+                "while i < list_len(order) {\n"
+                "    print(order[i]);\n"
+                "    i += 1;\n"
+                "}\n")
+    if slug == "next-greater-index":
+        fields(a, "xs")
+        xs = a["xs"]
+        require(type(xs) is list and len(xs) <= 64, "next-greater input length")
+        values = [integer(value) for value in xs]
+        literal = "[list: " + (", ".join(map(str, values)) if values else "<integer>") + "]"
+        return (f"bind original = {literal};\n"
+                "bind indices = next_greater(original);\n"
+                f"assert(original == {literal});\n"
+                "print(list_len(indices));\n"
+                "var i = 0;\n"
+                "while i < list_len(indices) {\n"
+                "    print(indices[i]);\n"
+                "    i += 1;\n"
+                "}\n")
     raise ValueError(slug)
 
 
@@ -126,6 +308,71 @@ MUTANTS = {
     "normalize-rational": [("no_reduction", "ordinary", "bind divisor = integer_gcd(n, d);", "bind divisor = 1;"),
                            ("negative_denominator", "negative_d", "(-(n / divisor), -(d / divisor))", "(n / divisor, d / divisor)")],
     "generic-option-default": [("always_default", "integer_zero", "case Some(v) { return v; }", "case Some(v) { return fallback; }")],
+    "sorted-equal-range": [
+        ("always_exclude_matches", "interior_duplicates", "insertion_boundary(xs, target, true)",
+         "insertion_boundary(xs, target, false)"),
+        ("always_include_matches", "all_equal", "insertion_boundary(xs, target, false)",
+         "insertion_boundary(xs, target, true)"),
+    ],
+    "sorted-multiset-intersection": [
+        ("skip_equal_pairs", "matching_singletons", "if lv < rv", "if lv <= rv"),
+        ("reuse_right_match", "left_excess", "i += 1;\n            j += 1;",
+         "i += 1;"),
+    ],
+    "next-greater-index": [
+        ("allow_equal", "equal_then_higher", "if xs[candidate] > xs[i]",
+         "if xs[candidate] >= xs[i]"),
+        ("first_lower_instead", "increasing", "if xs[candidate] > xs[i]",
+         "if xs[candidate] < xs[i]"),
+    ],
+    "stable-two-key-order": [
+        ("reverse_priority", "priority_tie", "return left[1] > right[1];",
+         "return left[1] < right[1];"),
+        ("unstable_equal_keys", "all_ties", "return left[1] > right[1];",
+         "return left[1] >= right[1];"),
+    ],
+    "modular-prefix-sums": [
+        ("exclude_wrap_boundary", "exact_wrap", "if residue >= wrap", "if residue > wrap"),
+        ("clamp_negative_remainder", "negative_first", "if reduced < 0 { reduced += modulus; }",
+         "if reduced < 0 { reduced = 0; }"),
+    ],
+    "unicode-common-prefix": [
+        ("ignore_last_text", "late_mismatch", "while j < list_len(texts)",
+         "while j + 1 < list_len(texts)"),
+        ("discard_matching_lengths", "astral_then_differ", "lower = middle;",
+         "upper = middle - 1;"),
+    ],
+    "minimum-grid-route": [
+        ("skip_origin", "single_cell", "best = list_push(best, cells[0]);",
+         "best = list_push(best, 0);"),
+        ("maximize_interior", "choose_cheaper_branch", "if above < from_left",
+         "if above > from_left"),
+    ],
+    "rotate-list-signed": [
+        ("ignore_negative_offsets", "negative_offset", "if shift < 0 { shift += size; }",
+         "if shift < 0 { shift = 0; }"),
+        ("rotate_left", "positive_offset", "var source = (size - shift) % size;",
+         "var source = shift;"),
+    ],
+    "closed-missing-intervals": [
+        ("drop_interior_singletons", "singleton_gaps",
+         "if value > cursor", "if value - 1 > cursor"),
+        ("drop_tail", "remaining_tail", "return list_push(gaps, (cursor, upper));",
+         "return gaps;"),
+    ],
+    "longest-nondecreasing-span": [
+        ("prefer_last_on_ties", "earliest_tie", "if end - start > best_end - best_start",
+         "if end - start >= best_end - best_start"),
+        ("split_equal_values", "flat", "if xs[i] < xs[i - 1]", "if xs[i] <= xs[i - 1]"),
+    ],
+    "merge-sorted-runs": [
+        ("reverse_tie_priority", "cross_list_ties", "left[i][0] <= right[j][0]", "left[i][0] < right[j][0]"),
+        ("truncate_right_tail", "right_tail", "while j < list_len(right)", "while j + 1 < list_len(right)"),
+    ],
+    "encode-integer-runs": [
+        ("drop_final_run", "tail_group", "return list_push(runs, (value, count));", "return runs;"),
+        ("split_equal_values", "all_equal", "if xs[i] == value", "if xs[i] != value"),
+    ],
     "exact-factorial": [("exclude_endpoint", "n_5", "while i <= n", "while i < n"), ("zero_accumulator", "n_0", "bigint_from_integer(1)", "bigint_from_integer(0)")],
 }
 
