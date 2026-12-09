@@ -1,0 +1,359 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-subarray-range-sum",
+  "title": "Sum all contiguous subarray ranges exactly",
+  "difficulty": "advanced",
+  "intended_use": "curated_training_candidate",
+  "contract": "Given a list of at most 128 signed 64-bit integers, return the exact bigint sum of max(subarray) minus min(subarray) over all nonempty contiguous index subarrays. The empty list and singleton subarrays contribute zero. Distinct index spans count separately, including spans containing repeated values. Return Err(input_limit) if the list has more than 128 elements. Do not compute extrema differences in signed 64-bit arithmetic. Fixture descriptors using alternating expand count values by alternating first and second.",
+  "signature": "pure funcra subarray_range_sum(values: list<integer>) -> result<bigint, string>",
+  "reference": "pure funcra subarray_range_sum(values: list<integer>) -> result<bigint, string> {\n    bind count = list_len(values);\n    if count > 128 {\n        return new result<bigint, string>::Err(\"input_limit\");\n    }\n    var maxima = [list: <tuple<integer, bigint>>];\n    var minima = [list: <tuple<integer, bigint>>];\n    var total = bigint_from_integer(0);\n    var index = 0;\n    while index < count {\n        bind upper = range_suffix(values, maxima, index, true);\n        bind lower = range_suffix(values, minima, index, false);\n        total = total + (upper[1] - lower[1]);\n        maxima = list_push(maxima, upper);\n        minima = list_push(minima, lower);\n        index += 1;\n    }\n    return new result<bigint, string>::Ok(total);\n}\n\npure funcra range_suffix(\n    values: list<integer>, states: list<tuple<integer, bigint>>, index: integer, take_max: boolean\n) -> tuple<integer, bigint> {\n    bind value = values[index];\n    var previous = index - 1;\n    while previous >= 0 and ((take_max and values[previous] <= value)\n        or (take_max == false and values[previous] >= value)) {\n        bind parent = states[previous];\n        previous = parent[0];\n    }\n    var sum = bigint_from_integer(value) * bigint_from_integer(index - previous);\n    if previous >= 0 {\n        bind parent = states[previous];\n        sum = sum + parent[1];\n    }\n    return (previous, sum);\n}\n",
+  "explanation": "For each right endpoint aggregate the extrema of all suffixes ending there. Skip dominated earlier candidates by following their stored predecessor indices, so equal extrema share the newer representative without changing any value. If p is the nearest strictly dominating earlier value, the current value determines the extremum for suffixes starting after p: there are index-p such suffixes. Suffixes starting at or before p retain the total of the stored suffix state at p. Convert the current value to bigint before multiplying by its multiplicity; sum maximum totals minus minimum totals for each right endpoint.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/core_collections.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/tuples.srp"
+    ],
+    "oracle": "tools/check_subarray_range_sum.py:oracle"
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "empty",
+      "arguments": {
+        "values": []
+      },
+      "harness": "bind answer = subarray_range_sum([list: <integer>]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(value) { print(\"ok\", value); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "singleton",
+      "arguments": {
+        "values": [
+          "5"
+        ]
+      },
+      "harness": "bind answer = subarray_range_sum([list: 5]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(value) { print(\"ok\", value); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "all_equal",
+      "arguments": {
+        "values": [
+          "-2",
+          "-2",
+          "-2",
+          "-2"
+        ]
+      },
+      "harness": "bind answer = subarray_range_sum([list: -2, -2, -2, -2]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(value) { print(\"ok\", value); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "rising",
+      "arguments": {
+        "values": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ]
+      },
+      "harness": "bind answer = subarray_range_sum([list: 1, 2, 3, 4]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(value) { print(\"ok\", value); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 10\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "falling",
+      "arguments": {
+        "values": [
+          "4",
+          "3",
+          "2",
+          "1"
+        ]
+      },
+      "harness": "bind answer = subarray_range_sum([list: 4, 3, 2, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(value) { print(\"ok\", value); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 10\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "reuse_parent",
+      "arguments": {
+        "values": [
+          "5",
+          "1",
+          "2"
+        ]
+      },
+      "harness": "bind answer = subarray_range_sum([list: 5, 1, 2]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(value) { print(\"ok\", value); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 9\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "signed_extrema",
+      "arguments": {
+        "values": [
+          "-9223372036854775808",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind answer = subarray_range_sum([list: (-9223372036854775807 - 1), 9223372036854775807]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(value) { print(\"ok\", value); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 18446744073709551615\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "alternating_extrema",
+      "arguments": {
+        "values": [
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808"
+        ]
+      },
+      "harness": "bind answer = subarray_range_sum([list: (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1)]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(value) { print(\"ok\", value); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 55340232221128654845\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_only",
+      "arguments": {
+        "values": [
+          "-2",
+          "-7",
+          "-1",
+          "-3"
+        ]
+      },
+      "harness": "bind answer = subarray_range_sum([list: -2, -7, -1, -3]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(value) { print(\"ok\", value); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 31\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "equal_peaks",
+      "arguments": {
+        "values": [
+          "9",
+          "-4",
+          "9",
+          "9",
+          "-4"
+        ]
+      },
+      "harness": "bind answer = subarray_range_sum([list: 9, -4, 9, 9, -4]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(value) { print(\"ok\", value); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 117\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "equal_troughs",
+      "arguments": {
+        "values": [
+          "-4",
+          "9",
+          "-4",
+          "-4",
+          "9"
+        ]
+      },
+      "harness": "bind answer = subarray_range_sum([list: -4, 9, -4, -4, 9]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(value) { print(\"ok\", value); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 117\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_crossing",
+      "arguments": {
+        "values": [
+          "0",
+          "-1",
+          "0",
+          "1",
+          "0"
+        ]
+      },
+      "harness": "bind answer = subarray_range_sum([list: 0, -1, 0, 1, 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(value) { print(\"ok\", value); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 14\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "two_equal",
+      "arguments": {
+        "values": [
+          "0",
+          "0"
+        ]
+      },
+      "harness": "bind answer = subarray_range_sum([list: 0, 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(value) { print(\"ok\", value); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "two_descending",
+      "arguments": {
+        "values": [
+          "2",
+          "1"
+        ]
+      },
+      "harness": "bind answer = subarray_range_sum([list: 2, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(value) { print(\"ok\", value); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "interior_spike",
+      "arguments": {
+        "values": [
+          "0",
+          "4",
+          "2",
+          "1"
+        ]
+      },
+      "harness": "bind answer = subarray_range_sum([list: 0, 4, 2, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(value) { print(\"ok\", value); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 18\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "parent_chain",
+      "arguments": {
+        "values": [
+          "8",
+          "2",
+          "6",
+          "3",
+          "5",
+          "4"
+        ]
+      },
+      "harness": "bind answer = subarray_range_sum([list: 8, 2, 6, 3, 5, 4]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(value) { print(\"ok\", value); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 60\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "extrema_plateau",
+      "arguments": {
+        "values": [
+          "9223372036854775807",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind answer = subarray_range_sum([list: 9223372036854775807, 9223372036854775807, (-9223372036854775807 - 1), (-9223372036854775807 - 1), 9223372036854775807]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(value) { print(\"ok\", value); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 147573952589676412920\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "cap_boundary",
+      "arguments": {
+        "alternating": {
+          "first": "-9223372036854775808",
+          "second": "9223372036854775807",
+          "count": 128
+        }
+      },
+      "harness": "bind answer = subarray_range_sum([list: (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(value) { print(\"ok\", value); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 149935135831111235526720\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "over_cap",
+      "arguments": {
+        "alternating": {
+          "first": "0",
+          "second": "1",
+          "count": 129
+        }
+      },
+      "harness": "bind answer = subarray_range_sum([list: 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(value) { print(\"ok\", value); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error input_limit\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "monotone predecessor chains",
+      "contiguous index-span multiplicity",
+      "exact bigint accumulation",
+      "duplicate extremum tie ownership"
+    ],
+    "invariant": "Each state stores the nearest earlier strictly dominating value and the exact sum of extrema across all nonempty suffixes ending at that position.",
+    "approach": "Walk the decreasing maximum predecessor chain and increasing minimum predecessor chain, carrying previous suffix totals for starts at or before the dominating predecessor.",
+    "pitfalls": [
+      "Treat equal values consistently; duplicates still correspond to distinct suffix starts.",
+      "The n-1 nearest-neighbor differences alone do not encode all contiguous ranges.",
+      "Promote before multiplication or subtraction to avoid overflow."
+    ],
+    "boundary_reason": "One minimum/maximum signed pair spans 18446744073709551615, which already exceeds signed 64-bit range.",
+    "usage": "Aggregate all window spreads exactly without independently rescanning every subarray in the reference solution."
+  }
+}
