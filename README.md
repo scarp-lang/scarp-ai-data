@@ -4,6 +4,11 @@ Official machine-readable knowledge and dataset repository for the [Scarp Progra
 
 Scarp AI Data aims to help language models, coding assistants, development agents, and local AI systems understand, generate, explain, analyze, debug, and translate Scarp code accurately. The official compiler and its verified behavior are the primary source of truth.
 
+## Hugging Face
+
+- [ScarpLang organization on Hugging Face](https://huggingface.co/ScarpLang)
+- [Scarp AI Data dataset listing](https://huggingface.co/datasets/ScarpLang/scarp-ai-data) (early development preview, not a validated training dataset)
+
 ## Project status
 
 Founded on November 30, 2026, as the eighth foundational repository of the Scarp Lang ecosystem. Active development is planned to begin on December 1, 2026.
