@@ -1,0 +1,683 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-shortest-forward-jumps",
+  "title": "Summarize the shortest forward jump routes",
+  "difficulty": "advanced",
+  "intended_use": "curated_training_candidate",
+  "contract": "Given signed 64-bit jump capacities xs, return Err(\"length\") if more than 64 entries, then Err(\"negative\") if any entry is negative (including the destination or an unreachable position). For nonempty input begin at index 0 and try to reach the last index. A jump from i lands at any j with i < j < length and j-i <= xs[i]. Return Ok((minimum jump count, exact number of shortest routes, smallest first landing index among shortest routes)). Indices are zero-based. Empty input or no route returns Ok((-1,0,-1)); a valid singleton returns Ok((0,1,-1)). Do not mutate the input.",
+  "signature": "pure funcra shortest_forward_jumps(xs: list<integer>) -> result<tuple<integer, integer, integer>, string>",
+  "reference": "pure funcra shortest_forward_jumps(xs: list<integer>) -> result<tuple<integer, integer, integer>, string> {\n    bind size = list_len(xs);\n    if size > 64 {\n        return new result<tuple<integer, integer, integer>, string>::Err(\"length\");\n    }\n    repeat size as index {\n        if xs[index] < 0 {\n            return new result<tuple<integer, integer, integer>, string>::Err(\"negative\");\n        }\n    }\n    if size == 0 {\n        return new result<tuple<integer, integer, integer>, string>::Ok((-1, 0, -1));\n    }\n    bind goal = size - 1;\n    var distance = [list: <integer>];\n    var ways = [list: <integer>];\n    repeat goal as slot {\n        distance = list_push(distance, 65);\n        ways = list_push(ways, 0);\n    }\n    distance = list_push(distance, 0);\n    ways = list_push(ways, 1);\n    var start_first = -1;\n\n    repeat goal as offset {\n        bind index = goal - 1 - offset;\n        var reach = goal - index;\n        if xs[index] < reach {\n            reach = xs[index];\n        }\n        var best = 65;\n        var count = 0;\n        var first = -1;\n        repeat reach as step {\n            bind next = index + step + 1;\n            if ways[next] > 0 {\n                bind candidate = distance[next] + 1;\n                if candidate < best {\n                    best = candidate;\n                    count = ways[next];\n                    first = next;\n                } elif candidate == best {\n                    count = count + ways[next];\n                }\n            }\n        }\n        distance = list_set(distance, index, best);\n        ways = list_set(ways, index, count);\n        if index == 0 {\n            start_first = first;\n        }\n    }\n\n    if ways[0] == 0 {\n        return new result<tuple<integer, integer, integer>, string>::Ok((-1, 0, -1));\n    }\n    return new result<tuple<integer, integer, integer>, string>::Ok((distance[0], ways[0], start_first));\n}\n",
+  "explanation": "The forward-only graph has no cycles. From right to left, the destination has distance zero and one empty continuation; every other node uses the minimum one-plus-suffix distance, summing suffix counts only for equal optima. Destinations are inspected in ascending order, so the first optimal landing is retained. The count fits signed 64-bit: each route is determined by the subset of at most 62 intermediate indices it visits, giving at most 2^62 distinct routes. Clamp the step count before adding it to the current index. The loops inspect O(n^2) forward edges; this does not assume constant-cost persistent list updates.",
+  "compiler": {
+    "version": "0.0.8-alpha.2",
+    "commit": "65dd873ef80347ca31b29b2e0e7b3d798337a568",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.2/scarp-0.0.8-alpha.2-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "0eb7f04b2589792e0cf10490b0d01f2286599f6e0099d647b5fc0b4943c23d71"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "oracle": "tools/check_shortest_forward_jumps.py:oracle",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/65dd873ef80347ca31b29b2e0e7b3d798337a568/examples/persistent_list_updates.srp",
+      "https://github.com/scarp-lang/scarp/blob/65dd873ef80347ca31b29b2e0e7b3d798337a568/examples/tuples.srp"
+    ]
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "learning": {
+    "concepts": [
+      "forward-acyclic-graph",
+      "counting-optimal-routes",
+      "deterministic-witness"
+    ],
+    "invariant": "At index i, later entries already describe all shortest suffix routes, and equal-cost destinations partition the optimal routes by their first jump.",
+    "approach": "Validate all capacities, initialize the goal, and tabulate suffix summaries in reverse order with clamped reach and stable witness selection.",
+    "pitfalls": [
+      "Count a longer route or discard an equal optimum.",
+      "Use the numerically largest first landing.",
+      "Add an unclamped signed-64 capacity to the current index.",
+      "Skip validation of nodes never visited."
+    ],
+    "boundary_reason": "Empty, singleton, blocked paths, equal optima, negative unreachable entries, maximal capacities and 64/65 length boundaries exercise independent contract clauses.",
+    "usage": "Public training candidate, not a private evaluation benchmark."
+  },
+  "cases": [
+    {
+      "id": "empty",
+      "arguments": {
+        "xs": []
+      },
+      "harness": "bind route_input = [list: <integer>];\nbind route_result = shortest_forward_jumps(route_input);\nassert(route_input == [list: <integer>]);\nmatch on route_result { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok -1 0 -1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "already_at_goal",
+      "arguments": {
+        "xs": [
+          "0"
+        ]
+      },
+      "harness": "bind route_input = [list: 0];\nbind route_result = shortest_forward_jumps(route_input);\nassert(route_input == [list: 0]);\nmatch on route_result { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 1 -1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "already_at_goal_huge_capacity",
+      "arguments": {
+        "xs": [
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind route_input = [list: 9223372036854775807];\nbind route_result = shortest_forward_jumps(route_input);\nassert(route_input == [list: 9223372036854775807]);\nmatch on route_result { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 1 -1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "singleton_negative",
+      "arguments": {
+        "xs": [
+          "-9223372036854775808"
+        ]
+      },
+      "harness": "bind route_input = [list: -9223372036854775808];\nbind route_result = shortest_forward_jumps(route_input);\nassert(route_input == [list: -9223372036854775808]);\nmatch on route_result { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error negative\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "adjacent_reachable",
+      "arguments": {
+        "xs": [
+          "1",
+          "0"
+        ]
+      },
+      "harness": "bind route_input = [list: 1, 0];\nbind route_result = shortest_forward_jumps(route_input);\nassert(route_input == [list: 1, 0]);\nmatch on route_result { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "start_stuck",
+      "arguments": {
+        "xs": [
+          "0",
+          "5"
+        ]
+      },
+      "harness": "bind route_input = [list: 0, 5];\nbind route_result = shortest_forward_jumps(route_input);\nassert(route_input == [list: 0, 5]);\nmatch on route_result { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok -1 0 -1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "two_unique_hops",
+      "arguments": {
+        "xs": [
+          "1",
+          "1",
+          "0"
+        ]
+      },
+      "harness": "bind route_input = [list: 1, 1, 0];\nbind route_result = shortest_forward_jumps(route_input);\nassert(route_input == [list: 1, 1, 0]);\nmatch on route_result { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "dead_end_after_initial_progress",
+      "arguments": {
+        "xs": [
+          "1",
+          "0",
+          "4",
+          "0"
+        ]
+      },
+      "harness": "bind route_input = [list: 1, 0, 4, 0];\nbind route_result = shortest_forward_jumps(route_input);\nassert(route_input == [list: 1, 0, 4, 0]);\nmatch on route_result { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok -1 0 -1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "two_shortest_landings",
+      "arguments": {
+        "xs": [
+          "2",
+          "2",
+          "1",
+          "0"
+        ]
+      },
+      "harness": "bind route_input = [list: 2, 2, 1, 0];\nbind route_result = shortest_forward_jumps(route_input);\nassert(route_input == [list: 2, 2, 1, 0]);\nmatch on route_result { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 2 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "same_first_two_suffixes",
+      "arguments": {
+        "xs": [
+          "1",
+          "2",
+          "2",
+          "1",
+          "0"
+        ]
+      },
+      "harness": "bind route_input = [list: 1, 2, 2, 1, 0];\nbind route_result = shortest_forward_jumps(route_input);\nassert(route_input == [list: 1, 2, 2, 1, 0]);\nmatch on route_result { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 3 2 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "many_longer_paths_not_counted",
+      "arguments": {
+        "xs": [
+          "4",
+          "3",
+          "2",
+          "1",
+          "0"
+        ]
+      },
+      "harness": "bind route_input = [list: 4, 3, 2, 1, 0];\nbind route_result = shortest_forward_jumps(route_input);\nassert(route_input == [list: 4, 3, 2, 1, 0]);\nmatch on route_result { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 1 4\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "earliest_reachable_not_shortest",
+      "arguments": {
+        "xs": [
+          "2",
+          "1",
+          "2",
+          "0",
+          "0"
+        ]
+      },
+      "harness": "bind route_input = [list: 2, 1, 2, 0, 0];\nbind route_result = shortest_forward_jumps(route_input);\nassert(route_input == [list: 2, 1, 2, 0, 0]);\nmatch on route_result { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 1 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "earliest_admissible_is_blocked",
+      "arguments": {
+        "xs": [
+          "2",
+          "0",
+          "1",
+          "0"
+        ]
+      },
+      "harness": "bind route_input = [list: 2, 0, 1, 0];\nbind route_result = shortest_forward_jumps(route_input);\nassert(route_input == [list: 2, 0, 1, 0]);\nmatch on route_result { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 1 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "tied_routes_after_reconvergence",
+      "arguments": {
+        "xs": [
+          "2",
+          "2",
+          "1",
+          "2",
+          "2",
+          "1",
+          "0"
+        ]
+      },
+      "harness": "bind route_input = [list: 2, 2, 1, 2, 2, 1, 0];\nbind route_result = shortest_forward_jumps(route_input);\nassert(route_input == [list: 2, 2, 1, 2, 2, 1, 0]);\nmatch on route_result { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 4 4 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "unreachable_after_reconvergence",
+      "arguments": {
+        "xs": [
+          "2",
+          "2",
+          "1",
+          "0",
+          "5",
+          "0"
+        ]
+      },
+      "harness": "bind route_input = [list: 2, 2, 1, 0, 5, 0];\nbind route_result = shortest_forward_jumps(route_input);\nassert(route_input == [list: 2, 2, 1, 0, 5, 0]);\nmatch on route_result { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok -1 0 -1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "clamp_start_before_arithmetic",
+      "arguments": {
+        "xs": [
+          "9223372036854775807",
+          "0"
+        ]
+      },
+      "harness": "bind route_input = [list: 9223372036854775807, 0];\nbind route_result = shortest_forward_jumps(route_input);\nassert(route_input == [list: 9223372036854775807, 0]);\nmatch on route_result { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "clamp_late_before_arithmetic",
+      "arguments": {
+        "xs": [
+          "1",
+          "9223372036854775807",
+          "0",
+          "0"
+        ]
+      },
+      "harness": "bind route_input = [list: 1, 9223372036854775807, 0, 0];\nbind route_result = shortest_forward_jumps(route_input);\nassert(route_input == [list: 1, 9223372036854775807, 0, 0]);\nmatch on route_result { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_goal_even_if_reachable",
+      "arguments": {
+        "xs": [
+          "9223372036854775807",
+          "-1"
+        ]
+      },
+      "harness": "bind route_input = [list: 9223372036854775807, -1];\nbind route_result = shortest_forward_jumps(route_input);\nassert(route_input == [list: 9223372036854775807, -1]);\nmatch on route_result { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error negative\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_unreachable_still_rejected",
+      "arguments": {
+        "xs": [
+          "0",
+          "0",
+          "-1",
+          "0"
+        ]
+      },
+      "harness": "bind route_input = [list: 0, 0, -1, 0];\nbind route_result = shortest_forward_jumps(route_input);\nassert(route_input == [list: 0, 0, -1, 0]);\nmatch on route_result { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error negative\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_after_a_valid_shortcut",
+      "arguments": {
+        "xs": [
+          "9223372036854775807",
+          "-9223372036854775808",
+          "0",
+          "0"
+        ]
+      },
+      "harness": "bind route_input = [list: 9223372036854775807, -9223372036854775808, 0, 0];\nbind route_result = shortest_forward_jumps(route_input);\nassert(route_input == [list: 9223372036854775807, -9223372036854775808, 0, 0]);\nmatch on route_result { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error negative\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "limit_max_distance",
+      "arguments": {
+        "xs": [
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "0"
+        ]
+      },
+      "harness": "bind route_input = [list: 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0];\nbind route_result = shortest_forward_jumps(route_input);\nassert(route_input == [list: 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0]);\nmatch on route_result { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 63 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "limit_many_paths",
+      "arguments": {
+        "xs": [
+          "2",
+          "3",
+          "2",
+          "3",
+          "2",
+          "3",
+          "2",
+          "3",
+          "2",
+          "3",
+          "2",
+          "3",
+          "2",
+          "3",
+          "2",
+          "3",
+          "2",
+          "3",
+          "2",
+          "3",
+          "2",
+          "3",
+          "2",
+          "3",
+          "2",
+          "3",
+          "2",
+          "3",
+          "2",
+          "3",
+          "2",
+          "3",
+          "2",
+          "3",
+          "2",
+          "3",
+          "2",
+          "3",
+          "2",
+          "3",
+          "2",
+          "3",
+          "2",
+          "3",
+          "2",
+          "3",
+          "2",
+          "3",
+          "2",
+          "3",
+          "2",
+          "3",
+          "2",
+          "3",
+          "2",
+          "3",
+          "2",
+          "3",
+          "2",
+          "3",
+          "2",
+          "2",
+          "1",
+          "0"
+        ]
+      },
+      "harness": "bind route_input = [list: 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 2, 1, 0];\nbind route_result = shortest_forward_jumps(route_input);\nassert(route_input == [list: 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 2, 1, 0]);\nmatch on route_result { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 32 2147483648 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "excess_length_precedes_negative",
+      "arguments": {
+        "xs": [
+          "-9223372036854775808",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ]
+      },
+      "harness": "bind route_input = [list: -9223372036854775808, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];\nbind route_result = shortest_forward_jumps(route_input);\nassert(route_input == [list: -9223372036854775808, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);\nmatch on route_result { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error length\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "excess_length_all_valid",
+      "arguments": {
+        "xs": [
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1"
+        ]
+      },
+      "harness": "bind route_input = [list: 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];\nbind route_result = shortest_forward_jumps(route_input);\nassert(route_input == [list: 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]);\nmatch on route_result { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error length\n",
+        "stderr": ""
+      }
+    }
+  ]
+}

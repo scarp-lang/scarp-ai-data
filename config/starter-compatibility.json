@@ -1,0 +1,67 @@
+{
+  "format": "scarp-starter-compatibility/v1",
+  "target": "x86_64-unknown-linux-gnu",
+  "corpus": {
+    "revision": "745aeb0bb22afa9e7e8163da850728ba26466012",
+    "directory": "datasets/individual/0.0.8-alpha.1",
+    "declared_compiler": "0.0.8-alpha.1",
+    "records": {
+      "exact-factorial.json": {
+        "sha256": "bf8fe6a6f2f2652f1eb9d7192c3ab4f44d22d9e6e892d6788921b60ac1d6d790",
+        "case_count": 12
+      },
+      "first-match-position.json": {
+        "sha256": "49492ae1578b331e2ba5973fe2a64c67a1da0ff68f51975ada4ea4ca9a8d10ca",
+        "case_count": 9
+      },
+      "generic-map-lookup.json": {
+        "sha256": "ea6946dc80772f8f32b51a2a45f86cb57afee9a35913f2f7b13f1f61165aa135",
+        "case_count": 10
+      },
+      "generic-option-default.json": {
+        "sha256": "2646961620b47c71c59169d286d600e71465c0c238959cb2ec55eb4f45b2a5bc",
+        "case_count": 9
+      },
+      "layered-map-value.json": {
+        "sha256": "d052d75b84da91253711df0435ea6635ded01786bbadf7ebfbd345d1c004b243",
+        "case_count": 9
+      },
+      "median-three-integers.json": {
+        "sha256": "47896fe86feb2284622b73382f56acf4e747e937b190d634d9616d0c852c2390",
+        "case_count": 12
+      },
+      "normalize-rational.json": {
+        "sha256": "8ce3f19ec1f3d990dc75d7b92bf76b142f859a0679c45784234c327a1add11f8",
+        "case_count": 12
+      },
+      "rename-map-key.json": {
+        "sha256": "e731674e392c1118e6ebc18e5d1ccfb8c489ab928a8e801c0bd8e9c31598d723",
+        "case_count": 9
+      },
+      "safe-array-replace.json": {
+        "sha256": "700a8d20e30207dddcd2a15f29d6fff259b1db7c78abcf64d1d6089bddafe0b0",
+        "case_count": 9
+      },
+      "safe-list-index.json": {
+        "sha256": "320cfe6e874089706426f45fc329fd7a97f4e37f83ed275bcec6c191284b8736",
+        "case_count": 21
+      }
+    }
+  },
+  "releases": [
+    {
+      "version": "0.0.8-alpha.1",
+      "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+      "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+      "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661",
+      "binary_sha256": "eba9810c7a54d2f9517f8eb1c24e3b11021ae9883b9b00a02c7c70990a1debb6"
+    },
+    {
+      "version": "0.0.8-alpha.2",
+      "commit": "65dd873ef80347ca31b29b2e0e7b3d798337a568",
+      "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.2/scarp-0.0.8-alpha.2-x86_64-unknown-linux-gnu.tar.gz",
+      "archive_sha256": "0eb7f04b2589792e0cf10490b0d01f2286599f6e0099d647b5fc0b4943c23d71",
+      "binary_sha256": "72dc607ea4ed6a56c13f12de8abc9cfbd6b902b0e9d7c53853e3553ccbbf3a3f"
+    }
+  ]
+}

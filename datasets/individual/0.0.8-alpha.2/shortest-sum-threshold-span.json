@@ -1,0 +1,800 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-shortest-sum-threshold-span",
+  "title": "Find the shortest nonempty signed span meeting an exact sum threshold",
+  "difficulty": "intermediate",
+  "intended_use": "curated_training_candidate",
+  "contract": "Given up to 64 signed 64-bit values and a signed 64-bit threshold, find a nonempty contiguous span with exact sum at least the threshold. Return Ok((start, end, sum)) using zero-based half-open indices and a BigInt sum. Minimize length first, then start index. Return Err(length) for more than 64 values, otherwise Err(no_span) if no span qualifies. Empty input never has a span, even when the threshold is zero or negative.",
+  "signature": "pure funcra shortest_sum_threshold_span(values: list<integer>, threshold: integer) -> result<tuple<integer, integer, bigint>, string>",
+  "reference": "pure funcra shortest_sum_threshold_span(values: list<integer>, threshold: integer) -> result<tuple<integer, integer, bigint>, string> {\n    bind size = list_len(values);\n    if size > 64 {\n        return new result<tuple<integer, integer, bigint>, string>::Err(\"length\");\n    }\n    bind target = bigint_from_integer(threshold);\n    var first_sum = bigint_from_integer(0);\n    var width = 1;\n    while width <= size {\n        first_sum = first_sum + bigint_from_integer(values[width - 1]);\n        var sum = first_sum;\n        var start = 0;\n        var end = width;\n        while true {\n            if sum >= target {\n                return new result<tuple<integer, integer, bigint>, string>::Ok((start, end, sum));\n            }\n            if end == size {\n                break;\n            }\n            sum = sum - bigint_from_integer(values[start]) + bigint_from_integer(values[end]);\n            start += 1;\n            end += 1;\n        }\n        width += 1;\n    }\n    return new result<tuple<integer, integer, bigint>, string>::Err(\"no_span\");\n}\n",
+  "explanation": "Visit widths in ascending order and starts in ascending order. For the first window of each width, extend the previous first window by one value. Maintain the exact sum for later starts by subtracting the outgoing value and adding the incoming value. The first qualifying window therefore has the right tie-break. BigInt prevents overflow in both sums and updates. The reference runs in O(n\u00b2) time and constant auxiliary space under the fixed cap; the independent verifier uses a linear-time monotone deque of exact prefixes.",
+  "compiler": {
+    "version": "0.0.8-alpha.2",
+    "commit": "65dd873ef80347ca31b29b2e0e7b3d798337a568",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.2/scarp-0.0.8-alpha.2-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "0eb7f04b2589792e0cf10490b0d01f2286599f6e0099d647b5fc0b4943c23d71"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "oracle": "tools/check_shortest_sum_threshold_span.py:shortest",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/65dd873ef80347ca31b29b2e0e7b3d798337a568/docs/reference/values.md",
+      "https://github.com/scarp-lang/scarp/blob/65dd873ef80347ca31b29b2e0e7b3d798337a568/examples/loops.srp"
+    ]
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "learning": {
+    "concepts": [
+      "signed sequences",
+      "exact accumulation",
+      "stable witnesses",
+      "sliding window for a fixed width"
+    ],
+    "invariant": "At each visit, sum is the exact sum of the nonempty half-open window [start, end).",
+    "approach": "Visit windows in (length, start) order, keeping exact sums between consecutive starts.",
+    "pitfalls": [
+      "using an unsigned-input greedy window on signed values",
+      "accepting an empty window",
+      "requiring strict inequality",
+      "summing in signed 64-bit arithmetic"
+    ],
+    "boundary_reason": "Including every nonempty width and using >= makes whole-input and equal-threshold witnesses valid.",
+    "usage": "Find the shortest run of signed cash-flow changes sufficient to hit a required net increase."
+  },
+  "cases": [
+    {
+      "id": "empty_zero",
+      "arguments": {
+        "values": [],
+        "threshold": "0"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: <integer>], 0);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error no_span\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "empty_negative",
+      "arguments": {
+        "values": [],
+        "threshold": "-1"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: <integer>], -1);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error no_span\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "empty_min",
+      "arguments": {
+        "values": [],
+        "threshold": "-9223372036854775808"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: <integer>], (-9223372036854775807 - 1));\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error no_span\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "equality",
+      "arguments": {
+        "values": [
+          "3"
+        ],
+        "threshold": "3"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: 3], 3);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 1 3\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "no_span",
+      "arguments": {
+        "values": [
+          "3"
+        ],
+        "threshold": "4"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: 3], 4);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error no_span\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_is_nonempty",
+      "arguments": {
+        "values": [
+          "0"
+        ],
+        "threshold": "0"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: 0], 0);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 1 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_equality",
+      "arguments": {
+        "values": [
+          "-4"
+        ],
+        "threshold": "-4"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: -4], -4);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 1 -4\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_none",
+      "arguments": {
+        "values": [
+          "-5"
+        ],
+        "threshold": "-4"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: -5], -4);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error no_span\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "earliest_tie",
+      "arguments": {
+        "values": [
+          "4",
+          "4"
+        ],
+        "threshold": "4"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: 4, 4], 4);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 1 4\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "tie_width_two",
+      "arguments": {
+        "values": [
+          "3",
+          "2",
+          "-10",
+          "2",
+          "3"
+        ],
+        "threshold": "5"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: 3, 2, -10, 2, 3], 5);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 2 5\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "larger_later_loses",
+      "arguments": {
+        "values": [
+          "3",
+          "10"
+        ],
+        "threshold": "3"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: 3, 10], 3);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 1 3\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "shorter_later_wins",
+      "arguments": {
+        "values": [
+          "2",
+          "2",
+          "7"
+        ],
+        "threshold": "4"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: 2, 2, 7], 4);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 3 7\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "last_single",
+      "arguments": {
+        "values": [
+          "1",
+          "2",
+          "3"
+        ],
+        "threshold": "3"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: 1, 2, 3], 3);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 3 3\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "whole_span",
+      "arguments": {
+        "values": [
+          "2",
+          "1",
+          "2"
+        ],
+        "threshold": "5"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: 2, 1, 2], 5);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 3 5\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "sliding_negative",
+      "arguments": {
+        "values": [
+          "-5",
+          "3",
+          "3"
+        ],
+        "threshold": "6"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: -5, 3, 3], 6);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 3 6\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "signed_prefix",
+      "arguments": {
+        "values": [
+          "-9",
+          "4",
+          "-1",
+          "4"
+        ],
+        "threshold": "7"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: -9, 4, -1, 4], 7);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 4 7\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_prefix_repeat",
+      "arguments": {
+        "values": [
+          "2",
+          "-2",
+          "4",
+          "3"
+        ],
+        "threshold": "7"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: 2, -2, 4, 3], 7);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 4 7\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "mutating_sums",
+      "arguments": {
+        "values": [
+          "-5",
+          "4",
+          "-5",
+          "2",
+          "5"
+        ],
+        "threshold": "7"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: -5, 4, -5, 2, 5], 7);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 3 5 7\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "overflow_sum",
+      "arguments": {
+        "values": [
+          "9223372036854775806",
+          "9223372036854775806"
+        ],
+        "threshold": "9223372036854775807"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: 9223372036854775806, 9223372036854775806], 9223372036854775807);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 2 18446744073709551612\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "overflow_middle",
+      "arguments": {
+        "values": [
+          "-9223372036854775808",
+          "9223372036854775805",
+          "9223372036854775804",
+          "-9223372036854775808"
+        ],
+        "threshold": "9223372036854775807"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: (-9223372036854775807 - 1), 9223372036854775805, 9223372036854775804, (-9223372036854775807 - 1)], 9223372036854775807);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 3 18446744073709551609\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "min_equals",
+      "arguments": {
+        "values": [
+          "-9223372036854775808"
+        ],
+        "threshold": "-9223372036854775808"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: (-9223372036854775807 - 1)], (-9223372036854775807 - 1));\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 1 -9223372036854775808\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "below_min_prefix",
+      "arguments": {
+        "values": [
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "9223372036854775807"
+        ],
+        "threshold": "9223372036854775807"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: (-9223372036854775807 - 1), (-9223372036854775807 - 1), 9223372036854775807], 9223372036854775807);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 3 9223372036854775807\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "signed_extremes_none",
+      "arguments": {
+        "values": [
+          "-9223372036854775808",
+          "9223372036854775806",
+          "-9223372036854775808",
+          "9223372036854775806"
+        ],
+        "threshold": "9223372036854775807"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: (-9223372036854775807 - 1), 9223372036854775806, (-9223372036854775807 - 1), 9223372036854775806], 9223372036854775807);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error no_span\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "one_after_bad_prefix",
+      "arguments": {
+        "values": [
+          "-9223372036854775808",
+          "0"
+        ],
+        "threshold": "-1"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: (-9223372036854775807 - 1), 0], -1);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 2 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "exact_end_boundary",
+      "arguments": {
+        "values": [
+          "9223372036854775805",
+          "2"
+        ],
+        "threshold": "9223372036854775807"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: 9223372036854775805, 2], 9223372036854775807);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 2 9223372036854775807\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "all_negative_late",
+      "arguments": {
+        "values": [
+          "-9",
+          "-8",
+          "-7"
+        ],
+        "threshold": "-7"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: -9, -8, -7], -7);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 3 -7\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "all_negative_none",
+      "arguments": {
+        "values": [
+          "-4",
+          "-3",
+          "-5"
+        ],
+        "threshold": "0"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: -4, -3, -5], 0);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error no_span\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "cap_last",
+      "arguments": {
+        "values": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "threshold": "1"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], 1);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 63 64 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "cap_none_extreme",
+      "arguments": {
+        "values": [
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808"
+        ],
+        "threshold": "9223372036854775807"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1)], 9223372036854775807);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error no_span\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "cap_whole",
+      "arguments": {
+        "values": [
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1"
+        ],
+        "threshold": "64"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 64);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 64 64\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "over_cap",
+      "arguments": {
+        "values": [
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807"
+        ],
+        "threshold": "-9223372036854775808"
+      },
+      "harness": "bind answer = shortest_sum_threshold_span([list: 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807], (-9223372036854775807 - 1));\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error length\n",
+        "stderr": ""
+      }
+    }
+  ]
+}

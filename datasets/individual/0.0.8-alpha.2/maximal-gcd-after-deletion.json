@@ -1,0 +1,1014 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-maximal-gcd-after-deletion",
+  "title": "Maximum GCD after exactly one deletion",
+  "difficulty": "advanced",
+  "intended_use": "curated_training_candidate",
+  "contract": "Given a dynamic list of at most 64 signed 64-bit integers, remove exactly one original position. For each possible deletion, the surviving elements have a nonnegative GCD of their absolute values; an empty or entirely zero survivor has GCD zero. Return Ok((largest, first_index, ties)), where largest is exact BigInt, first_index is the earliest zero-based deletion position attaining it, and ties counts all positions attaining it, including equal inputs at distinct indices. An empty input has no legal deletion and returns (0, -1, 0); a singleton returns (0, 0, 1). Reject lengths above 64 with Err(\"length\"). Preserve the input. In particular, the absolute value of the signed minimum is representable in the result.",
+  "signature": "pure funcra maximal_gcd_after_deletion(values: list<integer>) -> result<tuple<bigint, integer, integer>, string>",
+  "explanation": "A deletion partitions the retained positions into an original prefix and suffix. Build their magnitudes' GCD histories from opposite ends, using zero as the empty identity. For index i, combine the GCD of i preceding positions with the GCD of n - 1 - i succeeding positions. Ascending original order fixes the first witness; explicitly count ties. Convert each input to BigInt before taking its absolute value.",
+  "reference": "pure funcra maximal_gcd_after_deletion(values: list<integer>) -> result<tuple<bigint, integer, integer>, string> {\n    bind n = list_len(values);\n    bind zero = bigint_from_integer(0);\n    if n > 64 {\n        return new result<tuple<bigint, integer, integer>, string>::Err(\"length\");\n    }\n    if n == 0 {\n        return new result<tuple<bigint, integer, integer>, string>::Ok((zero, -1, 0));\n    }\n    var before = [list: zero];\n    var after_reversed = [list: zero];\n    repeat n as i {\n        bind left = bigint_abs(bigint_from_integer(values[i]));\n        bind right = bigint_abs(bigint_from_integer(values[n - 1 - i]));\n        before = list_push(before, bigint_gcd(before[i], left));\n        after_reversed = list_push(after_reversed, bigint_gcd(after_reversed[i], right));\n    }\n    var best = zero;\n    var first = -1;\n    var ties = 0;\n    repeat n as i {\n        bind g = bigint_gcd(before[i], after_reversed[n - 1 - i]);\n        if first == -1 or g > best {\n            best = g;\n            first = i;\n            ties = 1;\n        } elif g == best {\n            ties += 1;\n        }\n    }\n    return new result<tuple<bigint, integer, integer>, string>::Ok((best, first, ties));\n}\n",
+  "compiler": {
+    "version": "0.0.8-alpha.2",
+    "commit": "65dd873ef80347ca31b29b2e0e7b3d798337a568",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.2/scarp-0.0.8-alpha.2-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "0eb7f04b2589792e0cf10490b0d01f2286599f6e0099d647b5fc0b4943c23d71"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/65dd873ef80347ca31b29b2e0e7b3d798337a568/tests/bigint_number_theory.rs",
+      "https://github.com/scarp-lang/scarp/blob/65dd873ef80347ca31b29b2e0e7b3d798337a568/tests/source_list_operations.rs"
+    ],
+    "oracle": "tools/check_maximal_gcd_after_deletion.py:optimum,divisor_oracle"
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "learning": {
+    "concepts": [
+      "greatest common divisor",
+      "prefix and suffix reduction",
+      "exact integer arithmetic"
+    ],
+    "invariant": "After i scanned slots, each history contains the exact GCD for each prefix length from zero through i in its own direction.",
+    "approach": "Reuse BigInt GCD summaries while keeping deletion positions and counts in ordinary bounded integers. A direct Python deletion fold and independently enumerated divisibility compare with the real Scarp CLI.",
+    "pitfalls": [
+      "Do not apply signed absolute value to the minimum integer before conversion.",
+      "Do not include the removed position in either history.",
+      "Tie counts refer to original positions, not distinct integer values.",
+      "Do not confuse the empty input with a singleton deletion that leaves no survivors."
+    ],
+    "boundary_reason": "A 64-position chain of signed-minimum values with one unit outlier gives the nonnegative GCD 9223372036854775808 after removing that outlier. Oversized cases must not process any history.",
+    "usage": "Public training candidate; not a private evaluation benchmark."
+  },
+  "cases": [
+    {
+      "id": "empty",
+      "arguments": {
+        "values": []
+      },
+      "harness": "bind original = [list: <integer>];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: <integer>]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 -1 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "single_zero",
+      "arguments": {
+        "values": [
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: 0];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "single_min",
+      "arguments": {
+        "values": [
+          "-9223372036854775808"
+        ]
+      },
+      "harness": "bind original = [list: (-9223372036854775807 - 1)];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: (-9223372036854775807 - 1)]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "single_max",
+      "arguments": {
+        "values": [
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind original = [list: 9223372036854775807];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: 9223372036854775807]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "all_zero",
+      "arguments": {
+        "values": [
+          "0",
+          "0",
+          "0",
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: 0, 0, 0, 0];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: 0, 0, 0, 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 0 4\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "many_ties",
+      "arguments": {
+        "values": [
+          "18",
+          "-18",
+          "18",
+          "-18",
+          "18"
+        ]
+      },
+      "harness": "bind original = [list: 18, -18, 18, -18, 18];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: 18, -18, 18, -18, 18]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 18 0 5\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "late_unique",
+      "arguments": {
+        "values": [
+          "6",
+          "12",
+          "5"
+        ]
+      },
+      "harness": "bind original = [list: 6, 12, 5];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: 6, 12, 5]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 6 2 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "early_unique",
+      "arguments": {
+        "values": [
+          "5",
+          "6",
+          "12"
+        ]
+      },
+      "harness": "bind original = [list: 5, 6, 12];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: 5, 6, 12]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 6 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "center_unique",
+      "arguments": {
+        "values": [
+          "6",
+          "5",
+          "12"
+        ]
+      },
+      "harness": "bind original = [list: 6, 5, 12];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: 6, 5, 12]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 6 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "right_survivor",
+      "arguments": {
+        "values": [
+          "1",
+          "12"
+        ]
+      },
+      "harness": "bind original = [list: 1, 12];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: 1, 12]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 12 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "left_survivor",
+      "arguments": {
+        "values": [
+          "12",
+          "1"
+        ]
+      },
+      "harness": "bind original = [list: 12, 1];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: 12, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 12 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "asymmetric",
+      "arguments": {
+        "values": [
+          "6",
+          "10",
+          "15"
+        ]
+      },
+      "harness": "bind original = [list: 6, 10, 15];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: 6, 10, 15]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 5 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "two_one",
+      "arguments": {
+        "values": [
+          "1",
+          "1"
+        ]
+      },
+      "harness": "bind original = [list: 1, 1];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: 1, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 0 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "two_signs",
+      "arguments": {
+        "values": [
+          "-15",
+          "10"
+        ]
+      },
+      "harness": "bind original = [list: -15, 10];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: -15, 10]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 15 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "two_zeros",
+      "arguments": {
+        "values": [
+          "0",
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: 0, 0];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: 0, 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 0 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "minimum_pair",
+      "arguments": {
+        "values": [
+          "-9223372036854775808",
+          "1"
+        ]
+      },
+      "harness": "bind original = [list: (-9223372036854775807 - 1), 1];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: (-9223372036854775807 - 1), 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 9223372036854775808 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "minimum_duplicate",
+      "arguments": {
+        "values": [
+          "-9223372036854775808",
+          "-9223372036854775808"
+        ]
+      },
+      "harness": "bind original = [list: (-9223372036854775807 - 1), (-9223372036854775807 - 1)];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: (-9223372036854775807 - 1), (-9223372036854775807 - 1)]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 9223372036854775808 0 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "signed_extrema",
+      "arguments": {
+        "values": [
+          "-9223372036854775808",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind original = [list: (-9223372036854775807 - 1), 9223372036854775807];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: (-9223372036854775807 - 1), 9223372036854775807]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 9223372036854775808 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "signed_extrema_reversed",
+      "arguments": {
+        "values": [
+          "9223372036854775807",
+          "-9223372036854775808"
+        ]
+      },
+      "harness": "bind original = [list: 9223372036854775807, (-9223372036854775807 - 1)];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: 9223372036854775807, (-9223372036854775807 - 1)]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 9223372036854775808 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "minimum_and_zero",
+      "arguments": {
+        "values": [
+          "-9223372036854775808",
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: (-9223372036854775807 - 1), 0];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: (-9223372036854775807 - 1), 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 9223372036854775808 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_minimum_zero",
+      "arguments": {
+        "values": [
+          "0",
+          "-9223372036854775808",
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: 0, (-9223372036854775807 - 1), 0];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: 0, (-9223372036854775807 - 1), 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 9223372036854775808 0 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "all_even_distinct",
+      "arguments": {
+        "values": [
+          "-48",
+          "18",
+          "30",
+          "-66"
+        ]
+      },
+      "harness": "bind original = [list: -48, 18, 30, -66];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: -48, 18, 30, -66]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 6 0 4\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "no_common_factor",
+      "arguments": {
+        "values": [
+          "1",
+          "-1",
+          "7",
+          "-5",
+          "11"
+        ]
+      },
+      "harness": "bind original = [list: 1, -1, 7, -5, 11];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: 1, -1, 7, -5, 11]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 0 5\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "tie_non_adjacent",
+      "arguments": {
+        "values": [
+          "2",
+          "3",
+          "4",
+          "3",
+          "6"
+        ]
+      },
+      "harness": "bind original = [list: 2, 3, 4, 3, 6];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: 2, 3, 4, 3, 6]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 0 5\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "early_zero_keep",
+      "arguments": {
+        "values": [
+          "0",
+          "14",
+          "0",
+          "35"
+        ]
+      },
+      "harness": "bind original = [list: 0, 14, 0, 35];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: 0, 14, 0, 35]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 35 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "cofactor_outlier",
+      "arguments": {
+        "values": [
+          "-60",
+          "42",
+          "-126",
+          "55",
+          "84",
+          "168"
+        ]
+      },
+      "harness": "bind original = [list: -60, 42, -126, 55, 84, 168];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: -60, 42, -126, 55, 84, 168]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 6 3 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "absolute_order",
+      "arguments": {
+        "values": [
+          "-17",
+          "23",
+          "-31",
+          "47"
+        ]
+      },
+      "harness": "bind original = [list: -17, 23, -31, 47];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: -17, 23, -31, 47]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 0 4\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "almost_limit",
+      "arguments": {
+        "values": [
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "1"
+        ]
+      },
+      "harness": "bind original = [list: (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), 1];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 9223372036854775808 62 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "limit",
+      "arguments": {
+        "values": [
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "1"
+        ]
+      },
+      "harness": "bind original = [list: (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), 1];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 9223372036854775808 63 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "limit_equal",
+      "arguments": {
+        "values": [
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12",
+          "-12"
+        ]
+      },
+      "harness": "bind original = [list: -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12, -12]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 12 0 64\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "limit_zero",
+      "arguments": {
+        "values": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 0 64\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "limit_first",
+      "arguments": {
+        "values": [
+          "1",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808"
+        ]
+      },
+      "harness": "bind original = [list: 1, (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1)];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: 1, (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1)]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 9223372036854775808 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "length_before_values",
+      "arguments": {
+        "values": [
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "0",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind original = [list: (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), 0, 9223372036854775807];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), 0, 9223372036854775807]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error length\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "oversize_zero",
+      "arguments": {
+        "values": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];\nbind answer = maximal_gcd_after_deletion(original);\nassert(original == [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error length\n",
+        "stderr": ""
+      }
+    }
+  ]
+}
