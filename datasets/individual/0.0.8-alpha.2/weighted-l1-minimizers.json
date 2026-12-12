@@ -1,0 +1,1018 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-weighted-l1-minimizers",
+  "title": "Find the full integer minimizer interval of weighted absolute deviations",
+  "difficulty": "advanced",
+  "intended_use": "curated_training_candidate",
+  "contract": "Given equal-length lists of signed-64 positions and signed-64 weights, return Err(shape) for unequal lengths, then Err(length) above 64 entries, then Err(negative_weight) if any weight is negative, then Err(zero_weight) for zero total weight. Otherwise return Ok((lowest, highest, minimum_cost)) for sum(w[i] * |x - positions[i]|) over all integer x. All integer minimizers form the inclusive interval [lowest, highest]. Cost must be exact BigInt even beyond signed 128-bit. Preserve the lists. Do not use floating point.",
+  "signature": "pure funcra weighted_l1(xs: list<integer>, ws: list<integer>) -> result<tuple<integer, integer, bigint>, string>",
+  "reference": "pure funcra weighted_l1(xs: list<integer>, ws: list<integer>) -> result<tuple<integer, integer, bigint>, string> {\n    bind n = list_len(xs);\n    if n != list_len(ws) { return new result<tuple<integer, integer, bigint>, string>::Err(\"shape\"); }\n    if n > 64 { return new result<tuple<integer, integer, bigint>, string>::Err(\"length\"); }\n    bind zero = bigint_from_integer(0);\n    bind two = bigint_from_integer(2);\n    var total = zero;\n    repeat n as i {\n        if ws[i] < 0 { return new result<tuple<integer, integer, bigint>, string>::Err(\"negative_weight\"); }\n        total += bigint_from_integer(ws[i]);\n    }\n    if total == zero { return new result<tuple<integer, integer, bigint>, string>::Err(\"zero_weight\"); }\n    var lower = xs[0];\n    var upper = xs[0];\n    repeat n as i {\n        if xs[i] > upper {\n            upper = xs[i];\n            lower = xs[i];\n        }\n    }\n    repeat n as i {\n        var prefix = zero;\n        repeat n as j {\n            if xs[j] <= xs[i] {\n                prefix += bigint_from_integer(ws[j]);\n            }\n        }\n        if prefix * two >= total and xs[i] < lower { lower = xs[i]; }\n        if prefix * two > total and xs[i] < upper { upper = xs[i]; }\n    }\n    var cost = zero;\n    repeat n as i {\n        bind delta = bigint_from_integer(lower) - bigint_from_integer(xs[i]);\n        cost += bigint_from_integer(ws[i]) * bigint_abs(delta);\n    }\n    return new result<tuple<integer, integer, bigint>, string>::Ok((lower, upper, cost));\n}\n",
+  "explanation": "On crossing from integer x to x+1, the objective changes by 2*prefix(x)-total, where prefix(x) is the weight at positions at most x. The first position with doubled prefix at least total starts the minimizing interval. The first with doubled prefix strictly above total ends it. This distinction retains flat gaps, including zero weights and duplicate positions. Scan all candidate positions with exact prefixes, then evaluate the objective at the lower endpoint using BigInt before subtraction.",
+  "compiler": {
+    "version": "0.0.8-alpha.2",
+    "commit": "65dd873ef80347ca31b29b2e0e7b3d798337a568",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.2/scarp-0.0.8-alpha.2-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "0eb7f04b2589792e0cf10490b0d01f2286599f6e0099d647b5fc0b4943c23d71"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "oracle": "tools/check_weighted_l1.py:output",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/65dd873ef80347ca31b29b2e0e7b3d798337a568/docs/bigint.md",
+      "https://github.com/scarp-lang/scarp/blob/65dd873ef80347ca31b29b2e0e7b3d798337a568/docs/option-result.md"
+    ]
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "empty",
+      "arguments": {
+        "positions": [],
+        "weights": []
+      },
+      "harness": "{\nbind positions = [list: <integer>];\nbind weights = [list: <integer>];\nbind ans = weighted_l1(positions, weights);\nassert(positions == [list: <integer>]);\nassert(weights == [list: <integer>]);\nmatch on ans { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], bigint_to_text(v[2])); } }\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error zero_weight\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "empty_mismatch",
+      "arguments": {
+        "positions": [],
+        "weights": [
+          "0"
+        ]
+      },
+      "harness": "{\nbind positions = [list: <integer>];\nbind weights = [list: 0];\nbind ans = weighted_l1(positions, weights);\nassert(positions == [list: <integer>]);\nassert(weights == [list: 0]);\nmatch on ans { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], bigint_to_text(v[2])); } }\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error shape\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "mismatch_with_invalid_weight",
+      "arguments": {
+        "positions": [
+          "0"
+        ],
+        "weights": [
+          "-1",
+          "2"
+        ]
+      },
+      "harness": "{\nbind positions = [list: 0];\nbind weights = [list: -1, 2];\nbind ans = weighted_l1(positions, weights);\nassert(positions == [list: 0]);\nassert(weights == [list: -1, 2]);\nmatch on ans { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], bigint_to_text(v[2])); } }\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error shape\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "too_many",
+      "arguments": {
+        "positions": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "weights": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ]
+      },
+      "harness": "{\nbind positions = [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];\nbind weights = [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];\nbind ans = weighted_l1(positions, weights);\nassert(positions == [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);\nassert(weights == [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);\nmatch on ans { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], bigint_to_text(v[2])); } }\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error length\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "too_many_with_negative",
+      "arguments": {
+        "positions": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "weights": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ]
+      },
+      "harness": "{\nbind positions = [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];\nbind weights = [list: -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];\nbind ans = weighted_l1(positions, weights);\nassert(positions == [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);\nassert(weights == [list: -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);\nmatch on ans { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], bigint_to_text(v[2])); } }\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error length\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "mismatch_before_length",
+      "arguments": {
+        "positions": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "weights": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ]
+      },
+      "harness": "{\nbind positions = [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];\nbind weights = [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];\nbind ans = weighted_l1(positions, weights);\nassert(positions == [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);\nassert(weights == [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);\nmatch on ans { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], bigint_to_text(v[2])); } }\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error shape\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative",
+      "arguments": {
+        "positions": [
+          "1",
+          "2"
+        ],
+        "weights": [
+          "1",
+          "-1"
+        ]
+      },
+      "harness": "{\nbind positions = [list: 1, 2];\nbind weights = [list: 1, -1];\nbind ans = weighted_l1(positions, weights);\nassert(positions == [list: 1, 2]);\nassert(weights == [list: 1, -1]);\nmatch on ans { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], bigint_to_text(v[2])); } }\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error negative_weight\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_mass",
+      "arguments": {
+        "positions": [
+          "1",
+          "2"
+        ],
+        "weights": [
+          "0",
+          "0"
+        ]
+      },
+      "harness": "{\nbind positions = [list: 1, 2];\nbind weights = [list: 0, 0];\nbind ans = weighted_l1(positions, weights);\nassert(positions == [list: 1, 2]);\nassert(weights == [list: 0, 0]);\nmatch on ans { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], bigint_to_text(v[2])); } }\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error zero_weight\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "one",
+      "arguments": {
+        "positions": [
+          "5"
+        ],
+        "weights": [
+          "3"
+        ]
+      },
+      "harness": "{\nbind positions = [list: 5];\nbind weights = [list: 3];\nbind ans = weighted_l1(positions, weights);\nassert(positions == [list: 5]);\nassert(weights == [list: 3]);\nmatch on ans { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], bigint_to_text(v[2])); } }\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 5 5 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "single_positive",
+      "arguments": {
+        "positions": [
+          "1",
+          "2",
+          "3"
+        ],
+        "weights": [
+          "0",
+          "3",
+          "0"
+        ]
+      },
+      "harness": "{\nbind positions = [list: 1, 2, 3];\nbind weights = [list: 0, 3, 0];\nbind ans = weighted_l1(positions, weights);\nassert(positions == [list: 1, 2, 3]);\nassert(weights == [list: 0, 3, 0]);\nmatch on ans { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], bigint_to_text(v[2])); } }\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 2 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "even_gap",
+      "arguments": {
+        "positions": [
+          "-10",
+          "10"
+        ],
+        "weights": [
+          "2",
+          "2"
+        ]
+      },
+      "harness": "{\nbind positions = [list: -10, 10];\nbind weights = [list: 2, 2];\nbind ans = weighted_l1(positions, weights);\nassert(positions == [list: -10, 10]);\nassert(weights == [list: 2, 2]);\nmatch on ans { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], bigint_to_text(v[2])); } }\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok -10 10 40\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_inside_gap",
+      "arguments": {
+        "positions": [
+          "-10",
+          "0",
+          "10"
+        ],
+        "weights": [
+          "2",
+          "0",
+          "2"
+        ]
+      },
+      "harness": "{\nbind positions = [list: -10, 0, 10];\nbind weights = [list: 2, 0, 2];\nbind ans = weighted_l1(positions, weights);\nassert(positions == [list: -10, 0, 10]);\nassert(weights == [list: 2, 0, 2]);\nmatch on ans { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], bigint_to_text(v[2])); } }\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok -10 10 40\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "reversed",
+      "arguments": {
+        "positions": [
+          "10",
+          "-10"
+        ],
+        "weights": [
+          "2",
+          "2"
+        ]
+      },
+      "harness": "{\nbind positions = [list: 10, -10];\nbind weights = [list: 2, 2];\nbind ans = weighted_l1(positions, weights);\nassert(positions == [list: 10, -10]);\nassert(weights == [list: 2, 2]);\nmatch on ans { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], bigint_to_text(v[2])); } }\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok -10 10 40\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "weighted_left",
+      "arguments": {
+        "positions": [
+          "-5",
+          "8"
+        ],
+        "weights": [
+          "3",
+          "1"
+        ]
+      },
+      "harness": "{\nbind positions = [list: -5, 8];\nbind weights = [list: 3, 1];\nbind ans = weighted_l1(positions, weights);\nassert(positions == [list: -5, 8]);\nassert(weights == [list: 3, 1]);\nmatch on ans { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], bigint_to_text(v[2])); } }\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok -5 -5 13\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "weighted_right",
+      "arguments": {
+        "positions": [
+          "-5",
+          "8"
+        ],
+        "weights": [
+          "1",
+          "3"
+        ]
+      },
+      "harness": "{\nbind positions = [list: -5, 8];\nbind weights = [list: 1, 3];\nbind ans = weighted_l1(positions, weights);\nassert(positions == [list: -5, 8]);\nassert(weights == [list: 1, 3]);\nmatch on ans { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], bigint_to_text(v[2])); } }\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 8 8 13\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "duplicate_dominant",
+      "arguments": {
+        "positions": [
+          "7",
+          "-9",
+          "7",
+          "2"
+        ],
+        "weights": [
+          "2",
+          "3",
+          "2",
+          "0"
+        ]
+      },
+      "harness": "{\nbind positions = [list: 7, -9, 7, 2];\nbind weights = [list: 2, 3, 2, 0];\nbind ans = weighted_l1(positions, weights);\nassert(positions == [list: 7, -9, 7, 2]);\nassert(weights == [list: 2, 3, 2, 0]);\nmatch on ans { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], bigint_to_text(v[2])); } }\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 7 7 48\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "duplicate_half",
+      "arguments": {
+        "positions": [
+          "6",
+          "0",
+          "0"
+        ],
+        "weights": [
+          "4",
+          "2",
+          "2"
+        ]
+      },
+      "harness": "{\nbind positions = [list: 6, 0, 0];\nbind weights = [list: 4, 2, 2];\nbind ans = weighted_l1(positions, weights);\nassert(positions == [list: 6, 0, 0]);\nassert(weights == [list: 4, 2, 2]);\nmatch on ans { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], bigint_to_text(v[2])); } }\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 6 24\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "all_same",
+      "arguments": {
+        "positions": [
+          "-3",
+          "-3",
+          "-3"
+        ],
+        "weights": [
+          "0",
+          "1",
+          "2"
+        ]
+      },
+      "harness": "{\nbind positions = [list: -3, -3, -3];\nbind weights = [list: 0, 1, 2];\nbind ans = weighted_l1(positions, weights);\nassert(positions == [list: -3, -3, -3]);\nassert(weights == [list: 0, 1, 2]);\nmatch on ans { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], bigint_to_text(v[2])); } }\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok -3 -3 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "all_positive",
+      "arguments": {
+        "positions": [
+          "4",
+          "5",
+          "8"
+        ],
+        "weights": [
+          "5",
+          "3",
+          "1"
+        ]
+      },
+      "harness": "{\nbind positions = [list: 4, 5, 8];\nbind weights = [list: 5, 3, 1];\nbind ans = weighted_l1(positions, weights);\nassert(positions == [list: 4, 5, 8]);\nassert(weights == [list: 5, 3, 1]);\nmatch on ans { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], bigint_to_text(v[2])); } }\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 4 4 7\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "all_negative",
+      "arguments": {
+        "positions": [
+          "-19",
+          "-10",
+          "-5"
+        ],
+        "weights": [
+          "1",
+          "1",
+          "1"
+        ]
+      },
+      "harness": "{\nbind positions = [list: -19, -10, -5];\nbind weights = [list: 1, 1, 1];\nbind ans = weighted_l1(positions, weights);\nassert(positions == [list: -19, -10, -5]);\nassert(weights == [list: 1, 1, 1]);\nmatch on ans { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], bigint_to_text(v[2])); } }\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok -10 -10 14\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "wide_exact_cost",
+      "arguments": {
+        "positions": [
+          "-9223372036854775808",
+          "9223372036854775807"
+        ],
+        "weights": [
+          "9223372036854775807",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "{\nbind positions = [list: -9223372036854775808, 9223372036854775807];\nbind weights = [list: 9223372036854775807, 9223372036854775807];\nbind ans = weighted_l1(positions, weights);\nassert(positions == [list: -9223372036854775808, 9223372036854775807]);\nassert(weights == [list: 9223372036854775807, 9223372036854775807]);\nmatch on ans { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], bigint_to_text(v[2])); } }\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok -9223372036854775808 9223372036854775807 170141183460469231704017187605319778305\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "wide_beyond_i128",
+      "arguments": {
+        "positions": [
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807"
+        ],
+        "weights": [
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "{\nbind positions = [list: -9223372036854775808, 9223372036854775807, -9223372036854775808, 9223372036854775807];\nbind weights = [list: 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807];\nbind ans = weighted_l1(positions, weights);\nassert(positions == [list: -9223372036854775808, 9223372036854775807, -9223372036854775808, 9223372036854775807]);\nassert(weights == [list: 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807]);\nmatch on ans { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], bigint_to_text(v[2])); } }\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok -9223372036854775808 9223372036854775807 340282366920938463408034375210639556610\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "wide_uneven",
+      "arguments": {
+        "positions": [
+          "-9223372036854775808",
+          "9223372036854775807"
+        ],
+        "weights": [
+          "9223372036854775807",
+          "9223372036854775806"
+        ]
+      },
+      "harness": "{\nbind positions = [list: -9223372036854775808, 9223372036854775807];\nbind weights = [list: 9223372036854775807, 9223372036854775806];\nbind ans = weighted_l1(positions, weights);\nassert(positions == [list: -9223372036854775808, 9223372036854775807]);\nassert(weights == [list: 9223372036854775807, 9223372036854775806]);\nmatch on ans { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], bigint_to_text(v[2])); } }\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok -9223372036854775808 -9223372036854775808 170141183460469231685570443531610226690\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "wide_zero_weights",
+      "arguments": {
+        "positions": [
+          "9223372036854775807",
+          "0",
+          "-9223372036854775808"
+        ],
+        "weights": [
+          "0",
+          "9223372036854775807",
+          "0"
+        ]
+      },
+      "harness": "{\nbind positions = [list: 9223372036854775807, 0, -9223372036854775808];\nbind weights = [list: 0, 9223372036854775807, 0];\nbind ans = weighted_l1(positions, weights);\nassert(positions == [list: 9223372036854775807, 0, -9223372036854775808]);\nassert(weights == [list: 0, 9223372036854775807, 0]);\nmatch on ans { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], bigint_to_text(v[2])); } }\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 0 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "max_allowed",
+      "arguments": {
+        "positions": [
+          "63",
+          "62",
+          "61",
+          "60",
+          "59",
+          "58",
+          "57",
+          "56",
+          "55",
+          "54",
+          "53",
+          "52",
+          "51",
+          "50",
+          "49",
+          "48",
+          "47",
+          "46",
+          "45",
+          "44",
+          "43",
+          "42",
+          "41",
+          "40",
+          "39",
+          "38",
+          "37",
+          "36",
+          "35",
+          "34",
+          "33",
+          "32",
+          "31",
+          "30",
+          "29",
+          "28",
+          "27",
+          "26",
+          "25",
+          "24",
+          "23",
+          "22",
+          "21",
+          "20",
+          "19",
+          "18",
+          "17",
+          "16",
+          "15",
+          "14",
+          "13",
+          "12",
+          "11",
+          "10",
+          "9",
+          "8",
+          "7",
+          "6",
+          "5",
+          "4",
+          "3",
+          "2",
+          "1",
+          "0"
+        ],
+        "weights": [
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "{\nbind positions = [list: 63, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 41, 40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0];\nbind weights = [list: 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807];\nbind ans = weighted_l1(positions, weights);\nassert(positions == [list: 63, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 41, 40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]);\nassert(weights == [list: 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807]);\nmatch on ans { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], bigint_to_text(v[2])); } }\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 31 32 9444732965739290426368\n",
+        "stderr": ""
+      }
+    }
+  ]
+}

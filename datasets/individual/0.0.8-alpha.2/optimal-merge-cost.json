@@ -1,0 +1,677 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-optimal-merge-cost",
+  "title": "Minimize cumulative cost of merging weighted chunks",
+  "difficulty": "advanced",
+  "intended_use": "curated_training_candidate",
+  "contract": "Given a list of signed 64-bit integer chunk lengths, first return Err(\"length\") when there are more than 64 entries; otherwise return Err(\"negative_length\") if any entry is negative. A merge replaces any two chunks of lengths a and b by one chunk of length a+b and incurs cost a+b. Return Ok with the smallest possible cumulative cost as an exact bigint. Zero or one nonnegative chunk costs zero. Do not mutate the input or use floating point.",
+  "signature": "pure funcra optimal_merge_cost(lengths: list<integer>) -> result<bigint, string>",
+  "reference": "pure funcra merge_min_index(weights: list<bigint>) -> integer {\n    var best = 0;\n    repeat list_len(weights) as i {\n        if weights[i] < weights[best] {\n            best = i;\n        }\n    }\n    return best;\n}\n\npure funcra optimal_merge_cost(lengths: list<integer>) -> result<bigint, string> {\n    bind n = list_len(lengths);\n    if n > 64 {\n        return new result<bigint, string>::Err(\"length\");\n    }\n    var live = [list: <bigint>];\n    repeat n as i {\n        if lengths[i] < 0 {\n            return new result<bigint, string>::Err(\"negative_length\");\n        }\n        live = list_push(live, bigint_from_integer(lengths[i]));\n    }\n    var paid = bigint_from_integer(0);\n    while list_len(live) > 1 {\n        bind first = merge_min_index(live);\n        bind a = live[first];\n        live = list_remove(live, first);\n        bind second = merge_min_index(live);\n        bind sum = a + live[second];\n        live = list_remove(live, second);\n        live = list_push(live, sum);\n        paid += sum;\n    }\n    return new result<bigint, string>::Ok(paid);\n}\n",
+  "explanation": "Merge plans are full binary trees; the cost is the sum of leaf weight times depth. In an optimal tree a deepest sibling pair may be made the two smallest weights by swapping leaves, which cannot increase that weighted sum. Contracting the pair reduces the problem to the same optimization on a smaller multiset and removes exactly their combined weight from the cost. Repeating the choice therefore reaches an optimum, including tied weights and zeros.",
+  "compiler": {
+    "version": "0.0.8-alpha.2",
+    "commit": "65dd873ef80347ca31b29b2e0e7b3d798337a568",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.2/scarp-0.0.8-alpha.2-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "0eb7f04b2589792e0cf10490b0d01f2286599f6e0099d647b5fc0b4943c23d71"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "oracle": "tools/check_optimal_merge_cost.py:optimum",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/65dd873ef80347ca31b29b2e0e7b3d798337a568/examples/bigint_arithmetic.srp",
+      "https://github.com/scarp-lang/scarp/blob/65dd873ef80347ca31b29b2e0e7b3d798337a568/examples/persistent_list_updates.srp"
+    ]
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "learning": {
+    "concepts": [
+      "greedy exchange argument",
+      "full binary tree cost",
+      "persistent list updates",
+      "BigInt arithmetic"
+    ],
+    "invariant": "The live list contains the weights of the unmerged subtrees. The sum already paid equals the total weight of all internal nodes already created.",
+    "approach": "Take and remove the least remaining weight twice, append their sum, and add it to the cumulative charge. Each iteration reduces the live list length by one. The bounded reference uses simple linear scans; a priority queue is an alternative for larger inputs.",
+    "pitfalls": [
+      "Picking any pair, the largest pair or only adjacent items can produce a larger cost.",
+      "Checking only whether the final chunk fits an integer is not sufficient: both individual merges and the cumulative charge may overflow signed 64-bit arithmetic.",
+      "Returning the last merged weight alone omits prior merge costs."
+    ],
+    "boundary_reason": "The 64-entry cap bounds the quadratic scanning. A single valid chunk has no internal merge node; a negative singleton still fails validation. Length validation takes precedence over the contents.",
+    "usage": "Predict minimum additive processing cost for merging file-run lengths when arbitrary pairings are allowed; this model does not include ordering constraints or physical I/O."
+  },
+  "cases": [
+    {
+      "id": "empty",
+      "arguments": {
+        "lengths": []
+      },
+      "harness": "bind merge_input_0 = [list: <integer>];\nbind merge_output_0 = optimal_merge_cost(merge_input_0);\nassert(merge_input_0 == [list: <integer>]);\nmatch on merge_output_0 { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_single",
+      "arguments": {
+        "lengths": [
+          "0"
+        ]
+      },
+      "harness": "bind merge_input_0 = [list: 0];\nbind merge_output_0 = optimal_merge_cost(merge_input_0);\nassert(merge_input_0 == [list: 0]);\nmatch on merge_output_0 { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "positive_single",
+      "arguments": {
+        "lengths": [
+          "7"
+        ]
+      },
+      "harness": "bind merge_input_0 = [list: 7];\nbind merge_output_0 = optimal_merge_cost(merge_input_0);\nassert(merge_input_0 == [list: 7]);\nmatch on merge_output_0 { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "max_single",
+      "arguments": {
+        "lengths": [
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind merge_input_0 = [list: 9223372036854775807];\nbind merge_output_0 = optimal_merge_cost(merge_input_0);\nassert(merge_input_0 == [list: 9223372036854775807]);\nmatch on merge_output_0 { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_single",
+      "arguments": {
+        "lengths": [
+          "-1"
+        ]
+      },
+      "harness": "bind merge_input_0 = [list: -1];\nbind merge_output_0 = optimal_merge_cost(merge_input_0);\nassert(merge_input_0 == [list: -1]);\nmatch on merge_output_0 { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error negative_length\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "minimum_single",
+      "arguments": {
+        "lengths": [
+          "-9223372036854775808"
+        ]
+      },
+      "harness": "bind merge_input_0 = [list: (-9223372036854775807 - 1)];\nbind merge_output_0 = optimal_merge_cost(merge_input_0);\nassert(merge_input_0 == [list: (-9223372036854775807 - 1)]);\nmatch on merge_output_0 { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error negative_length\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_late",
+      "arguments": {
+        "lengths": [
+          "0",
+          "9223372036854775807",
+          "-7"
+        ]
+      },
+      "harness": "bind merge_input_0 = [list: 0, 9223372036854775807, -7];\nbind merge_output_0 = optimal_merge_cost(merge_input_0);\nassert(merge_input_0 == [list: 0, 9223372036854775807, -7]);\nmatch on merge_output_0 { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error negative_length\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_pair",
+      "arguments": {
+        "lengths": [
+          "0",
+          "0"
+        ]
+      },
+      "harness": "bind merge_input_0 = [list: 0, 0];\nbind merge_output_0 = optimal_merge_cost(merge_input_0);\nassert(merge_input_0 == [list: 0, 0]);\nmatch on merge_output_0 { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_max",
+      "arguments": {
+        "lengths": [
+          "0",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind merge_input_0 = [list: 0, 9223372036854775807];\nbind merge_output_0 = optimal_merge_cost(merge_input_0);\nassert(merge_input_0 == [list: 0, 9223372036854775807]);\nmatch on merge_output_0 { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 9223372036854775807\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "double_max",
+      "arguments": {
+        "lengths": [
+          "9223372036854775807",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind merge_input_0 = [list: 9223372036854775807, 9223372036854775807];\nbind merge_output_0 = optimal_merge_cost(merge_input_0);\nassert(merge_input_0 == [list: 9223372036854775807, 9223372036854775807]);\nmatch on merge_output_0 { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 18446744073709551614\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "three_equal",
+      "arguments": {
+        "lengths": [
+          "4",
+          "4",
+          "4"
+        ]
+      },
+      "harness": "bind merge_input_0 = [list: 4, 4, 4];\nbind merge_output_0 = optimal_merge_cost(merge_input_0);\nassert(merge_input_0 == [list: 4, 4, 4]);\nmatch on merge_output_0 { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 20\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "four_equal",
+      "arguments": {
+        "lengths": [
+          "4",
+          "4",
+          "4",
+          "4"
+        ]
+      },
+      "harness": "bind merge_input_0 = [list: 4, 4, 4, 4];\nbind merge_output_0 = optimal_merge_cost(merge_input_0);\nassert(merge_input_0 == [list: 4, 4, 4, 4]);\nmatch on merge_output_0 { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 32\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "smalls_behind_large",
+      "arguments": {
+        "lengths": [
+          "100",
+          "1",
+          "2"
+        ]
+      },
+      "harness": "bind merge_input_0 = [list: 100, 1, 2];\nbind merge_output_0 = optimal_merge_cost(merge_input_0);\nassert(merge_input_0 == [list: 100, 1, 2]);\nmatch on merge_output_0 { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 106\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "already_sorted",
+      "arguments": {
+        "lengths": [
+          "1",
+          "2",
+          "3",
+          "100"
+        ]
+      },
+      "harness": "bind merge_input_0 = [list: 1, 2, 3, 100];\nbind merge_output_0 = optimal_merge_cost(merge_input_0);\nassert(merge_input_0 == [list: 1, 2, 3, 100]);\nmatch on merge_output_0 { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 115\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "reverse_sorted",
+      "arguments": {
+        "lengths": [
+          "100",
+          "3",
+          "2",
+          "1"
+        ]
+      },
+      "harness": "bind merge_input_0 = [list: 100, 3, 2, 1];\nbind merge_output_0 = optimal_merge_cost(merge_input_0);\nassert(merge_input_0 == [list: 100, 3, 2, 1]);\nmatch on merge_output_0 { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 115\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "weighted_classic",
+      "arguments": {
+        "lengths": [
+          "5",
+          "9",
+          "12",
+          "13",
+          "16",
+          "45"
+        ]
+      },
+      "harness": "bind merge_input_0 = [list: 5, 9, 12, 13, 16, 45];\nbind merge_output_0 = optimal_merge_cost(merge_input_0);\nassert(merge_input_0 == [list: 5, 9, 12, 13, 16, 45]);\nmatch on merge_output_0 { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 224\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "interleaved_zeros",
+      "arguments": {
+        "lengths": [
+          "0",
+          "18",
+          "0",
+          "2",
+          "0",
+          "2"
+        ]
+      },
+      "harness": "bind merge_input_0 = [list: 0, 18, 0, 2, 0, 2];\nbind merge_output_0 = optimal_merge_cost(merge_input_0);\nassert(merge_input_0 == [list: 0, 18, 0, 2, 0, 2]);\nmatch on merge_output_0 { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 28\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "three_boundary",
+      "arguments": {
+        "lengths": [
+          "9223372036854775807",
+          "9223372036854775806",
+          "1"
+        ]
+      },
+      "harness": "bind merge_input_0 = [list: 9223372036854775807, 9223372036854775806, 1];\nbind merge_output_0 = optimal_merge_cost(merge_input_0);\nassert(merge_input_0 == [list: 9223372036854775807, 9223372036854775806, 1]);\nmatch on merge_output_0 { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 27670116110564327421\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "many_large",
+      "arguments": {
+        "lengths": [
+          "9223372036854775807",
+          "9223372036854775806",
+          "9223372036854775805",
+          "9223372036854775804",
+          "9223372036854775803",
+          "9223372036854775802",
+          "9223372036854775801",
+          "9223372036854775800"
+        ]
+      },
+      "harness": "bind merge_input_0 = [list: 9223372036854775807, 9223372036854775806, 9223372036854775805, 9223372036854775804, 9223372036854775803, 9223372036854775802, 9223372036854775801, 9223372036854775800];\nbind merge_output_0 = optimal_merge_cost(merge_input_0);\nassert(merge_input_0 == [list: 9223372036854775807, 9223372036854775806, 9223372036854775805, 9223372036854775804, 9223372036854775803, 9223372036854775802, 9223372036854775801, 9223372036854775800]);\nmatch on merge_output_0 { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 221360928884514619284\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "ties_after_merge",
+      "arguments": {
+        "lengths": [
+          "1",
+          "1",
+          "2",
+          "2",
+          "4"
+        ]
+      },
+      "harness": "bind merge_input_0 = [list: 1, 1, 2, 2, 4];\nbind merge_output_0 = optimal_merge_cost(merge_input_0);\nassert(merge_input_0 == [list: 1, 1, 2, 2, 4]);\nmatch on merge_output_0 { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 22\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "cap_reverse",
+      "arguments": {
+        "lengths": [
+          "64",
+          "63",
+          "62",
+          "61",
+          "60",
+          "59",
+          "58",
+          "57",
+          "56",
+          "55",
+          "54",
+          "53",
+          "52",
+          "51",
+          "50",
+          "49",
+          "48",
+          "47",
+          "46",
+          "45",
+          "44",
+          "43",
+          "42",
+          "41",
+          "40",
+          "39",
+          "38",
+          "37",
+          "36",
+          "35",
+          "34",
+          "33",
+          "32",
+          "31",
+          "30",
+          "29",
+          "28",
+          "27",
+          "26",
+          "25",
+          "24",
+          "23",
+          "22",
+          "21",
+          "20",
+          "19",
+          "18",
+          "17",
+          "16",
+          "15",
+          "14",
+          "13",
+          "12",
+          "11",
+          "10",
+          "9",
+          "8",
+          "7",
+          "6",
+          "5",
+          "4",
+          "3",
+          "2",
+          "1"
+        ]
+      },
+      "harness": "bind merge_input_0 = [list: 64, 63, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 41, 40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1];\nbind merge_output_0 = optimal_merge_cost(merge_input_0);\nassert(merge_input_0 == [list: 64, 63, 62, 61, 60, 59, 58, 57, 56, 55, 54, 53, 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 41, 40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);\nmatch on merge_output_0 { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 11984\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "cap_all_max",
+      "arguments": {
+        "lengths": [
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind merge_input_0 = [list: 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807];\nbind merge_output_0 = optimal_merge_cost(merge_input_0);\nassert(merge_input_0 == [list: 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807]);\nmatch on merge_output_0 { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 3541774862152233909888\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "above_cap",
+      "arguments": {
+        "lengths": [
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1"
+        ]
+      },
+      "harness": "bind merge_input_0 = [list: 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];\nbind merge_output_0 = optimal_merge_cost(merge_input_0);\nassert(merge_input_0 == [list: 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]);\nmatch on merge_output_0 { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error length\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "length_precedence",
+      "arguments": {
+        "lengths": [
+          "-9223372036854775808",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ]
+      },
+      "harness": "bind merge_input_0 = [list: (-9223372036854775807 - 1), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];\nbind merge_output_0 = optimal_merge_cost(merge_input_0);\nassert(merge_input_0 == [list: (-9223372036854775807 - 1), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);\nmatch on merge_output_0 { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error length\n",
+        "stderr": ""
+      }
+    }
+  ]
+}
