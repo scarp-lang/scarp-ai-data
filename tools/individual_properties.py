@@ -147,6 +147,11 @@ def verify_task(path, data, evidence, oracle):
     require(len(evidence["chunks"]) == len(planned), "chunk coverage")
     for plan, actual in zip(planned, evidence["chunks"], strict=True):
         require(set(actual) == {*identity(plan), "actual", "passed"}, "chunk fields")
+        # Python equates False, 0.0 and 0. Offsets and exit status are
+        # integer fields in the evidence format, even for the first chunk.
+        require(type(actual["offset"]) is int, "chunk offset type")
+        expected = actual["expected"]
+        require(type(expected) is dict and type(expected.get("exit_code")) is int, "expected exit code type")
         require({k: actual[k] for k in identity(plan)} == identity(plan), "chunk identity or expected output")
         outcome = actual["actual"]
         require(type(outcome.get("exit_code")) is int, "exit code type")

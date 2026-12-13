@@ -78,6 +78,10 @@ class PropertyTests(unittest.TestCase):
         path, data, report = self.fixture()
         self.assertEqual(verify_task(path, data, report, expected_output), report["case_count"])
         for change in (
+            lambda r: r["chunks"][0].update(offset=False),
+            lambda r: r["chunks"][0].update(offset=0.0),
+            lambda r: r["chunks"][0]["expected"].update(exit_code=False),
+            lambda r: r["chunks"][0]["expected"].update(exit_code=0.0),
             lambda r: r["chunks"].pop(),
             lambda r: r["chunks"][0].update(source_sha256="0"*64),
             lambda r: r["chunks"][0].update(arguments_sha256="0"*64),
