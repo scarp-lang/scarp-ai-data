@@ -1,0 +1,171 @@
+{
+  "format": "scarp-evaluation-v1",
+  "version": "0.0.8-alpha.4",
+  "release_tag": "v0.0.8-alpha.4",
+  "linux_archive_sha256": "e5e7c2c781605f2e970bbfcefa3622666a8c860c73e68648059e2a3ccbe5751e",
+  "status": "review_only",
+  "cases": [
+    {
+      "id": "direct_first",
+      "source": "print([array: 31, 47][0]);\n",
+      "expected": {
+        "exit": 0,
+        "stdout": "31\n",
+        "diagnostic": null
+      }
+    },
+    {
+      "id": "direct_last",
+      "source": "print([array: 31, 47][1]);\n",
+      "expected": {
+        "exit": 0,
+        "stdout": "47\n",
+        "diagnostic": null
+      }
+    },
+    {
+      "id": "direct_negative",
+      "source": "print([array: 31, 47][-1]);\n",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "diagnostic": "E0063"
+      }
+    },
+    {
+      "id": "direct_past_end",
+      "source": "print([array: 31, 47][2]);\n",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "diagnostic": "E0063"
+      }
+    },
+    {
+      "id": "direct_maximum",
+      "source": "print([array: 31, 47][9223372036854775807]);\n",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "diagnostic": "E0063"
+      }
+    },
+    {
+      "id": "direct_empty",
+      "source": "bind values = [array: <integer>]; print(values[0]);\n",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "diagnostic": "E0063"
+      }
+    },
+    {
+      "id": "direct_requires_integer",
+      "source": "print([array: 31, 47][true]);\n",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "diagnostic": "E0015"
+      }
+    },
+    {
+      "id": "fallback_first",
+      "source": "print(array_get_or([array: 31, 47], 0, 91));\n",
+      "expected": {
+        "exit": 0,
+        "stdout": "31\n",
+        "diagnostic": null
+      }
+    },
+    {
+      "id": "fallback_last",
+      "source": "print(array_get_or([array: 31, 47], 1, 91));\n",
+      "expected": {
+        "exit": 0,
+        "stdout": "47\n",
+        "diagnostic": null
+      }
+    },
+    {
+      "id": "fallback_negative",
+      "source": "print(array_get_or([array: 31, 47], -1, 91));\n",
+      "expected": {
+        "exit": 0,
+        "stdout": "91\n",
+        "diagnostic": null
+      }
+    },
+    {
+      "id": "fallback_past_end",
+      "source": "print(array_get_or([array: 31, 47], 2, 91));\n",
+      "expected": {
+        "exit": 0,
+        "stdout": "91\n",
+        "diagnostic": null
+      }
+    },
+    {
+      "id": "fallback_minimum",
+      "source": "print(array_get_or([array: 31, 47], -9223372036854775807 - 1, 91));\n",
+      "expected": {
+        "exit": 0,
+        "stdout": "91\n",
+        "diagnostic": null
+      }
+    },
+    {
+      "id": "fallback_empty",
+      "source": "bind values = [array: <integer>]; print(array_get_or(values, 0, 91));\n",
+      "expected": {
+        "exit": 0,
+        "stdout": "91\n",
+        "diagnostic": null
+      }
+    },
+    {
+      "id": "fallback_requires_matching_type",
+      "source": "print(array_get_or([array: 31, 47], 0, false));\n",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "diagnostic": "E0015"
+      }
+    },
+    {
+      "id": "nested_default",
+      "source": "bind values = [array: [array: \"शब्द\"]]; print(array_get_or(values, 4, [array: \"खाली\"])[0]);\n",
+      "expected": {
+        "exit": 0,
+        "stdout": "खाली\n",
+        "diagnostic": null
+      }
+    },
+    {
+      "id": "nested_hit",
+      "source": "bind values = [array: [array: \"शब्द\"]]; print(array_get_or(values, 0, [array: \"खाली\"])[0]);\n",
+      "expected": {
+        "exit": 0,
+        "stdout": "शब्द\n",
+        "diagnostic": null
+      }
+    },
+    {
+      "id": "fallback_eager_fault",
+      "source": "print(808); print(array_get_or([array: 31, 47], 0, 72 / 0));\n",
+      "expected": {
+        "exit": 1,
+        "stdout": "",
+        "diagnostic": "E0008"
+      }
+    },
+    {
+      "id": "fallback_evaluation_order",
+      "source": "funcra make() -> array<integer, 2> { print(\"array\"); return [array: 31, 47]; }\nfuncra choose() -> integer { print(\"index\"); return 1; }\nfuncra alternative() -> integer { print(\"fallback\"); return 91; }\nprint(array_get_or(make(), choose(), alternative()));\n",
+      "expected": {
+        "exit": 0,
+        "stdout": "array\nindex\nfallback\n47\n",
+        "diagnostic": null
+      }
+    }
+  ]
+}
