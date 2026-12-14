@@ -1,0 +1,236 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-unicode-common-prefix",
+  "title": "Find the longest literal common prefix of Unicode texts",
+  "difficulty": "intermediate",
+  "intended_use": "curated_training_candidate",
+  "contract": "Given at most 12 strings of at most 32 Unicode scalar values each, return their longest common prefix as literal code points. Return empty for an empty input list and preserve the input. Do not normalize text, fold case, or treat grapheme clusters as indivisible. Candidate fixtures exclude C0 controls.",
+  "signature": "funcra scalar_prefix(texts: list<string>) -> string",
+  "reference": "funcra scalar_prefix(texts: list<string>) -> string {\n    if list_len(texts) == 0 { return \"\"; }\n    bind first = texts[0];\n    var limit = text_len(first);\n    var j = 1;\n    while j < list_len(texts) {\n        bind next = texts[j];\n        bind size = text_len(next);\n        if size < limit { limit = size; }\n        if text_starts_with(next, text_slice(first, 0, limit)) == false {\n            var lower = 0;\n            var upper = limit;\n            while lower < upper {\n                bind middle = (lower + upper + 1) / 2;\n                if text_starts_with(next, text_slice(first, 0, middle)) {\n                    lower = middle;\n                } else {\n                    upper = middle - 1;\n                }\n            }\n            limit = lower;\n        }\n        if limit == 0 { return \"\"; }\n        j += 1;\n    }\n    return text_slice(first, 0, limit);\n}\n",
+  "explanation": "Carry forward the candidate prefix of the first text. Test the capped candidate against each later text, then binary-search scalar lengths only when that candidate fails.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "oracle": "tools/check_individual_batch.py:expected_output",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/text_construction.srp"
+    ]
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "empty_list",
+      "arguments": {
+        "texts": []
+      },
+      "harness": "bind original = [list: <string>];\nbind prefix = scalar_prefix(original);\nassert(original == [list: <string>]);\nprint(text_len(prefix));\nprint(prefix);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "0\n\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "first_empty",
+      "arguments": {
+        "texts": [
+          "",
+          "🌍"
+        ]
+      },
+      "harness": "bind original = [list: \"\", \"🌍\"];\nbind prefix = scalar_prefix(original);\nassert(original == [list: \"\", \"🌍\"]);\nprint(text_len(prefix));\nprint(prefix);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "0\n\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "late_empty",
+      "arguments": {
+        "texts": [
+          "abc",
+          "abd",
+          ""
+        ]
+      },
+      "harness": "bind original = [list: \"abc\", \"abd\", \"\"];\nbind prefix = scalar_prefix(original);\nassert(original == [list: \"abc\", \"abd\", \"\"]);\nprint(text_len(prefix));\nprint(prefix);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "0\n\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "same_single",
+      "arguments": {
+        "texts": [
+          "नमस्ते🌍"
+        ]
+      },
+      "harness": "bind original = [list: \"नमस्ते🌍\"];\nbind prefix = scalar_prefix(original);\nassert(original == [list: \"नमस्ते🌍\"]);\nprint(text_len(prefix));\nprint(prefix);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "7\nनमस्ते🌍\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "shorter_match",
+      "arguments": {
+        "texts": [
+          "alphabet",
+          "al",
+          "alpha"
+        ]
+      },
+      "harness": "bind original = [list: \"alphabet\", \"al\", \"alpha\"];\nbind prefix = scalar_prefix(original);\nassert(original == [list: \"alphabet\", \"al\", \"alpha\"]);\nprint(text_len(prefix));\nprint(prefix);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "2\nal\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "late_mismatch",
+      "arguments": {
+        "texts": [
+          "abacus",
+          "abalone",
+          "acorn"
+        ]
+      },
+      "harness": "bind original = [list: \"abacus\", \"abalone\", \"acorn\"];\nbind prefix = scalar_prefix(original);\nassert(original == [list: \"abacus\", \"abalone\", \"acorn\"]);\nprint(text_len(prefix));\nprint(prefix);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "1\na\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "astral_then_differ",
+      "arguments": {
+        "texts": [
+          "🌍x",
+          "🌍y"
+        ]
+      },
+      "harness": "bind original = [list: \"🌍x\", \"🌍y\"];\nbind prefix = scalar_prefix(original);\nassert(original == [list: \"🌍x\", \"🌍y\"]);\nprint(text_len(prefix));\nprint(prefix);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "1\n🌍\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "different_astral",
+      "arguments": {
+        "texts": [
+          "🌍x",
+          "🌎x"
+        ]
+      },
+      "harness": "bind original = [list: \"🌍x\", \"🌎x\"];\nbind prefix = scalar_prefix(original);\nassert(original == [list: \"🌍x\", \"🌎x\"]);\nprint(text_len(prefix));\nprint(prefix);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "0\n\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "no_normalization",
+      "arguments": {
+        "texts": [
+          "éclair",
+          "éclair"
+        ]
+      },
+      "harness": "bind original = [list: \"éclair\", \"éclair\"];\nbind prefix = scalar_prefix(original);\nassert(original == [list: \"éclair\", \"éclair\"]);\nprint(text_len(prefix));\nprint(prefix);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "0\n\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "permit_mid_cluster",
+      "arguments": {
+        "texts": [
+          "👩‍🔧",
+          "👩‍💻"
+        ]
+      },
+      "harness": "bind original = [list: \"👩‍🔧\", \"👩‍💻\"];\nbind prefix = scalar_prefix(original);\nassert(original == [list: \"👩‍🔧\", \"👩‍💻\"]);\nprint(text_len(prefix));\nprint(prefix);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "2\n👩‍\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "quote_and_slash",
+      "arguments": {
+        "texts": [
+          "a\"\\x",
+          "a\"\\y"
+        ]
+      },
+      "harness": "bind original = [list: \"a\\\"\\\\x\", \"a\\\"\\\\y\"];\nbind prefix = scalar_prefix(original);\nassert(original == [list: \"a\\\"\\\\x\", \"a\\\"\\\\y\"]);\nprint(text_len(prefix));\nprint(prefix);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "3\na\"\\\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "max_length",
+      "arguments": {
+        "texts": [
+          "🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x",
+          "🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x",
+          "🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x",
+          "🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x",
+          "🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x",
+          "🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x",
+          "🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x",
+          "🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x",
+          "🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x",
+          "🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x",
+          "🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x",
+          "🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍y"
+        ]
+      },
+      "harness": "bind original = [list: \"🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x\", \"🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x\", \"🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x\", \"🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x\", \"🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x\", \"🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x\", \"🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x\", \"🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x\", \"🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x\", \"🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x\", \"🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x\", \"🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍y\"];\nbind prefix = scalar_prefix(original);\nassert(original == [list: \"🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x\", \"🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x\", \"🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x\", \"🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x\", \"🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x\", \"🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x\", \"🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x\", \"🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x\", \"🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x\", \"🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x\", \"🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍x\", \"🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍y\"]);\nprint(text_len(prefix));\nprint(prefix);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "31\n🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍🌍\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "Unicode scalar indexing",
+      "persistent list inputs",
+      "prefix invariants",
+      "exact text equality"
+    ],
+    "invariant": "The first limit scalars of the first text are the longest literal prefix of every text already visited.",
+    "approach": "Handle empty input before indexing. Cap the search by the shorter scalar length. Prefix membership is monotone in length, so binary-search the greatest accepted length after a failed full-prefix probe.",
+    "pitfalls": [
+      "UTF-8 byte length is not a scalar list index.",
+      "Composed é and e followed by a combining accent are distinct prefixes without normalization.",
+      "A scalar prefix may stop inside a cluster such as an emoji followed by a joiner."
+    ],
+    "boundary_reason": "An empty later string erases the prefix without out-of-range access. Astral characters and combining marks distinguish scalar comparison from bytes, grapheme boundaries, and normalization.",
+    "usage": "scalar_prefix([list: \"🌍alpha\", \"🌍alpine\"]) returns \"🌍alp\"."
+  }
+}

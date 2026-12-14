@@ -1,0 +1,15 @@
+pure funcra dfa_prefixes(d: integer, width: integer, bits: integer) -> option<integer> {
+    if not valid_descriptor(d) or not valid_binary_word(width, bits) {
+        return new option<integer>::None();
+    }
+    bind powers = [array: 1, 2, 4, 8, 16, 32, 64];
+    var position = width;
+    var state = 0;
+    var accepted = 0;
+    while position > 0 {
+        position -= 1;
+        state = transition_state(d, state, (bits / powers[position]) % 2);
+        if accepts_state(d, state) { accepted += 1; }
+    }
+    return new option<integer>::Some(accepted);
+}

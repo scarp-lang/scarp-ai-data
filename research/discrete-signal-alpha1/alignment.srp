@@ -1,0 +1,19 @@
+pure funcra signal_alignment(a: integer, b: integer) -> option<tuple<integer, integer, integer>> {
+    if not valid_signal(a) or not valid_signal(b) { return new option<tuple<integer, integer, integer>>::None(); }
+    bind energy = correlation_cell(a, a, 0) + correlation_cell(b, b, 0);
+    var best = correlation_cell(a, b, 0);
+    var count = 1;
+    var witness = 0;
+    var shift = 1;
+    while shift < 4 {
+        bind score = correlation_cell(a, b, shift);
+        if score > best {
+            best = score;
+            witness = shift;
+            count = 0;
+        }
+        if score == best { count += 1; }
+        shift += 1;
+    }
+    return new option<tuple<integer, integer, integer>>::Some((energy - 2 * best, count, witness));
+}

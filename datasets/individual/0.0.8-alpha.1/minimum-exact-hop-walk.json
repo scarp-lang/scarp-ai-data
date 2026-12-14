@@ -1,0 +1,370 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-minimum-exact-hop-walk",
+  "title": "Find a least-cost directed walk with exactly k hops",
+  "difficulty": "advanced",
+  "intended_use": "curated_training_candidate",
+  "contract": "For vertex count 1 through 8, valid source/target, 0 through 6 hops and up to twelve directed weighted edges, return Ok(Some(exact BigInt cost)) for the cheapest walk using exactly that many edges, or Ok(None) if none. Vertices and edges may repeat; the zero-hop walk exists only from a vertex to itself. Invalid inputs return 'size', 'vertex', 'hops', or 'endpoint' in that order of precedence. Do not mutate input.",
+  "signature": "pure funcra minimum_exact_hop_walk(size: integer, edges: list<tuple<integer, integer, integer>>, origin: integer, target: integer, hops: integer) -> result<option<bigint>, string>",
+  "reference": "pure funcra minimum_exact_hop_walk(size: integer, edges: list<tuple<integer, integer, integer>>, origin: integer, target: integer, hops: integer) -> result<option<bigint>, string> {\n    if size < 1 or size > 8 {\n        return new result<option<bigint>, string>::Err(\"size\");\n    }\n    if origin < 0 or origin >= size or target < 0 or target >= size {\n        return new result<option<bigint>, string>::Err(\"vertex\");\n    }\n    if hops < 0 or hops > 6 {\n        return new result<option<bigint>, string>::Err(\"hops\");\n    }\n    var i = 0;\n    while i < list_len(edges) {\n        bind edge = edges[i];\n        if edge[0] < 0 or edge[0] >= size or edge[1] < 0 or edge[1] >= size {\n            return new result<option<bigint>, string>::Err(\"endpoint\");\n        }\n        i += 1;\n    }\n    bind missing: option<bigint> = new option<bigint>::None();\n    var empty_row: list<option<bigint>> = [list: <option<bigint>>];\n    i = 0;\n    while i < size {\n        empty_row = list_push(empty_row, missing);\n        i += 1;\n    }\n    var previous = list_set(empty_row, origin, new option<bigint>::Some(bigint_from_integer(0)));\n    var steps = 0;\n    while steps < hops {\n        var next = empty_row;\n        i = 0;\n        while i < list_len(edges) {\n            bind edge = edges[i];\n            match on previous[edge[0]] {\n                case None { }\n                case Some(prefix) {\n                    bind candidate = prefix + bigint_from_integer(edge[2]);\n                    bind v = edge[1];\n                    match on next[v] {\n                        case None { next = list_set(next, v, new option<bigint>::Some(candidate)); }\n                        case Some(old) {\n                            if candidate < old {\n                                next = list_set(next, v, new option<bigint>::Some(candidate));\n                            }\n                        }\n                    }\n                }\n            }\n            i += 1;\n        }\n        previous = next;\n        steps += 1;\n    }\n    return new result<option<bigint>, string>::Ok(previous[target]);\n}\n",
+  "explanation": "Starting with only origin reachable at cost zero, relax each edge only from the previous hop layer. Compare exact costs or introduce a new reachable value, then publish the assembled layer.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/persistent_list_updates.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/bigint_arithmetic.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs"
+    ],
+    "oracle": "tools/individual_exact_graphs.py:expected_output"
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "zero_empty_walk",
+      "arguments": {
+        "size": "1",
+        "edges": [],
+        "origin": "0",
+        "target": "0",
+        "hops": "0"
+      },
+      "harness": "bind original = [list: <tuple<integer, integer, integer>>];\nbind outcome = minimum_exact_hop_walk(1, original, 0, 0, 0);\nassert(original == [list: <tuple<integer, integer, integer>>]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { match on v { case None { print(\"none\"); } case Some(cost) { print(\"some\", cost); } } } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_distinct_vertices",
+      "arguments": {
+        "size": "2",
+        "edges": [
+          [
+            "0",
+            "1",
+            "-1"
+          ]
+        ],
+        "origin": "0",
+        "target": "1",
+        "hops": "0"
+      },
+      "harness": "bind original = [list: (0, 1, -1)];\nbind outcome = minimum_exact_hop_walk(2, original, 0, 1, 0);\nassert(original == [list: (0, 1, -1)]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { match on v { case None { print(\"none\"); } case Some(cost) { print(\"some\", cost); } } } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "bad_size_first",
+      "arguments": {
+        "size": "0",
+        "edges": [
+          [
+            "1",
+            "1",
+            "1"
+          ]
+        ],
+        "origin": "-1",
+        "target": "-1",
+        "hops": "-1"
+      },
+      "harness": "bind original = [list: (1, 1, 1)];\nbind outcome = minimum_exact_hop_walk(0, original, -1, -1, -1);\nassert(original == [list: (1, 1, 1)]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { match on v { case None { print(\"none\"); } case Some(cost) { print(\"some\", cost); } } } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error size\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "invalid_vertex_first",
+      "arguments": {
+        "size": "1",
+        "edges": [],
+        "origin": "0",
+        "target": "1",
+        "hops": "-1"
+      },
+      "harness": "bind original = [list: <tuple<integer, integer, integer>>];\nbind outcome = minimum_exact_hop_walk(1, original, 0, 1, -1);\nassert(original == [list: <tuple<integer, integer, integer>>]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { match on v { case None { print(\"none\"); } case Some(cost) { print(\"some\", cost); } } } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error vertex\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "invalid_hops_first",
+      "arguments": {
+        "size": "1",
+        "edges": [
+          [
+            "0",
+            "9",
+            "3"
+          ]
+        ],
+        "origin": "0",
+        "target": "0",
+        "hops": "7"
+      },
+      "harness": "bind original = [list: (0, 9, 3)];\nbind outcome = minimum_exact_hop_walk(1, original, 0, 0, 7);\nassert(original == [list: (0, 9, 3)]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { match on v { case None { print(\"none\"); } case Some(cost) { print(\"some\", cost); } } } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error hops\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "validate_endpoint_at_zero",
+      "arguments": {
+        "size": "1",
+        "edges": [
+          [
+            "0",
+            "9",
+            "3"
+          ]
+        ],
+        "origin": "0",
+        "target": "0",
+        "hops": "0"
+      },
+      "harness": "bind original = [list: (0, 9, 3)];\nbind outcome = minimum_exact_hop_walk(1, original, 0, 0, 0);\nassert(original == [list: (0, 9, 3)]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { match on v { case None { print(\"none\"); } case Some(cost) { print(\"some\", cost); } } } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error endpoint\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "single_directed",
+      "arguments": {
+        "size": "2",
+        "edges": [
+          [
+            "0",
+            "1",
+            "2"
+          ]
+        ],
+        "origin": "0",
+        "target": "1",
+        "hops": "1"
+      },
+      "harness": "bind original = [list: (0, 1, 2)];\nbind outcome = minimum_exact_hop_walk(2, original, 0, 1, 1);\nassert(original == [list: (0, 1, 2)]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { match on v { case None { print(\"none\"); } case Some(cost) { print(\"some\", cost); } } } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "reverse_unreachable",
+      "arguments": {
+        "size": "2",
+        "edges": [
+          [
+            "0",
+            "1",
+            "2"
+          ]
+        ],
+        "origin": "1",
+        "target": "0",
+        "hops": "1"
+      },
+      "harness": "bind original = [list: (0, 1, 2)];\nbind outcome = minimum_exact_hop_walk(2, original, 1, 0, 1);\nassert(original == [list: (0, 1, 2)]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { match on v { case None { print(\"none\"); } case Some(cost) { print(\"some\", cost); } } } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "unreachable_at_two",
+      "arguments": {
+        "size": "2",
+        "edges": [
+          [
+            "0",
+            "1",
+            "2"
+          ]
+        ],
+        "origin": "0",
+        "target": "1",
+        "hops": "2"
+      },
+      "harness": "bind original = [list: (0, 1, 2)];\nbind outcome = minimum_exact_hop_walk(2, original, 0, 1, 2);\nassert(original == [list: (0, 1, 2)]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { match on v { case None { print(\"none\"); } case Some(cost) { print(\"some\", cost); } } } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "parallel_edges",
+      "arguments": {
+        "size": "2",
+        "edges": [
+          [
+            "0",
+            "1",
+            "-2"
+          ],
+          [
+            "0",
+            "1",
+            "3"
+          ]
+        ],
+        "origin": "0",
+        "target": "1",
+        "hops": "1"
+      },
+      "harness": "bind original = [list: (0, 1, -2), (0, 1, 3)];\nbind outcome = minimum_exact_hop_walk(2, original, 0, 1, 1);\nassert(original == [list: (0, 1, -2), (0, 1, 3)]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { match on v { case None { print(\"none\"); } case Some(cost) { print(\"some\", cost); } } } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some -2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_cycle_repeated",
+      "arguments": {
+        "size": "3",
+        "edges": [
+          [
+            "0",
+            "1",
+            "-5"
+          ],
+          [
+            "1",
+            "0",
+            "2"
+          ],
+          [
+            "1",
+            "2",
+            "4"
+          ]
+        ],
+        "origin": "0",
+        "target": "2",
+        "hops": "4"
+      },
+      "harness": "bind original = [list: (0, 1, -5), (1, 0, 2), (1, 2, 4)];\nbind outcome = minimum_exact_hop_walk(3, original, 0, 2, 4);\nassert(original == [list: (0, 1, -5), (1, 0, 2), (1, 2, 4)]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { match on v { case None { print(\"none\"); } case Some(cost) { print(\"some\", cost); } } } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some -4\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "positive_overflow",
+      "arguments": {
+        "size": "1",
+        "edges": [
+          [
+            "0",
+            "0",
+            "9223372036854775807"
+          ]
+        ],
+        "origin": "0",
+        "target": "0",
+        "hops": "6"
+      },
+      "harness": "bind original = [list: (0, 0, 9223372036854775807)];\nbind outcome = minimum_exact_hop_walk(1, original, 0, 0, 6);\nassert(original == [list: (0, 0, 9223372036854775807)]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { match on v { case None { print(\"none\"); } case Some(cost) { print(\"some\", cost); } } } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 55340232221128654842\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_overflow",
+      "arguments": {
+        "size": "1",
+        "edges": [
+          [
+            "0",
+            "0",
+            "-9223372036854775808"
+          ]
+        ],
+        "origin": "0",
+        "target": "0",
+        "hops": "6"
+      },
+      "harness": "bind original = [list: (0, 0, -9223372036854775808)];\nbind outcome = minimum_exact_hop_walk(1, original, 0, 0, 6);\nassert(original == [list: (0, 0, -9223372036854775808)]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { match on v { case None { print(\"none\"); } case Some(cost) { print(\"some\", cost); } } } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some -55340232221128654848\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "choose_exact_path",
+      "arguments": {
+        "size": "3",
+        "edges": [
+          [
+            "0",
+            "2",
+            "-9"
+          ],
+          [
+            "0",
+            "1",
+            "5"
+          ],
+          [
+            "1",
+            "2",
+            "6"
+          ]
+        ],
+        "origin": "0",
+        "target": "2",
+        "hops": "2"
+      },
+      "harness": "bind original = [list: (0, 2, -9), (0, 1, 5), (1, 2, 6)];\nbind outcome = minimum_exact_hop_walk(3, original, 0, 2, 2);\nassert(original == [list: (0, 2, -9), (0, 1, 5), (1, 2, 6)]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { match on v { case None { print(\"none\"); } case Some(cost) { print(\"some\", cost); } } } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 11\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "exact-hop dynamic programming",
+      "directed walks",
+      "option reachability",
+      "BigInt addition"
+    ],
+    "invariant": "After k layers each present entry contains the minimum cost over all walks with exactly k edges from origin, while each absent entry represents an unreachable endpoint at that length.",
+    "approach": "Starting with only origin reachable at cost zero, relax each edge only from the previous hop layer. Compare exact costs or introduce a new reachable value, then publish the assembled layer.",
+    "pitfalls": [
+      "Reusing the previous result in the output layer allows too few edges.",
+      "Reading the current layer while relaxing permits too many edges.",
+      "Treating direction as symmetric changes which walks exist."
+    ],
+    "boundary_reason": "Zero-hop cases, one-way edges, negative cycles at fixed lengths and wide signed totals pin the contract.",
+    "usage": "Compute a bounded walk score with a mandatory number of transitions without representing absence by a numeric sentinel."
+  }
+}

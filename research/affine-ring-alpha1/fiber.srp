@@ -1,0 +1,16 @@
+pure funcra affine_fiber(a: integer, b: integer, target: integer) -> option<tuple<integer, integer>> {
+    if not is_residue(a) or not is_residue(b) or not is_residue(target) { return new option<tuple<integer, integer>>::None(); }
+    bind coefficients = bezout(a);
+    bind divisor = coefficients[0];
+    bind delta = normalize(target - b, 12);
+    if delta % divisor != 0 { return new option<tuple<integer, integer>>::Some((0, 0)); }
+    bind spacing = 12 / divisor;
+    bind first = normalize(coefficients[1] * (delta / divisor), spacing);
+    var bits = 0;
+    var i = 0;
+    while i < divisor {
+        bits |= 1 << (first + i * spacing);
+        i += 1;
+    }
+    return new option<tuple<integer, integer>>::Some((divisor, bits));
+}

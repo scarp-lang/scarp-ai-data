@@ -1,0 +1,322 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-exact-continued-fraction",
+  "title": "Reconstruct an exact canonical finite continued fraction",
+  "difficulty": "intermediate",
+  "intended_use": "curated_training_candidate",
+  "contract": "Given a list of at most 16 signed 64-bit coefficients, return Err(\"empty\") for no coefficients. The initial coefficient can be any integer; all later coefficients must be positive. In a multi-term expansion the last coefficient must exceed one: otherwise return Err(\"noncanonical\"). Return Ok((p,q)) with bigint p and q, where q>0 and p/q is the reduced value of the simple continued fraction. Do not modify the input.",
+  "signature": "funcra exact_continued_fraction(coefficients: list<integer>) -> result<tuple<bigint, bigint>, string>",
+  "reference": "funcra exact_continued_fraction(coefficients: list<integer>) -> result<tuple<bigint, bigint>, string> {\n    bind size = list_len(coefficients);\n    if size == 0 {\n        return new result<tuple<bigint, bigint>, string>::Err(\"empty\");\n    }\n    if size > 1 and coefficients[size - 1] == 1 {\n        return new result<tuple<bigint, bigint>, string>::Err(\"noncanonical\");\n    }\n    var i = 1;\n    while i < size {\n        if coefficients[i] <= 0 {\n            return new result<tuple<bigint, bigint>, string>::Err(\"noncanonical\");\n        }\n        i += 1;\n    }\n\n    // Work backward from the rational sentinel 1/0.\n    var numerator = bigint_from_integer(1);\n    var denominator = bigint_from_integer(0);\n    while i > 0 {\n        i -= 1;\n        bind coefficient = bigint_from_integer(coefficients[i]);\n        bind next = coefficient * numerator + denominator;\n        denominator = numerator;\n        numerator = next;\n    }\n    return new result<tuple<bigint, bigint>, string>::Ok((numerator, denominator));\n}\n",
+  "explanation": "Work from the last term toward the first. Prepending a coefficient transforms p/q to (a*p+q)/p, which preserves coprimality because gcd(a*p+q,p)=gcd(q,p). Strict positivity in the tail ensures that the eventual denominator is positive even if the first coefficient is negative.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "oracle": "tools/check_individual_batch.py:expected_output",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/bigint_arithmetic.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/tuples.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs"
+    ]
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "empty",
+      "arguments": {
+        "coefficients": []
+      },
+      "harness": "bind original = [list: <integer>];\nbind answer = exact_continued_fraction(original);\nassert(original == [list: <integer>]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error empty\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "singleton_zero",
+      "arguments": {
+        "coefficients": [
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: 0];\nbind answer = exact_continued_fraction(original);\nassert(original == [list: 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "singleton_one",
+      "arguments": {
+        "coefficients": [
+          "1"
+        ]
+      },
+      "harness": "bind original = [list: 1];\nbind answer = exact_continued_fraction(original);\nassert(original == [list: 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "singleton_minimum",
+      "arguments": {
+        "coefficients": [
+          "-9223372036854775808"
+        ]
+      },
+      "harness": "bind original = [list: -9223372036854775808];\nbind answer = exact_continued_fraction(original);\nassert(original == [list: -9223372036854775808]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok -9223372036854775808 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "half",
+      "arguments": {
+        "coefficients": [
+          "0",
+          "2"
+        ]
+      },
+      "harness": "bind original = [list: 0, 2];\nbind answer = exact_continued_fraction(original);\nassert(original == [list: 0, 2]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_first",
+      "arguments": {
+        "coefficients": [
+          "-3",
+          "2",
+          "5"
+        ]
+      },
+      "harness": "bind original = [list: -3, 2, 5];\nbind answer = exact_continued_fraction(original);\nassert(original == [list: -3, 2, 5]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok -28 11\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "unit_interior",
+      "arguments": {
+        "coefficients": [
+          "1",
+          "1",
+          "2"
+        ]
+      },
+      "harness": "bind original = [list: 1, 1, 2];\nbind answer = exact_continued_fraction(original);\nassert(original == [list: 1, 1, 2]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 5 3\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "trailing_one",
+      "arguments": {
+        "coefficients": [
+          "2",
+          "4",
+          "1"
+        ]
+      },
+      "harness": "bind original = [list: 2, 4, 1];\nbind answer = exact_continued_fraction(original);\nassert(original == [list: 2, 4, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error noncanonical\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "trailing_zero",
+      "arguments": {
+        "coefficients": [
+          "4",
+          "2",
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: 4, 2, 0];\nbind answer = exact_continued_fraction(original);\nassert(original == [list: 4, 2, 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error noncanonical\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_tail",
+      "arguments": {
+        "coefficients": [
+          "3",
+          "-2",
+          "5"
+        ]
+      },
+      "harness": "bind original = [list: 3, -2, 5];\nbind answer = exact_continued_fraction(original);\nassert(original == [list: 3, -2, 5]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error noncanonical\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_interior",
+      "arguments": {
+        "coefficients": [
+          "3",
+          "0",
+          "5"
+        ]
+      },
+      "harness": "bind original = [list: 3, 0, 5];\nbind answer = exact_continued_fraction(original);\nassert(original == [list: 3, 0, 5]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error noncanonical\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_tail_extreme",
+      "arguments": {
+        "coefficients": [
+          "4",
+          "-9223372036854775808",
+          "2"
+        ]
+      },
+      "harness": "bind original = [list: 4, -9223372036854775808, 2];\nbind answer = exact_continued_fraction(original);\nassert(original == [list: 4, -9223372036854775808, 2]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error noncanonical\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "first_and_tail_extremes",
+      "arguments": {
+        "coefficients": [
+          "-9223372036854775808",
+          "9223372036854775807",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind original = [list: -9223372036854775808, 9223372036854775807, 9223372036854775807];\nbind answer = exact_continued_fraction(original);\nassert(original == [list: -9223372036854775808, 9223372036854775807, 9223372036854775807]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok -784637716923335095309332494440489070290330498878974984193 85070591730234615847396907784232501250\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "known_415_over_93",
+      "arguments": {
+        "coefficients": [
+          "4",
+          "2",
+          "6",
+          "7"
+        ]
+      },
+      "harness": "bind original = [list: 4, 2, 6, 7];\nbind answer = exact_continued_fraction(original);\nassert(original == [list: 4, 2, 6, 7]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 415 93\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "many_unit_terms",
+      "arguments": {
+        "coefficients": [
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "2"
+        ]
+      },
+      "harness": "bind original = [list: 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2];\nbind answer = exact_continued_fraction(original);\nassert(original == [list: 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2584 1597\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "max_size_and_large_tail",
+      "arguments": {
+        "coefficients": [
+          "0",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind original = [list: 0, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807];\nbind answer = exact_continued_fraction(original);\nassert(original == [list: 0, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 32244539253885818209866362011671001796934137102680722720923634875441708631457015096955291911806318125585857483542970589834812345527148565237216743039875843862678972588853717923083203998559765455682066376847772109081653064797765006271011354324682467573769848896881250 297403381695556612075944410821692838560124254617113978780950794378482465161302825899735963187138096002713073189150047113314696918202652479572020303529806314246306549589922499128661920517550425239685260948578158871240773205288047386072130739392737130575928898264095041854660123813739557\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "bigint",
+      "euclidean_arithmetic",
+      "continued_fractions",
+      "result"
+    ],
+    "invariant": "The current numerator and denominator are coprime; once the first step consumes a positive tail term, prepending further positive tail terms maintains both positivity and reducedness.",
+    "approach": "Validate the canonical representation, then prepend coefficients one by one to the bigint rational state.",
+    "pitfalls": [
+      "Forbid a negative initial coefficient even though it is valid.",
+      "Permit zero or negative tail coefficients, or a trailing one.",
+      "Swap the numerator and denominator updates in place without a saved next numerator.",
+      "Accumulate large convergents in fixed-width integer arithmetic."
+    ],
+    "boundary_reason": "Singletons of either sign, leading zero, division-free negative values, malformed tails, and wide continuants distinguish positivity, canonicality and precision.",
+    "usage": "Public curated candidate with pending review; not a held-out evaluation benchmark."
+  }
+}

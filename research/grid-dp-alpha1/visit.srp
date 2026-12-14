@@ -1,0 +1,8 @@
+pure funcra grid_visit(mask: integer, index: integer) -> option<integer> {
+    if not valid_grid_mask(mask) or index < 0 or index >= 12 {
+        return new option<integer>::None();
+    }
+    bind prefixes = grid_prefix_counts(mask);
+    bind suffixes = grid_suffix_counts(mask);
+    return new option<integer>::Some(prefixes[index] * suffixes[index]);
+}

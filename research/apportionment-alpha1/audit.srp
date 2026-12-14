@@ -1,0 +1,34 @@
+pure funcra seat_audit(
+    votes: array<integer, 4>, house: integer, method: integer, offered: array<integer, 4>
+) -> option<boolean> {
+    if claim_total(votes) <= 0 or not valid_house(house) or method < 0 or method > 1 {
+        return new option<boolean>::None();
+    }
+    var party = 0;
+    var sum = 0;
+    while party < 4 {
+        if offered[party] < 0 or offered[party] > house { return new option<boolean>::Some(false); }
+        sum += offered[party];
+        party += 1;
+    }
+    if sum != house { return new option<boolean>::Some(false); }
+
+    // Any out-of-order seat must appear at the boundary: compare each party's
+    // last awarded seat priority with every party's next unawarded priority.
+    party = 0;
+    while party < 4 {
+        if offered[party] > 0 {
+            bind last = priority_divisor(offered[party] - 1, method);
+            var challenger = 0;
+            while challenger < 4 {
+                bind next = priority_divisor(offered[challenger], method);
+                if priority_ahead(votes, challenger, next, party, last) {
+                    return new option<boolean>::Some(false);
+                }
+                challenger += 1;
+            }
+        }
+        party += 1;
+    }
+    return new option<boolean>::Some(true);
+}

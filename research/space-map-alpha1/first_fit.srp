@@ -1,0 +1,14 @@
+pure funcra space_first_fit(cells: array<integer, 8>, width: integer, alignment: integer) -> result<option<integer>, string> {
+    if not valid_space(cells) or width < 1 or width > 8 or
+        (alignment != 1 and alignment != 2 and alignment != 4 and alignment != 8) {
+        return new result<option<integer>, string>::Err("invalid");
+    }
+    var start = 0;
+    while start <= 8 - width {
+        if owns_span(cells, 0, start, width) {
+            return new result<option<integer>, string>::Ok(new option<integer>::Some(start));
+        }
+        start += alignment;
+    }
+    return new result<option<integer>, string>::Ok(new option<integer>::None());
+}

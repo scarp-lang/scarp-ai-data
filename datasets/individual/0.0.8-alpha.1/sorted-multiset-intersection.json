@@ -1,0 +1,529 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-sorted-multiset-intersection",
+  "title": "Intersect sorted integer lists with multiplicity",
+  "difficulty": "intermediate",
+  "intended_use": "curated_training_candidate",
+  "contract": "Given two nondecreasing lists of up to 64 signed integers each, return their sorted multiset intersection. For each value, include the smaller of its counts in the two inputs. Neither input changes.",
+  "signature": "funcra intersect_sorted(left: list<integer>, right: list<integer>) -> list<integer>",
+  "reference": "funcra intersect_sorted(left: list<integer>, right: list<integer>) -> list<integer> {\n    var out = [list: <integer>];\n    var i = 0;\n    var j = 0;\n    while i < list_len(left) and j < list_len(right) {\n        bind lv = left[i];\n        bind rv = right[j];\n        if lv < rv {\n            i += 1;\n        } elif lv > rv {\n            j += 1;\n        } else {\n            out = list_push(out, lv);\n            i += 1;\n            j += 1;\n        }\n    }\n    return out;\n}\n",
+  "explanation": "Compare two leading undecided values. Discard the lower one when they differ; when they match, emit one occurrence and consume one item from each list.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "oracle": "tools/check_individual_batch.py:expected_output",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/booleans.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/persistent_list_updates.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/tuples.srp"
+    ]
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "both_empty",
+      "arguments": {
+        "left": [],
+        "right": []
+      },
+      "harness": "bind left = [list: <integer>];\nbind right = [list: <integer>];\nbind shared = intersect_sorted(left, right);\nassert(left == [list: <integer>]);\nassert(right == [list: <integer>]);\nprint(list_len(shared));\nvar index = 0;\nwhile index < list_len(shared) {\n    print(shared[index]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "left_empty",
+      "arguments": {
+        "left": [],
+        "right": [
+          "5"
+        ]
+      },
+      "harness": "bind left = [list: <integer>];\nbind right = [list: 5];\nbind shared = intersect_sorted(left, right);\nassert(left == [list: <integer>]);\nassert(right == [list: 5]);\nprint(list_len(shared));\nvar index = 0;\nwhile index < list_len(shared) {\n    print(shared[index]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "right_empty",
+      "arguments": {
+        "left": [
+          "0"
+        ],
+        "right": []
+      },
+      "harness": "bind left = [list: 0];\nbind right = [list: <integer>];\nbind shared = intersect_sorted(left, right);\nassert(left == [list: 0]);\nassert(right == [list: <integer>]);\nprint(list_len(shared));\nvar index = 0;\nwhile index < list_len(shared) {\n    print(shared[index]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "matching_singletons",
+      "arguments": {
+        "left": [
+          "8"
+        ],
+        "right": [
+          "8"
+        ]
+      },
+      "harness": "bind left = [list: 8];\nbind right = [list: 8];\nbind shared = intersect_sorted(left, right);\nassert(left == [list: 8]);\nassert(right == [list: 8]);\nprint(list_len(shared));\nvar index = 0;\nwhile index < list_len(shared) {\n    print(shared[index]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "1\n8\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "left_excess",
+      "arguments": {
+        "left": [
+          "0",
+          "0",
+          "0"
+        ],
+        "right": [
+          "0",
+          "0"
+        ]
+      },
+      "harness": "bind left = [list: 0, 0, 0];\nbind right = [list: 0, 0];\nbind shared = intersect_sorted(left, right);\nassert(left == [list: 0, 0, 0]);\nassert(right == [list: 0, 0]);\nprint(list_len(shared));\nvar index = 0;\nwhile index < list_len(shared) {\n    print(shared[index]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "2\n0\n0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "right_excess",
+      "arguments": {
+        "left": [
+          "-1",
+          "-1"
+        ],
+        "right": [
+          "-1",
+          "-1",
+          "-1"
+        ]
+      },
+      "harness": "bind left = [list: -1, -1];\nbind right = [list: -1, -1, -1];\nbind shared = intersect_sorted(left, right);\nassert(left == [list: -1, -1]);\nassert(right == [list: -1, -1, -1]);\nprint(list_len(shared));\nvar index = 0;\nwhile index < list_len(shared) {\n    print(shared[index]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "2\n-1\n-1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "alternating_distinct",
+      "arguments": {
+        "left": [
+          "0",
+          "2",
+          "4"
+        ],
+        "right": [
+          "1",
+          "3",
+          "5"
+        ]
+      },
+      "harness": "bind left = [list: 0, 2, 4];\nbind right = [list: 1, 3, 5];\nbind shared = intersect_sorted(left, right);\nassert(left == [list: 0, 2, 4]);\nassert(right == [list: 1, 3, 5]);\nprint(list_len(shared));\nvar index = 0;\nwhile index < list_len(shared) {\n    print(shared[index]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "tails",
+      "arguments": {
+        "left": [
+          "0",
+          "0",
+          "1",
+          "2",
+          "4",
+          "8"
+        ],
+        "right": [
+          "0",
+          "2",
+          "3",
+          "8",
+          "8",
+          "10"
+        ]
+      },
+      "harness": "bind left = [list: 0, 0, 1, 2, 4, 8];\nbind right = [list: 0, 2, 3, 8, 8, 10];\nbind shared = intersect_sorted(left, right);\nassert(left == [list: 0, 0, 1, 2, 4, 8]);\nassert(right == [list: 0, 2, 3, 8, 8, 10]);\nprint(list_len(shared));\nvar index = 0;\nwhile index < list_len(shared) {\n    print(shared[index]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "3\n0\n2\n8\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "signed_bounds",
+      "arguments": {
+        "left": [
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-1",
+          "0",
+          "9223372036854775807"
+        ],
+        "right": [
+          "-9223372036854775808",
+          "0",
+          "9223372036854775807",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind left = [list: -9223372036854775808, -9223372036854775808, -1, 0, 9223372036854775807];\nbind right = [list: -9223372036854775808, 0, 9223372036854775807, 9223372036854775807];\nbind shared = intersect_sorted(left, right);\nassert(left == [list: -9223372036854775808, -9223372036854775808, -1, 0, 9223372036854775807]);\nassert(right == [list: -9223372036854775808, 0, 9223372036854775807, 9223372036854775807]);\nprint(list_len(shared));\nvar index = 0;\nwhile index < list_len(shared) {\n    print(shared[index]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "3\n-9223372036854775808\n0\n9223372036854775807\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "mixed_sign",
+      "arguments": {
+        "left": [
+          "-3",
+          "-2",
+          "-2",
+          "-1",
+          "0",
+          "1",
+          "5"
+        ],
+        "right": [
+          "-4",
+          "-3",
+          "-2",
+          "-2",
+          "0",
+          "1",
+          "2"
+        ]
+      },
+      "harness": "bind left = [list: -3, -2, -2, -1, 0, 1, 5];\nbind right = [list: -4, -3, -2, -2, 0, 1, 2];\nbind shared = intersect_sorted(left, right);\nassert(left == [list: -3, -2, -2, -1, 0, 1, 5]);\nassert(right == [list: -4, -3, -2, -2, 0, 1, 2]);\nprint(list_len(shared));\nvar index = 0;\nwhile index < list_len(shared) {\n    print(shared[index]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "5\n-3\n-2\n-2\n0\n1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "long_runs",
+      "arguments": {
+        "left": [
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "0",
+          "1",
+          "1",
+          "2"
+        ],
+        "right": [
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "-2",
+          "0",
+          "0",
+          "1",
+          "1",
+          "3"
+        ]
+      },
+      "harness": "bind left = [list: -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, 0, 1, 1, 2];\nbind right = [list: -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, 0, 0, 1, 1, 3];\nbind shared = intersect_sorted(left, right);\nassert(left == [list: -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, 0, 1, 1, 2]);\nassert(right == [list: -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, -2, 0, 0, 1, 1, 3]);\nprint(list_len(shared));\nvar index = 0;\nwhile index < list_len(shared) {\n    print(shared[index]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "62\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n-2\n0\n1\n1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "late_matches",
+      "arguments": {
+        "left": [
+          "-48",
+          "-47",
+          "-46",
+          "-45",
+          "-44",
+          "-43",
+          "-42",
+          "-41",
+          "-40",
+          "-39",
+          "-38",
+          "-37",
+          "-36",
+          "-35",
+          "-34",
+          "-33",
+          "-32",
+          "-31",
+          "-30",
+          "-29",
+          "-28",
+          "-27",
+          "-26",
+          "-25",
+          "-24",
+          "-23",
+          "-22",
+          "-21",
+          "-20",
+          "-19",
+          "-18",
+          "-17",
+          "-16",
+          "-15",
+          "-14",
+          "-13",
+          "-12",
+          "-11",
+          "-10",
+          "-9",
+          "-8",
+          "-7",
+          "-6",
+          "-5",
+          "-4",
+          "-3",
+          "-2",
+          "-1",
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15"
+        ],
+        "right": [
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20",
+          "21",
+          "22",
+          "23",
+          "24",
+          "25",
+          "26",
+          "27",
+          "28",
+          "29",
+          "30",
+          "31",
+          "32",
+          "33",
+          "34",
+          "35",
+          "36",
+          "37",
+          "38",
+          "39",
+          "40",
+          "41",
+          "42",
+          "43",
+          "44",
+          "45",
+          "46",
+          "47",
+          "48",
+          "49",
+          "50",
+          "51",
+          "52",
+          "53",
+          "54",
+          "55",
+          "56",
+          "57",
+          "58",
+          "59",
+          "60",
+          "61",
+          "62",
+          "63",
+          "64",
+          "65",
+          "66",
+          "67",
+          "68",
+          "69"
+        ]
+      },
+      "harness": "bind left = [list: -48, -47, -46, -45, -44, -43, -42, -41, -40, -39, -38, -37, -36, -35, -34, -33, -32, -31, -30, -29, -28, -27, -26, -25, -24, -23, -22, -21, -20, -19, -18, -17, -16, -15, -14, -13, -12, -11, -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];\nbind right = [list: 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69];\nbind shared = intersect_sorted(left, right);\nassert(left == [list: -48, -47, -46, -45, -44, -43, -42, -41, -40, -39, -38, -37, -36, -35, -34, -33, -32, -31, -30, -29, -28, -27, -26, -25, -24, -23, -22, -21, -20, -19, -18, -17, -16, -15, -14, -13, -12, -11, -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);\nassert(right == [list: 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69]);\nprint(list_len(shared));\nvar index = 0;\nwhile index < list_len(shared) {\n    print(shared[index]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "4\n12\n13\n14\n15\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "ordered scan",
+      "multiset counts",
+      "persistent lists"
+    ],
+    "invariant": "All emitted matches pair distinct consumed items of equal value. A discarded smaller item cannot match any remaining item in the other list.",
+    "approach": "Advance one cursor past a smaller item. On a match advance both cursors and append once.",
+    "pitfalls": [
+      "Using a set erases repeated matches.",
+      "Advancing only one cursor on equality can reuse the same item multiple times.",
+      "Computing a difference instead of comparing directly can overflow at signed extrema."
+    ],
+    "boundary_reason": "Empty inputs, unequal runs of repeated values, and signed extrema distinguish incorrect cursor movement and unsafe comparison.",
+    "usage": "For [list: 1, 1, 2, 4] and [list: 1, 1, 1, 4], the intersection is [list: 1, 1, 4]."
+  }
+}

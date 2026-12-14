@@ -1,0 +1,35 @@
+funcra open_phase(present: boolean, name: string) -> option<string> {
+    print("open", name);
+    if present { return new option<string>::Some(name); }
+    return new option<string>::None();
+}
+
+funcra validate_phase(present: boolean, name: string) -> option<integer> {
+    print("validate", name);
+    if present { return new option<integer>::Some(text_len(name)); }
+    return new option<integer>::None();
+}
+
+pure funcra accepts_selection(value: option<tuple<string, integer>>, gate: integer) -> boolean {
+    match on value {
+        case Some(_) { return gate != 1; }
+        case None { return gate != 2; }
+    }
+}
+
+funcra select(first: boolean, second: boolean, name: string, gate: integer)
+    -> option<tuple<string, integer>>
+    ensures accepts_selection(result, gate);
+{
+    bind opened = open_phase(first, name)?;
+    bind length = validate_phase(second, opened)?;
+    print("assembled", opened);
+    return new option<tuple<string, integer>>::Some((opened, length));
+}
+
+funcra show(value: option<tuple<string, integer>>) -> unit {
+    match on value {
+        case Some((item, length)) { print("selected", item, length); }
+        case None { print("absent"); }
+    }
+}

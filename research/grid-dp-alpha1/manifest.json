@@ -1,0 +1,69 @@
+{
+  "format": "scarp-research-grid-dp/v1",
+  "intended_use": "curated_training_candidate",
+  "validation": {"status": "pending"},
+  "license_status": "pending_review",
+  "compiler": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+  "syntax_references": [
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/docs/fixed-arrays.md",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/loops.srp",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs"
+  ],
+  "tasks": {
+    "count": {
+      "contract": "Return Some of the number of routes from cell zero to cell eleven without entering any blocked cell. Invalid non-12-bit masks return None.",
+      "invariant": "A cell's count sums incoming top and left predecessors; a blocked cell contributes zero, including start and destination.",
+      "cases": [
+        ["all_open", [0], "some 10"],
+        ["central_obstacle", [32], "some 4"],
+        ["lower_left_obstacle", [256], "some 9"],
+        ["start_blocked", [1], "some 0"],
+        ["finish_blocked", [2048], "some 0"],
+        ["both_open_but_cut_off", [18], "some 0"],
+        ["outside_bits", [4096], "none"],
+        ["negative_mask", [-1], "none"]
+      ]
+    },
+    "visit": {
+      "contract": "Return Some of the number of valid start-to-finish routes visiting the requested cell. Reject invalid masks or cells and return zero for a valid but unvisited cell.",
+      "invariant": "Each route through a waypoint decomposes uniquely into its incoming and outgoing monotone subpaths.",
+      "cases": [
+        ["central_waypoint", [0,5], "some 6"],
+        ["upper_right_waypoint", [0,3], "some 1"],
+        ["central_blocked", [32,5], "some 0"],
+        ["start_equals_total", [32,0], "some 4"],
+        ["finish_equals_total", [32,11], "some 4"],
+        ["open_waypoint_cut_off", [18,6], "some 0"],
+        ["negative_cell", [0,-1], "none"],
+        ["outside_cell", [0,12], "none"]
+      ]
+    },
+    "kth": {
+      "contract": "Return the zero-based lexicographic valid route at ordinal k, or None if absent or invalid. The return value is the five-bit route code with D=0 and R=1.",
+      "invariant": "At each cell, all down-prefixed routes precede all right-prefixed routes. Skip a branch by subtracting exactly its count.",
+      "cases": [
+        ["first_route", [0,0], "some 7"],
+        ["first_route_starting_right", [0,4], "some 19"],
+        ["last_route", [0,9], "some 28"],
+        ["open_no_ordinal", [0,10], "none"],
+        ["skips_blocked_paths", [32,1], "some 25"],
+        ["blocked_no_ordinal", [32,4], "none"],
+        ["negative_ordinal", [0,-1], "none"],
+        ["start_blocked", [1,0], "none"]
+      ]
+    },
+    "best": {
+      "contract": "Return Some(total signed cost, route code), including both endpoints, with minimum total first and lexicographically least route on ties. Reject malformed masks or costs outside plus/minus one million, even for a blocked cell.",
+      "invariant": "The minimum of valid suffix costs depends only on the current cell. Prefer down on equal costs to preserve lexicographically least routes.",
+      "cases": [
+        ["all_ties", [0,[0,0,0,0,0,0,0,0,0,0,0,0]], "some 0 7"],
+        ["negative_bonus", [0,[0,0,0,0,0,-4,3,0,0,0,0,0]], "some -4 11"],
+        ["obstacle_hides_bonus", [32,[0,0,0,0,0,-4,3,0,0,0,0,0]], "some 0 7"],
+        ["cost_includes_finish", [0,[13,0,0,0,0,0,0,0,0,0,0,-20]], "some -7 7"],
+        ["exact_lower", [0,[-1000000,-1000000,-1000000,-1000000,-1000000,-1000000,-1000000,-1000000,-1000000,-1000000,-1000000,-1000000]], "some -6000000 7"],
+        ["no_route", [18,[0,0,0,0,0,0,0,0,0,0,0,0]], "none"],
+        ["invalid_behind_obstacle", [32,[0,0,0,0,0,1000001,0,0,0,0,0,0]], "none"]
+      ]
+    }
+  }
+}

@@ -1,0 +1,19 @@
+pub record Cell {
+    total: integer,
+    trail: list<integer>
+}
+
+pub pure funcra empty() -> record Cell {
+    return new Cell { total: 0, trail: [list: <integer>] };
+}
+
+pub pure funcra append(previous: record Cell, delta: integer) -> record Cell {
+    return new Cell {
+        total: previous->total + delta,
+        trail: list_push(previous->trail, delta)
+    };
+}
+
+pub pure funcra visible(value: record Cell) -> tuple<integer, list<integer>> {
+    return (value->total, value->trail);
+}

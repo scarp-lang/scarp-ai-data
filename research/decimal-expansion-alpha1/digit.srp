@@ -1,0 +1,12 @@
+pure funcra decimal_digit(n: integer, d: integer, p: integer) -> option<integer> {
+    if not valid_fraction(n, d) or p <= 0 or not valid_precision(p) {
+        return new option<integer>::None();
+    }
+    var remainder = magnitude(n) % d;
+    var step = 1;
+    while step < p {
+        remainder = (10 * remainder) % d;
+        step += 1;
+    }
+    return new option<integer>::Some((10 * remainder) / d);
+}

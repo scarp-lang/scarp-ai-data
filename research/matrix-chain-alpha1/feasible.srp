@@ -1,0 +1,15 @@
+pure funcra chain_feasible(word: integer, budget: integer) -> option<tuple<integer, integer>> {
+    if not legal_chain(word) { return new option<tuple<integer, integer>>::None(); }
+    bind costs = matrix_plans(word);
+    var mask = 0;
+    var count = 0;
+    var i = 0;
+    while i < 5 {
+        if costs[i] <= budget {
+            mask = mask | (1 << i);
+            count += 1;
+        }
+        i += 1;
+    }
+    return new option<tuple<integer, integer>>::Some((count, mask));
+}

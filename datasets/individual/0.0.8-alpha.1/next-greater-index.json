@@ -1,0 +1,304 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-next-greater-index",
+  "title": "Find the next strictly greater value's index for every reading",
+  "difficulty": "intermediate",
+  "intended_use": "curated_training_candidate",
+  "contract": "Given at most 64 signed 64-bit integer readings, return for each zero-based position the least larger position holding a strictly greater reading. Use -1 when no such position exists. Do not modify the input.",
+  "signature": "funcra next_greater(xs: list<integer>) -> list<integer>",
+  "reference": "funcra next_greater(xs: list<integer>) -> list<integer> {\n    var indices: list<integer> = [list: <integer>];\n    var stack: list<integer> = [list: <integer>];\n    var i = 0;\n    while i < list_len(xs) {\n        indices = list_push(indices, -1);\n        i += 1;\n    }\n    while i > 0 {\n        i -= 1;\n        while list_len(stack) > 0 {\n            bind end = list_len(stack) - 1;\n            bind candidate = stack[end];\n            if xs[candidate] > xs[i] {\n                indices = list_set(indices, i, candidate);\n                break;\n            }\n            stack = list_remove(stack, end);\n        }\n        stack = list_push(stack, i);\n    }\n    return indices;\n}\n",
+  "explanation": "Scan right to left with a stack of viable indices. Equal or smaller readings cannot serve as a strictly greater match for the current reading and are dominated for all earlier candidates by the closer current index.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "oracle": "tools/check_individual_batch.py:expected_output",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/booleans.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/persistent_list_updates.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/tuples.srp"
+    ]
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "empty",
+      "arguments": {
+        "xs": []
+      },
+      "harness": "bind original = [list: <integer>];\nbind indices = next_greater(original);\nassert(original == [list: <integer>]);\nprint(list_len(indices));\nvar i = 0;\nwhile i < list_len(indices) {\n    print(indices[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "singleton",
+      "arguments": {
+        "xs": [
+          "-9"
+        ]
+      },
+      "harness": "bind original = [list: -9];\nbind indices = next_greater(original);\nassert(original == [list: -9]);\nprint(list_len(indices));\nvar i = 0;\nwhile i < list_len(indices) {\n    print(indices[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "1\n-1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "increasing",
+      "arguments": {
+        "xs": [
+          "1",
+          "2",
+          "3"
+        ]
+      },
+      "harness": "bind original = [list: 1, 2, 3];\nbind indices = next_greater(original);\nassert(original == [list: 1, 2, 3]);\nprint(list_len(indices));\nvar i = 0;\nwhile i < list_len(indices) {\n    print(indices[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "3\n1\n2\n-1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "decreasing",
+      "arguments": {
+        "xs": [
+          "9",
+          "6",
+          "3",
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: 9, 6, 3, 0];\nbind indices = next_greater(original);\nassert(original == [list: 9, 6, 3, 0]);\nprint(list_len(indices));\nvar i = 0;\nwhile i < list_len(indices) {\n    print(indices[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "4\n-1\n-1\n-1\n-1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "equal_then_higher",
+      "arguments": {
+        "xs": [
+          "3",
+          "3",
+          "4"
+        ]
+      },
+      "harness": "bind original = [list: 3, 3, 4];\nbind indices = next_greater(original);\nassert(original == [list: 3, 3, 4]);\nprint(list_len(indices));\nvar i = 0;\nwhile i < list_len(indices) {\n    print(indices[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "3\n2\n2\n-1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "flat",
+      "arguments": {
+        "xs": [
+          "6",
+          "6",
+          "6",
+          "6"
+        ]
+      },
+      "harness": "bind original = [list: 6, 6, 6, 6];\nbind indices = next_greater(original);\nassert(original == [list: 6, 6, 6, 6]);\nprint(list_len(indices));\nvar i = 0;\nwhile i < list_len(indices) {\n    print(indices[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "4\n-1\n-1\n-1\n-1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "skip_inner_smaller",
+      "arguments": {
+        "xs": [
+          "5",
+          "1",
+          "3",
+          "4",
+          "7"
+        ]
+      },
+      "harness": "bind original = [list: 5, 1, 3, 4, 7];\nbind indices = next_greater(original);\nassert(original == [list: 5, 1, 3, 4, 7]);\nprint(list_len(indices));\nvar i = 0;\nwhile i < list_len(indices) {\n    print(indices[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "5\n4\n2\n3\n4\n-1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "ignore_farther_greater",
+      "arguments": {
+        "xs": [
+          "2",
+          "3",
+          "10"
+        ]
+      },
+      "harness": "bind original = [list: 2, 3, 10];\nbind indices = next_greater(original);\nassert(original == [list: 2, 3, 10]);\nprint(list_len(indices));\nvar i = 0;\nwhile i < list_len(indices) {\n    print(indices[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "3\n1\n2\n-1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "some_missing",
+      "arguments": {
+        "xs": [
+          "3",
+          "1",
+          "3",
+          "4"
+        ]
+      },
+      "harness": "bind original = [list: 3, 1, 3, 4];\nbind indices = next_greater(original);\nassert(original == [list: 3, 1, 3, 4]);\nprint(list_len(indices));\nvar i = 0;\nwhile i < list_len(indices) {\n    print(indices[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "4\n3\n2\n3\n-1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_order",
+      "arguments": {
+        "xs": [
+          "-4",
+          "-8",
+          "-3",
+          "-1"
+        ]
+      },
+      "harness": "bind original = [list: -4, -8, -3, -1];\nbind indices = next_greater(original);\nassert(original == [list: -4, -8, -3, -1]);\nprint(list_len(indices));\nvar i = 0;\nwhile i < list_len(indices) {\n    print(indices[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "4\n2\n2\n3\n-1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "extremes",
+      "arguments": {
+        "xs": [
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind original = [list: -9223372036854775808, -9223372036854775808, 9223372036854775807, -9223372036854775808, 9223372036854775807];\nbind indices = next_greater(original);\nassert(original == [list: -9223372036854775808, -9223372036854775808, 9223372036854775807, -9223372036854775808, 9223372036854775807]);\nprint(list_len(indices));\nvar i = 0;\nwhile i < list_len(indices) {\n    print(indices[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "5\n2\n2\n-1\n4\n-1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "maximum_length",
+      "arguments": {
+        "xs": [
+          "9223372036854775807",
+          "-9223372036854775808",
+          "1",
+          "0",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "1",
+          "0",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "1",
+          "0",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "1",
+          "0",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "1",
+          "0",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "1",
+          "0",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "1",
+          "0",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "1",
+          "0",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "1",
+          "0",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "1",
+          "0",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "1",
+          "0",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "1",
+          "0",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "1",
+          "0",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "1",
+          "0",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "1",
+          "0",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "1",
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: 9223372036854775807, -9223372036854775808, 1, 0, 9223372036854775807, -9223372036854775808, 1, 0, 9223372036854775807, -9223372036854775808, 1, 0, 9223372036854775807, -9223372036854775808, 1, 0, 9223372036854775807, -9223372036854775808, 1, 0, 9223372036854775807, -9223372036854775808, 1, 0, 9223372036854775807, -9223372036854775808, 1, 0, 9223372036854775807, -9223372036854775808, 1, 0, 9223372036854775807, -9223372036854775808, 1, 0, 9223372036854775807, -9223372036854775808, 1, 0, 9223372036854775807, -9223372036854775808, 1, 0, 9223372036854775807, -9223372036854775808, 1, 0, 9223372036854775807, -9223372036854775808, 1, 0, 9223372036854775807, -9223372036854775808, 1, 0, 9223372036854775807, -9223372036854775808, 1, 0, 9223372036854775807, -9223372036854775808, 1, 0];\nbind indices = next_greater(original);\nassert(original == [list: 9223372036854775807, -9223372036854775808, 1, 0, 9223372036854775807, -9223372036854775808, 1, 0, 9223372036854775807, -9223372036854775808, 1, 0, 9223372036854775807, -9223372036854775808, 1, 0, 9223372036854775807, -9223372036854775808, 1, 0, 9223372036854775807, -9223372036854775808, 1, 0, 9223372036854775807, -9223372036854775808, 1, 0, 9223372036854775807, -9223372036854775808, 1, 0, 9223372036854775807, -9223372036854775808, 1, 0, 9223372036854775807, -9223372036854775808, 1, 0, 9223372036854775807, -9223372036854775808, 1, 0, 9223372036854775807, -9223372036854775808, 1, 0, 9223372036854775807, -9223372036854775808, 1, 0, 9223372036854775807, -9223372036854775808, 1, 0, 9223372036854775807, -9223372036854775808, 1, 0, 9223372036854775807, -9223372036854775808, 1, 0]);\nprint(list_len(indices));\nvar i = 0;\nwhile i < list_len(indices) {\n    print(indices[i]);\n    i += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "64\n-1\n2\n4\n4\n-1\n6\n8\n8\n-1\n10\n12\n12\n-1\n14\n16\n16\n-1\n18\n20\n20\n-1\n22\n24\n24\n-1\n26\n28\n28\n-1\n30\n32\n32\n-1\n34\n36\n36\n-1\n38\n40\n40\n-1\n42\n44\n44\n-1\n46\n48\n48\n-1\n50\n52\n52\n-1\n54\n56\n56\n-1\n58\n60\n60\n-1\n62\n-1\n-1\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "monotone stack",
+      "nearest-index lookup",
+      "strict comparisons",
+      "persistent lists"
+    ],
+    "invariant": "After discarding dominated suffix indices, the stack's top is the closest remaining index with a strictly greater value, if one exists.",
+    "approach": "Initialize all positions with the missing sentinel. Walk the original indices from right to left; pop values at most as large as the current one, record the surviving top, and push the current index.",
+    "pitfalls": [
+      "Do not keep equal values as successful matches.",
+      "Return original indices, not greater readings or distances.",
+      "Never subtract two readings to compare them, because their difference can overflow."
+    ],
+    "boundary_reason": "Equal plateaus distinguish strict comparison from inclusive comparison. Alternating minimum and maximum readings exercise direct relational comparisons without overflow.",
+    "usage": "next_greater([list: 3, 1, 3, 4]) yields [list: 3, 2, 3, -1]."
+  }
+}

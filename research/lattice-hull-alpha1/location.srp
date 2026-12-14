@@ -1,0 +1,32 @@
+pure funcra cross_half(a: integer, b: integer, x2: integer, y2: integer) -> integer {
+    return (px(b)-px(a))*(y2-2*py(a)) - (py(b)-py(a))*(x2-2*px(a));
+}
+pure funcra geom_location(mask: integer, x2: integer, y2: integer) -> option<integer> {
+    if not mask_valid(mask) or x2 < 0 or x2 > 4 or y2 < 0 or y2 > 4 {
+        return new option<integer>::None();
+    }
+    bind polygon = hull(mask);
+    bind n = polygon[0];
+    bind points = polygon[1];
+    if n == 0 { return new option<integer>::Some(0); }
+    if n == 1 {
+        if x2 == 2*px(points[0]) and y2 == 2*py(points[0]) { return new option<integer>::Some(1); }
+        return new option<integer>::Some(0);
+    }
+    if n == 2 {
+        bind a = points[0];
+        bind b = points[1];
+        bind dot = (x2 - 2*px(a))*(x2 - 2*px(b)) + (y2 - 2*py(a))*(y2 - 2*py(b));
+        if cross_half(a,b,x2,y2) == 0 and dot <= 0 { return new option<integer>::Some(1); }
+        return new option<integer>::Some(0);
+    }
+    var classification = 2;
+    var i = 0;
+    while i < n {
+        bind sign = cross_half(points[i], points[(i+1)%n], x2, y2);
+        if sign < 0 { return new option<integer>::Some(0); }
+        if sign == 0 { classification = 1; }
+        i += 1;
+    }
+    return new option<integer>::Some(classification);
+}

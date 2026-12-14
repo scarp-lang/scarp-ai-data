@@ -1,0 +1,7 @@
+pure funcra tree_extent(tape: array<integer, 7>, ordinal: integer) -> option<tuple<integer, integer>> {
+    if not valid_tree(tape) or ordinal < 0 or ordinal >= 3 {
+        return new option<tuple<integer, integer>>::None();
+    }
+    bind start = node_position(tape, ordinal);
+    return new option<tuple<integer, integer>>::Some((start, subtree_end(tape, start) - start));
+}

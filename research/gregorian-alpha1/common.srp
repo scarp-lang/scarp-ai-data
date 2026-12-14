@@ -1,0 +1,49 @@
+pure funcra gregorian_leap(year: integer) -> boolean {
+    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0);
+}
+
+pure funcra days_in_month(year: integer, month: integer) -> integer {
+    bind widths = [array: 31,28,31,30,31,30,31,31,30,31,30,31];
+    if month == 2 and gregorian_leap(year) { return 29; }
+    return widths[month - 1];
+}
+
+pure funcra valid_gregorian_date(year: integer, month: integer, day: integer) -> boolean {
+    return year >= 1 and year <= 9999 and month >= 1 and month <= 12 and
+        day >= 1 and day <= days_in_month(year, month);
+}
+
+pure funcra before_year(year: integer) -> integer {
+    bind previous = year - 1;
+    return previous * 365 + previous / 4 - previous / 100 + previous / 400;
+}
+
+pure funcra date_to_serial(year: integer, month: integer, day: integer) -> integer {
+    var result = before_year(year) + day;
+    var current = 1;
+    while current < month {
+        result += days_in_month(year, current);
+        current += 1;
+    }
+    return result;
+}
+
+pure funcra serial_to_date(serial: integer) -> tuple<integer, integer, integer> {
+    var low = 1;
+    var high = 10000;
+    while high - low > 1 {
+        bind middle = (high + low) / 2;
+        if before_year(middle) < serial {
+            low = middle;
+        } else {
+            high = middle;
+        }
+    }
+    var remaining = serial - before_year(low);
+    var month = 1;
+    while remaining > days_in_month(low, month) {
+        remaining -= days_in_month(low, month);
+        month += 1;
+    }
+    return (low, month, remaining);
+}

@@ -1,0 +1,300 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-exact-maximum-product-span",
+  "title": "Return the exact maximum product and its canonical contiguous witness",
+  "difficulty": "advanced",
+  "intended_use": "curated_training_candidate",
+  "contract": "Return None for an empty signed integer list. Otherwise return Some((exact BigInt product, inclusive start, exclusive end)) for a nonempty contiguous span. Among equal products choose the smallest start, then the smallest end. Preserve input order.",
+  "signature": "pure funcra exact_maximum_product_span(values: list<integer>) -> option<tuple<bigint, integer, integer>>",
+  "reference": "pure funcra exact_maximum_product_span(values: list<integer>) -> option<tuple<bigint, integer, integer>> {\n    if list_len(values) == 0 { return new option<tuple<bigint, integer, integer>>::None(); }\n    var maximum = bigint_from_integer(values[0]);\n    var minimum = maximum;\n    var max_start = 0;\n    var min_start = 0;\n    var best = maximum;\n    var best_start = 0;\n    var best_end = 1;\n    var i = 1;\n    while i < list_len(values) {\n        bind x = bigint_from_integer(values[i]);\n        bind through_max = maximum * x;\n        bind through_min = minimum * x;\n        bind old_max_start = max_start;\n        bind old_min_start = min_start;\n        maximum = x;\n        minimum = x;\n        max_start = i;\n        min_start = i;\n        if through_max > maximum or (through_max == maximum and old_max_start < max_start) {\n            maximum = through_max;\n            max_start = old_max_start;\n        }\n        if through_min > maximum or (through_min == maximum and old_min_start < max_start) {\n            maximum = through_min;\n            max_start = old_min_start;\n        }\n        if through_max < minimum or (through_max == minimum and old_max_start < min_start) {\n            minimum = through_max;\n            min_start = old_max_start;\n        }\n        if through_min < minimum or (through_min == minimum and old_min_start < min_start) {\n            minimum = through_min;\n            min_start = old_min_start;\n        }\n        if x == bigint_from_integer(0) {\n            max_start = 0;\n            min_start = 0;\n        }\n        if maximum > best or (maximum == best and max_start < best_start) {\n            best = maximum;\n            best_start = max_start;\n            best_end = i + 1;\n        }\n        i += 1;\n    }\n    return new option<tuple<bigint, integer, integer>>::Some((best, best_start, best_end));\n}\n",
+  "explanation": "Keep the largest and smallest exact products of spans ending at each element. A negative element reverses extrema. At zero all such spans tie, so retain the earliest possible start.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/bigint_exact.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/persistent_list_updates.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs"
+    ],
+    "oracle": "tools/individual_exact_witnesses.py:expected_output"
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "empty",
+      "arguments": {
+        "values": []
+      },
+      "harness": "bind original = [list: <integer>];\nbind outcome = exact_maximum_product_span(original);\nassert(original == [list: <integer>]);\nmatch on outcome { case None { print(\"none\"); } case Some(v) { print(\"some\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "positive_singleton",
+      "arguments": {
+        "values": [
+          "3"
+        ]
+      },
+      "harness": "bind original = [list: 3];\nbind outcome = exact_maximum_product_span(original);\nassert(original == [list: 3]);\nmatch on outcome { case None { print(\"none\"); } case Some(v) { print(\"some\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 3 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_singleton",
+      "arguments": {
+        "values": [
+          "-9223372036854775808"
+        ]
+      },
+      "harness": "bind original = [list: -9223372036854775808];\nbind outcome = exact_maximum_product_span(original);\nassert(original == [list: -9223372036854775808]);\nmatch on outcome { case None { print(\"none\"); } case Some(v) { print(\"some\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some -9223372036854775808 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_singleton",
+      "arguments": {
+        "values": [
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: 0];\nbind outcome = exact_maximum_product_span(original);\nassert(original == [list: 0]);\nmatch on outcome { case None { print(\"none\"); } case Some(v) { print(\"some\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 0 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "two_negatives_keep_minimum",
+      "arguments": {
+        "values": [
+          "-2",
+          "3",
+          "-4"
+        ]
+      },
+      "harness": "bind original = [list: -2, 3, -4];\nbind outcome = exact_maximum_product_span(original);\nassert(original == [list: -2, 3, -4]);\nmatch on outcome { case None { print(\"none\"); } case Some(v) { print(\"some\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 24 0 3\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "same_start_prefer_end",
+      "arguments": {
+        "values": [
+          "2",
+          "1"
+        ]
+      },
+      "harness": "bind original = [list: 2, 1];\nbind outcome = exact_maximum_product_span(original);\nassert(original == [list: 2, 1]);\nmatch on outcome { case None { print(\"none\"); } case Some(v) { print(\"some\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 2 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "earlier_start_tie",
+      "arguments": {
+        "values": [
+          "2",
+          "0",
+          "2"
+        ]
+      },
+      "harness": "bind original = [list: 2, 0, 2];\nbind outcome = exact_maximum_product_span(original);\nassert(original == [list: 2, 0, 2]);\nmatch on outcome { case None { print(\"none\"); } case Some(v) { print(\"some\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 2 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "no_empty_span",
+      "arguments": {
+        "values": [
+          "-5",
+          "-2",
+          "-3"
+        ]
+      },
+      "harness": "bind original = [list: -5, -2, -3];\nbind outcome = exact_maximum_product_span(original);\nassert(original == [list: -5, -2, -3]);\nmatch on outcome { case None { print(\"none\"); } case Some(v) { print(\"some\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 10 0 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_beats_negative",
+      "arguments": {
+        "values": [
+          "-5",
+          "0",
+          "-2"
+        ]
+      },
+      "harness": "bind original = [list: -5, 0, -2];\nbind outcome = exact_maximum_product_span(original);\nassert(original == [list: -5, 0, -2]);\nmatch on outcome { case None { print(\"none\"); } case Some(v) { print(\"some\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 0 0 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "ties_across_unit_factors",
+      "arguments": {
+        "values": [
+          "1",
+          "1",
+          "-1",
+          "-1"
+        ]
+      },
+      "harness": "bind original = [list: 1, 1, -1, -1];\nbind outcome = exact_maximum_product_span(original);\nassert(original == [list: 1, 1, -1, -1]);\nmatch on outcome { case None { print(\"none\"); } case Some(v) { print(\"some\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 1 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "wide_signed",
+      "arguments": {
+        "values": [
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind original = [list: -9223372036854775808, 9223372036854775807, -9223372036854775808, 9223372036854775807];\nbind outcome = exact_maximum_product_span(original);\nassert(original == [list: -9223372036854775808, 9223372036854775807, -9223372036854775808, 9223372036854775807]);\nmatch on outcome { case None { print(\"none\"); } case Some(v) { print(\"some\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 7237005577332262212403911129196324049955497277530853264306353791236504027136 0 4\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "wide_odd_count",
+      "arguments": {
+        "values": [
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808"
+        ]
+      },
+      "harness": "bind original = [list: -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808];\nbind outcome = exact_maximum_product_span(original);\nassert(original == [list: -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808, -9223372036854775808]);\nmatch on outcome { case None { print(\"none\"); } case Some(v) { print(\"some\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 32244539253885818258809801325470984284597615114509370247067914369303827060346976286280350090799388909587060241287666545341940158661052584060701841947200901910912273193298650156782929545680324771302748590589061792245363054977512313161523248215761503691988438775496704 0 14\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "wide_positive_run",
+      "arguments": {
+        "values": [
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind original = [list: 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807];\nbind outcome = exact_maximum_product_span(original);\nassert(original == [list: 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807]);\nmatch on outcome { case None { print(\"none\"); } case Some(v) { print(\"some\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 2743062034396844336869514018464698837952741034352782431735406935422555235659604611574795800485902102589878063855381220980247414149652079643899138017548027873771831513201398226700753025465497615356604597023149336546797754176993249443973844794089529533475153606348844332504619566761300314793168852746240001 0 16\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "canonical_zero_sequence",
+      "arguments": {
+        "values": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];\nbind outcome = exact_maximum_product_span(original);\nassert(original == [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);\nmatch on outcome { case None { print(\"none\"); } case Some(v) { print(\"some\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 0 0 1\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "bigint",
+      "loops",
+      "result"
+    ],
+    "invariant": "The two ending states track exact extrema and each retains the earliest start among spans attaining its value.",
+    "approach": "Keep the largest and smallest exact products of spans ending at each element. A negative element reverses extrema. At zero all such spans tie, so retain the earliest possible start.",
+    "pitfalls": [
+      "Retain only the largest product before multiplying by a negative.",
+      "Use empty product one or overwrite a tie with a later ending point."
+    ],
+    "boundary_reason": "Odd negative runs, zeros, unit ties and up to sixteen signed extreme factors expose numeric or witness errors.",
+    "usage": "Measure an exact transformation cost when inserting and deleting have different prices."
+  }
+}

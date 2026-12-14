@@ -1,0 +1,25 @@
+pure funcra matching_perfect(graph: integer) -> option<integer> {
+    if not encoded_graph_ok(graph) { return new option<integer>::None(); }
+    var count: array<integer, 32> = [array:
+        0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0,
+        0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,1
+    ];
+    var left = 2;
+    while left >= 0 {
+        var used = 0;
+        while used < 8 {
+            var ways = 0;
+            var right = 0;
+            while right < 3 {
+                if right_available(used, right) and has_edge(graph, left, right) {
+                    ways += count[8 * (left + 1) + (used | (1 << right))];
+                }
+                right += 1;
+            }
+            count = array_set(count, 8 * left + used, ways);
+            used += 1;
+        }
+        left -= 1;
+    }
+    return new option<integer>::Some(count[0]);
+}

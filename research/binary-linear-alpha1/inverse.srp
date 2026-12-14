@@ -1,0 +1,18 @@
+pure funcra binary_inverse(matrix: integer) -> option<integer> {
+    if not valid_matrix(matrix) { return new option<integer>::None(); }
+    var augmented = 0;
+    var index = 0;
+    while index < 3 {
+        augmented = set_row(augmented, index, 6, row(matrix, index, 3) | (1 << (index + 3)));
+        index += 1;
+    }
+    bind reduction = eliminate(augmented, 6);
+    if reduction[0] != 3 { return new option<integer>::None(); }
+    var inverse = 0;
+    var j = 0;
+    while j < 3 {
+        inverse = set_row(inverse, j, 3, row(reduction[1], j, 6) >> 3);
+        j += 1;
+    }
+    return new option<integer>::Some(inverse);
+}

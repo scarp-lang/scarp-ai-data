@@ -1,0 +1,20 @@
+pure funcra prefix_encode(lengths: array<integer, 4>, word: array<integer, 4>) -> option<tuple<integer, integer>> {
+    bind candidate = canonical_codebook(lengths);
+    match on candidate {
+        case None { return new option<tuple<integer, integer>>::None(); }
+        case Some(codes) {
+            var width = 0;
+            var bits = 0;
+            var index = 0;
+            while index < 4 {
+                bind symbol = word[index];
+                if symbol < 0 or symbol >= 4 { return new option<tuple<integer, integer>>::None(); }
+                bind size = lengths[symbol];
+                bits = (bits << size) | codes[symbol];
+                width += size;
+                index += 1;
+            }
+            return new option<tuple<integer, integer>>::Some((width, bits));
+        }
+    }
+}

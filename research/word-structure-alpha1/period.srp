@@ -1,0 +1,13 @@
+// A period need not divide the length (for example ABA has period two).
+pure funcra word_period(word: integer, length: integer) -> option<integer> {
+    if not valid(word, length) { return new option<integer>::None(); }
+    if length == 0 { return new option<integer>::Some(0); }
+    var stride = 1;
+    while stride < length {
+        if pair_equal(word, 0, word, stride, length - stride) {
+            return new option<integer>::Some(stride);
+        }
+        stride += 1;
+    }
+    return new option<integer>::Some(length);
+}

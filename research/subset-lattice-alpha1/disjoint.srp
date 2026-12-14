@@ -1,0 +1,19 @@
+pure funcra lattice_disjoint(left: array<integer, 8>, right: array<integer, 8>) -> option<array<integer, 8>> {
+    if not fits_lattice(left, 1000000) or not fits_lattice(right, 1000000) {
+        return new option<array<integer, 8>>::None();
+    }
+    var answer = [array: 0,0,0,0,0,0,0,0];
+    var mask = 0;
+    while mask < 8 {
+        var subset = mask;
+        var total = 0;
+        while true {
+            total += left[subset] * right[mask - subset];
+            if subset == 0 { break; }
+            subset = (subset - 1) & mask;
+        }
+        answer = array_set(answer, mask, total);
+        mask += 1;
+    }
+    return new option<array<integer, 8>>::Some(answer);
+}

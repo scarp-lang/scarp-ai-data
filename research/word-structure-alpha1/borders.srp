@@ -1,0 +1,13 @@
+// Set bit k exactly when the proper prefix of length k is also a suffix.
+pure funcra word_borders(word: integer, length: integer) -> option<integer> {
+    if not valid(word, length) { return new option<integer>::None(); }
+    var mask = 0;
+    var width = 1;
+    while width < length {
+        if pair_equal(word, 0, word, length - width, width) {
+            mask += power(2, width);
+        }
+        width += 1;
+    }
+    return new option<integer>::Some(mask);
+}

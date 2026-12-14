@@ -1,0 +1,321 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-exact-polynomial-value-derivative",
+  "title": "Evaluate an integer polynomial and its exact derivative",
+  "difficulty": "intermediate",
+  "intended_use": "curated_training_candidate",
+  "contract": "Given a list of up to 12 signed 64-bit coefficients in increasing degree order and a signed 64-bit x, return (P(x), P'(x)) as two bigint values. An empty list denotes the zero polynomial, and trailing zeros are allowed. Do not narrow intermediate values or modify the input.",
+  "signature": "funcra exact_polynomial_at(coefficients: list<integer>, point: integer) -> tuple<bigint, bigint>",
+  "reference": "funcra exact_polynomial_at(coefficients: list<integer>, point: integer) -> tuple<bigint, bigint> {\n    bind x = bigint_from_integer(point);\n    var value = bigint_from_integer(0);\n    var derivative = bigint_from_integer(0);\n    var i = list_len(coefficients);\n    while i > 0 {\n        i -= 1;\n        // Differentiate x * previous_polynomial + next_coefficient.\n        derivative = derivative * x + value;\n        value = value * x + bigint_from_integer(coefficients[i]);\n    }\n    return (value, derivative);\n}\n",
+  "explanation": "Apply Horner's recurrence from the highest degree down, evaluating the derivative of each partial polynomial in the same pass. Use the previous value in the derivative update so both accumulators describe the same partial polynomial.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "oracle": "tools/check_individual_batch.py:expected_output",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/bigint_arithmetic.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/tuples.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/loops.srp"
+    ]
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "empty",
+      "arguments": {
+        "coefficients": [],
+        "x": "9223372036854775807"
+      },
+      "harness": "bind original = [list: <integer>];\nbind evaluation = exact_polynomial_at(original, 9223372036854775807);\nassert(original == [list: <integer>]);\nprint(evaluation[0], evaluation[1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "0 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "constant",
+      "arguments": {
+        "coefficients": [
+          "-9223372036854775808"
+        ],
+        "x": "9223372036854775807"
+      },
+      "harness": "bind original = [list: -9223372036854775808];\nbind evaluation = exact_polynomial_at(original, 9223372036854775807);\nassert(original == [list: -9223372036854775808]);\nprint(evaluation[0], evaluation[1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "-9223372036854775808 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "all_zero",
+      "arguments": {
+        "coefficients": [
+          "0",
+          "0",
+          "0"
+        ],
+        "x": "-9223372036854775808"
+      },
+      "harness": "bind original = [list: 0, 0, 0];\nbind evaluation = exact_polynomial_at(original, -9223372036854775808);\nassert(original == [list: 0, 0, 0]);\nprint(evaluation[0], evaluation[1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "0 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "linear",
+      "arguments": {
+        "coefficients": [
+          "2",
+          "5"
+        ],
+        "x": "3"
+      },
+      "harness": "bind original = [list: 2, 5];\nbind evaluation = exact_polynomial_at(original, 3);\nassert(original == [list: 2, 5]);\nprint(evaluation[0], evaluation[1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "17 5\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_point",
+      "arguments": {
+        "coefficients": [
+          "17",
+          "-9",
+          "6"
+        ],
+        "x": "0"
+      },
+      "harness": "bind original = [list: 17, -9, 6];\nbind evaluation = exact_polynomial_at(original, 0);\nassert(original == [list: 17, -9, 6]);\nprint(evaluation[0], evaluation[1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "17 -9\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_point",
+      "arguments": {
+        "coefficients": [
+          "3",
+          "-2",
+          "7",
+          "-4"
+        ],
+        "x": "-3"
+      },
+      "harness": "bind original = [list: 3, -2, 7, -4];\nbind evaluation = exact_polynomial_at(original, -3);\nassert(original == [list: 3, -2, 7, -4]);\nprint(evaluation[0], evaluation[1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "180 -152\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "trailing_zeros",
+      "arguments": {
+        "coefficients": [
+          "1",
+          "2",
+          "3",
+          "0",
+          "0"
+        ],
+        "x": "2"
+      },
+      "harness": "bind original = [list: 1, 2, 3, 0, 0];\nbind evaluation = exact_polynomial_at(original, 2);\nassert(original == [list: 1, 2, 3, 0, 0]);\nprint(evaluation[0], evaluation[1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "17 14\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "positive_cancellation",
+      "arguments": {
+        "coefficients": [
+          "1",
+          "-2",
+          "1"
+        ],
+        "x": "1"
+      },
+      "harness": "bind original = [list: 1, -2, 1];\nbind evaluation = exact_polynomial_at(original, 1);\nassert(original == [list: 1, -2, 1]);\nprint(evaluation[0], evaluation[1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "0 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_cancellation",
+      "arguments": {
+        "coefficients": [
+          "1",
+          "2",
+          "1"
+        ],
+        "x": "-1"
+      },
+      "harness": "bind original = [list: 1, 2, 1];\nbind evaluation = exact_polynomial_at(original, -1);\nassert(original == [list: 1, 2, 1]);\nprint(evaluation[0], evaluation[1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "0 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "simple_root",
+      "arguments": {
+        "coefficients": [
+          "-6",
+          "5",
+          "1"
+        ],
+        "x": "1"
+      },
+      "harness": "bind original = [list: -6, 5, 1];\nbind evaluation = exact_polynomial_at(original, 1);\nassert(original == [list: -6, 5, 1]);\nprint(evaluation[0], evaluation[1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "0 7\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "extreme_x_positive",
+      "arguments": {
+        "coefficients": [
+          "9223372036854775807",
+          "9223372036854775807"
+        ],
+        "x": "9223372036854775807"
+      },
+      "harness": "bind original = [list: 9223372036854775807, 9223372036854775807];\nbind evaluation = exact_polynomial_at(original, 9223372036854775807);\nassert(original == [list: 9223372036854775807, 9223372036854775807]);\nprint(evaluation[0], evaluation[1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "85070591730234615856620279821087277056 9223372036854775807\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "extreme_x_negative",
+      "arguments": {
+        "coefficients": [
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808"
+        ],
+        "x": "-9223372036854775808"
+      },
+      "harness": "bind original = [list: -9223372036854775808, -9223372036854775808, -9223372036854775808];\nbind evaluation = exact_polynomial_at(original, -9223372036854775808);\nassert(original == [list: -9223372036854775808, -9223372036854775808, -9223372036854775808]);\nprint(evaluation[0], evaluation[1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "-784637716923335095394403086170723686156174150736917037056 170141183460469231722463931679029329920\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "sparse_max_degree",
+      "arguments": {
+        "coefficients": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-1"
+        ],
+        "x": "9223372036854775807"
+      },
+      "harness": "bind original = [list: 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1];\nbind evaluation = exact_polynomial_at(original, 9223372036854775807);\nassert(original == [list: 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1]);\nprint(evaluation[0], evaluation[1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "-41094811730846667976309640887887580025933764572191098671842634495326928533271459975073390222748795224510861268718086074366057353644329159944218032779955237746914329498961810780615186278748886682614678834642942 -49010592572113425147109569666621296002990643219431757498167356896983777956900548802365236677410777576048291790149661087804132861824781892001401744849341409958848344060496215735847906053193739\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "max_coefficients",
+      "arguments": {
+        "coefficients": [
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807"
+        ],
+        "x": "-9223372036854775808"
+      },
+      "harness": "bind original = [list: 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807];\nbind evaluation = exact_polynomial_at(original, -9223372036854775808);\nassert(original == [list: 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807]);\nprint(evaluation[0], evaluation[1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "-379032737378102767288166696963722326862783737683922348215088470963720821223899840358865194937706199954681531374389416250379121024751224512910608006183749689391076774043009711448462591413549554127853636645685921566321682367381505 452042929039313348184956891331430881822620951352256986432107700856776530912725827815431056531219805748767436053211843093819782499183774698382382668422071761527248789311869302450276264895619109884514199140302847\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "mixed_parity_odd_degree",
+      "arguments": {
+        "coefficients": [
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807"
+        ],
+        "x": "-1"
+      },
+      "harness": "bind original = [list: -9223372036854775808, 9223372036854775807, -9223372036854775808, 9223372036854775807, -9223372036854775808, 9223372036854775807];\nbind evaluation = exact_polynomial_at(original, -1);\nassert(original == [list: -9223372036854775808, 9223372036854775807, -9223372036854775808, 9223372036854775807, -9223372036854775808, 9223372036854775807]);\nprint(evaluation[0], evaluation[1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "-55340232221128654845 138350580552821637111\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "bigint",
+      "tuples",
+      "polynomials",
+      "functional_invariant"
+    ],
+    "invariant": "Each pass replaces the partial polynomial H by x*H+c, so its derivative becomes H+x*H' using the old H and H'.",
+    "approach": "Initialize both accumulators to zero, walk coefficients in reverse degree order and update the derivative before the value.",
+    "pitfalls": [
+      "Interpret the input as descending rather than ascending degrees.",
+      "Use the newly updated value when updating the derivative.",
+      "Perform intermediate arithmetic in fixed-width integers.",
+      "Treat a constant's derivative as its coefficient."
+    ],
+    "boundary_reason": "Empty and constant forms, zero and negative points, cancellation, trailing zeros, and wide powers of extreme signed inputs distinguish degree order and exactness.",
+    "usage": "Public curated candidate with pending review; not a held-out evaluation benchmark."
+  }
+}

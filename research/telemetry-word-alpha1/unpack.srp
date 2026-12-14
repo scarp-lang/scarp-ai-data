@@ -1,0 +1,10 @@
+pure funcra telemetry_unpack(raw: integer) -> option<tuple<integer, integer, integer, integer>> {
+    if not word_ok(raw) { return new option<tuple<integer, integer, integer, integer>>::None(); }
+    bind word = to_u32(raw);
+    bind channel = to_integer(word >>> 22);
+    bind quality = to_integer((word >>> 20) & to_u32(3));
+    var delta = to_integer((word >>> 8) & to_u32(4095));
+    if delta >= 2048 { delta -= 4096; }
+    bind sequence = to_integer(word & to_u32(255));
+    return new option<tuple<integer, integer, integer, integer>>::Some((channel, quality, delta, sequence));
+}

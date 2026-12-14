@@ -1,0 +1,24 @@
+pure funcra valid_pack(word: integer) -> boolean {
+    return word >= 0 and word < 4096;
+}
+// Four nonnegative weights in radix 8.
+pure funcra selected_sum(word: integer, mask: integer) -> integer {
+    var digits = word;
+    var remaining = mask;
+    var sum = 0;
+    while remaining != 0 {
+        if remaining % 2 == 1 { sum += digits % 8; }
+        remaining /= 2;
+        digits /= 8;
+    }
+    return sum;
+}
+pure funcra cardinality(mask: integer) -> integer {
+    var remaining = mask;
+    var count = 0;
+    while remaining != 0 {
+        count += remaining % 2;
+        remaining /= 2;
+    }
+    return count;
+}

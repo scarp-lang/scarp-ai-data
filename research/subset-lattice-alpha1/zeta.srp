@@ -1,0 +1,4 @@
+pure funcra lattice_zeta(values: array<integer, 8>) -> option<array<integer, 8>> {
+    if not fits_lattice(values, 1000000) { return new option<array<integer, 8>>::None(); }
+    return new option<array<integer, 8>>::Some(subset_butterfly(values, false));
+}

@@ -8,20 +8,14 @@ import hashlib
 import json
 import re
 import subprocess
-import tarfile
 import tempfile
-import urllib.request
 from pathlib import Path
+from individual_compiler import check_pin, prepare_compiler, require
+from individual_record import case_source, read_record, source_sha256
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "datasets/individual/0.0.8-alpha.1/safe-list-index.json"
-MAX_ARCHIVE = 32 * 1024 * 1024
 MIN, MAX = -(2**63), 2**63 - 1
-
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
 
 
 def integer(value):
@@ -47,14 +41,6 @@ def harness(xs, index):
             'match on answer { case Some(v) { print("some", v); } case None { print("none"); } }\n')
 
 
-def no_duplicates(pairs):
-    value = {}
-    for key, item in pairs:
-        require(key not in value, f"duplicate JSON key: {key}")
-        value[key] = item
-    return value
-
-
 def check(data):
     require(data["format"] == "scarp-individual-task/v1", "wrong format")
     require(data["id"] == "scarp-task-safe-list-index", "wrong task")
@@ -62,10 +48,7 @@ def check(data):
     require(data["license_status"] == "pending_review", "licensing gate")
     require(data["intended_use"] == "curated_training_candidate", "wrong split")
     pin = data["compiler"]
-    require(pin["version"] == "0.0.8-alpha.1", "wrong version")
-    require(pin["commit"] == "1fb543716cdac3ecf99d271a071c3129cfc6ab86", "wrong source commit")
-    require(pin["archive_sha256"] == "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661", "wrong archive digest")
-    require(pin["archive_url"] == "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz", "wrong archive URL")
+    check_pin(pin)
     require(data["signature"] == "pure funcra safe_at(xs: list<integer>, index: integer) -> option<integer>", "signature")
     require(data["reference"] == data["signature"] + " {\n    return list_get(xs, index);\n}\n", "reference")
     ids, arguments = set(), set()
@@ -108,26 +91,11 @@ def check(data):
     return len(ids)
 
 
-def live(data):
+def live(data, local_archive=None):
     pin = data["compiler"]
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        archive, binary = root / "scarp.tar.gz", root / "scarp"
-        digest = hashlib.sha256()
-        size = 0
-        with urllib.request.urlopen(pin["archive_url"], timeout=30) as src, archive.open("wb") as out:
-            while block := src.read(65536):
-                size += len(block)
-                require(size <= MAX_ARCHIVE, "archive too large")
-                digest.update(block)
-                out.write(block)
-        require(digest.hexdigest() == pin["archive_sha256"], "archive hash mismatch")
-        with tarfile.open(archive, "r:gz") as tar:
-            members = [m for m in tar if Path(m.name).name == "scarp" and m.isfile()]
-            require(len(members) == 1 and 0 < members[0].size <= MAX_ARCHIVE, "unexpected executable inventory")
-            with tar.extractfile(members[0]) as src, binary.open("wb") as out:
-                out.write(src.read(MAX_ARCHIVE + 1))
-        binary.chmod(0o755)
+        binary = prepare_compiler(root, pin, local_archive)
         subprocess.run(["docker", "pull", "--platform", "linux/amd64", "ubuntu:24.04"], check=True, timeout=180)
         image = subprocess.check_output(["docker", "image", "inspect", "--format", "{{.Id}}", "ubuntu:24.04"], text=True, timeout=30).strip()
         require(re.fullmatch(r"sha256:[0-9a-f]{64}", image) is not None, "image identity")
@@ -156,8 +124,10 @@ def live(data):
         require(execute(args, "print(42);\n") == {"exit_code": 0, "stdout": "42\n", "stderr": ""}, "compiler smoke test failed")
         results = []
         for case in data["cases"]:
-            actual = execute(args, data["reference"] + "\n" + case["harness"])
-            results.append({"id": case["id"], "expected": case["expected"], "actual": actual, "passed": actual == case["expected"]})
+            source = case_source(data["reference"], case)
+            actual = execute(args, source)
+            results.append({"id": case["id"], "source_sha256": source_sha256(source),
+                            "expected": case["expected"], "actual": actual, "passed": actual == case["expected"]})
         report = {"task": data["id"], "dataset_sha256": hashlib.sha256(DATA.read_bytes()).hexdigest(),
                   "compiler": pin, "binary_sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
                   "image": image, "version_output": version, "results": results}
@@ -171,9 +141,12 @@ def live(data):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true")
+    parser.add_argument("--archive", type=Path, help="Use a local copy of the SHA-256 pinned release archive")
     args = parser.parse_args()
-    data = json.loads(DATA.read_text(encoding="utf-8"), object_pairs_hook=no_duplicates)
+    if args.archive is not None and not args.live:
+        parser.error("--archive requires --live")
+    data = read_record(DATA)
     count = check(data)
     print(f"{count} candidate cases passed structural and independent oracle checks")
     if args.live:
-        live(data)
+        live(data, args.archive)

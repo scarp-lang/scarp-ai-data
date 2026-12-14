@@ -1,0 +1,23 @@
+pure funcra tree_stats(tape: array<integer, 7>) -> option<tuple<integer, integer, integer>> {
+    if not valid_tree(tape) { return new option<tuple<integer, integer, integer>>::None(); }
+    var pending = [array: 1,0,0,0,0,0,0];
+    var top = 1;
+    var index = 0;
+    var height = 0;
+    var leaves = 0;
+    var total = 0;
+    while index < 7 {
+        top -= 1;
+        bind depth = pending[top];
+        if tape[index] != 0 {
+            total += tape[index];
+            if depth > height { height = depth; }
+            if tape[index + 1] == 0 and tape[index + 2] == 0 { leaves += 1; }
+            pending = array_set(pending, top, depth + 1);
+            pending = array_set(pending, top + 1, depth + 1);
+            top += 2;
+        }
+        index += 1;
+    }
+    return new option<tuple<integer, integer, integer>>::Some((height, leaves, total));
+}

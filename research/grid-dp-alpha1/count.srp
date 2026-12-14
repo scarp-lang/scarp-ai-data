@@ -1,0 +1,5 @@
+pure funcra grid_count(mask: integer) -> option<integer> {
+    if not valid_grid_mask(mask) { return new option<integer>::None(); }
+    bind counts = grid_prefix_counts(mask);
+    return new option<integer>::Some(counts[11]);
+}

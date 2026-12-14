@@ -1,0 +1,86 @@
+pure funcra canonical(value: integer) -> boolean {
+    return value >= 0 and value < 625;
+}
+
+pure funcra reduce5(value: integer) -> integer {
+    return ((value % 5) + 5) % 5;
+}
+
+pure funcra coeff(value: integer, place: integer) -> integer {
+    return (value / place) % 5;
+}
+
+pure funcra peak(value: integer) -> integer {
+    var place = 1;
+    while place * 5 <= value { place *= 5; }
+    return place;
+}
+
+pure funcra inv_scalar(value: integer) -> integer {
+    if value == 2 { return 3; }
+    if value == 3 { return 2; }
+    return value;
+}
+
+pure funcra scale(value: integer, factor: integer) -> integer {
+    var word = value;
+    var output = 0;
+    var place = 1;
+    while word > 0 {
+        output += reduce5((word % 5) * factor) * place;
+        word /= 5;
+        place *= 5;
+    }
+    return output;
+}
+
+pure funcra add_scaled(a: integer, b: integer, factor: integer) -> integer {
+    var left = a;
+    var right = b;
+    var output = 0;
+    var place = 1;
+    while left > 0 or right > 0 {
+        output += reduce5(left % 5 + (right % 5) * factor) * place;
+        left /= 5;
+        right /= 5;
+        place *= 5;
+    }
+    return output;
+}
+
+pure funcra mul_poly(a: integer, b: integer) -> integer {
+    var right = b;
+    var place = 1;
+    var output = 0;
+    while right > 0 {
+        output = add_scaled(output, a * place, right % 5);
+        right /= 5;
+        place *= 5;
+    }
+    return output;
+}
+
+pure funcra long_divide(value: integer, divisor: integer) -> tuple<integer, integer> {
+    var remainder = value;
+    var quotient = 0;
+    bind leading = peak(divisor);
+    bind inverse = inv_scalar(coeff(divisor, leading));
+    while remainder >= leading {
+        bind position = peak(remainder);
+        bind shift = position / leading;
+        bind factor = reduce5(coeff(remainder, position) * inverse);
+        quotient += factor * shift;
+        remainder = add_scaled(remainder, divisor * shift, -factor);
+    }
+    return (quotient, remainder);
+}
+
+pure funcra at_point(value: integer, x: integer) -> integer {
+    var place = peak(value);
+    var acc = 0;
+    while place > 0 {
+        acc = reduce5(acc * x + coeff(value, place));
+        place /= 5;
+    }
+    return acc;
+}

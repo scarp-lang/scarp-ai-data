@@ -1,0 +1,23 @@
+pure funcra valid_space(cells: array<integer, 8>) -> boolean {
+    var index = 0;
+    while index < 8 {
+        bind tag = cells[index];
+        if tag < 0 or tag > 3 { return false; }
+        index += 1;
+    }
+    return true;
+}
+
+pure funcra valid_span(start: integer, width: integer) -> boolean {
+    return start >= 0 and start < 8 and width > 0 and width <= 8 - start;
+}
+
+pure funcra owns_span(cells: array<integer, 8>, owner: integer, start: integer, width: integer) -> boolean {
+    var index = start;
+    bind end = start + width;
+    while index < end {
+        if cells[index] != owner { return false; }
+        index += 1;
+    }
+    return true;
+}

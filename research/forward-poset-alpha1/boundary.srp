@@ -1,0 +1,24 @@
+pure funcra poset_boundary(graph: integer, subset: integer) -> option<tuple<boolean, integer, integer>> {
+    if not graph_in_domain(graph) or subset < 0 or subset >= 32 {
+        return new option<tuple<boolean, integer, integer>>::None();
+    }
+    var vertex = 0;
+    var maximal = subset;
+    var frontier = 0;
+    var missing = 0;
+    while vertex < 5 {
+        bind required = predecessors(graph, vertex);
+        bind bit = 1 << vertex;
+        if (subset & bit) == 0 {
+            if (subset & required) == required { frontier |= bit; }
+        } else {
+            maximal &= ~required;
+            missing |= required & ~subset;
+        }
+        vertex += 1;
+    }
+    if missing != 0 {
+        return new option<tuple<boolean, integer, integer>>::Some((false, missing, 0));
+    }
+    return new option<tuple<boolean, integer, integer>>::Some((true, maximal, frontier));
+}

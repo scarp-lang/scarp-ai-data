@@ -1,0 +1,5 @@
+pure funcra matching_size(graph: integer) -> option<integer> {
+    if not encoded_graph_ok(graph) { return new option<integer>::None(); }
+    bind table = matching_table(graph);
+    return new option<integer>::Some(table[0]);
+}

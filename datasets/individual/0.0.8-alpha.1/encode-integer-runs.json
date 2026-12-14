@@ -1,0 +1,373 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-encode-integer-runs",
+  "title": "Encode consecutive runs of signed integers",
+  "difficulty": "intermediate",
+  "intended_use": "curated_training_candidate",
+  "contract": "Return a list of (value, count) tuples, one for each maximal consecutive run in the input list. Preserve encounter order and do not combine separated runs of the same value. The empty list produces an empty list. The original list stays unchanged.",
+  "signature": "pure funcra encode_runs(xs: list<integer>) -> list<tuple<integer, integer>>",
+  "reference": "pure funcra encode_runs(xs: list<integer>) -> list<tuple<integer, integer>> {\n    var runs = [list: <tuple<integer, integer>>];\n    if list_len(xs) == 0 { return runs; }\n    var value = xs[0];\n    var count = 1;\n    var i = 1;\n    while i < list_len(xs) {\n        if xs[i] == value {\n            count += 1;\n        } else {\n            runs = list_push(runs, (value, count));\n            value = xs[i];\n            count = 1;\n        }\n        i += 1;\n    }\n    return list_push(runs, (value, count));\n}\n",
+  "explanation": "Handle empty input before reading its first value. Keep a pending run and append it when the value changes. Append the remaining run once after traversal. Compare values by equality so both signed integer extrema are accepted.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/loops.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/persistent_list_updates.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/tuples.srp"
+    ],
+    "oracle": "tools/check_individual_batch.py:expected_output"
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "empty",
+      "arguments": {
+        "xs": []
+      },
+      "harness": "bind original = [list: <integer>];\nbind runs = encode_runs(original);\nassert(original == [list: <integer>]);\nprint(list_len(runs));\nvar index = 0;\nwhile index < list_len(runs) {\n    bind run = runs[index];\n    print(run[0], run[1]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "singleton",
+      "arguments": {
+        "xs": [
+          "17"
+        ]
+      },
+      "harness": "bind original = [list: 17];\nbind runs = encode_runs(original);\nassert(original == [list: 17]);\nprint(list_len(runs));\nvar index = 0;\nwhile index < list_len(runs) {\n    bind run = runs[index];\n    print(run[0], run[1]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "1\n17 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "all_equal",
+      "arguments": {
+        "xs": [
+          "-4",
+          "-4",
+          "-4",
+          "-4"
+        ]
+      },
+      "harness": "bind original = [list: -4, -4, -4, -4];\nbind runs = encode_runs(original);\nassert(original == [list: -4, -4, -4, -4]);\nprint(list_len(runs));\nvar index = 0;\nwhile index < list_len(runs) {\n    bind run = runs[index];\n    print(run[0], run[1]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "1\n-4 4\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "tail_group",
+      "arguments": {
+        "xs": [
+          "7",
+          "7",
+          "-2",
+          "-2",
+          "-2"
+        ]
+      },
+      "harness": "bind original = [list: 7, 7, -2, -2, -2];\nbind runs = encode_runs(original);\nassert(original == [list: 7, 7, -2, -2, -2]);\nprint(list_len(runs));\nvar index = 0;\nwhile index < list_len(runs) {\n    bind run = runs[index];\n    print(run[0], run[1]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "2\n7 2\n-2 3\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "reappearing_value",
+      "arguments": {
+        "xs": [
+          "3",
+          "3",
+          "-7",
+          "3",
+          "3"
+        ]
+      },
+      "harness": "bind original = [list: 3, 3, -7, 3, 3];\nbind runs = encode_runs(original);\nassert(original == [list: 3, 3, -7, 3, 3]);\nprint(list_len(runs));\nvar index = 0;\nwhile index < list_len(runs) {\n    bind run = runs[index];\n    print(run[0], run[1]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "3\n3 2\n-7 1\n3 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "alternation",
+      "arguments": {
+        "xs": [
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1"
+        ]
+      },
+      "harness": "bind original = [list: 0, 1, 0, 1, 0, 1];\nbind runs = encode_runs(original);\nassert(original == [list: 0, 1, 0, 1, 0, 1]);\nprint(list_len(runs));\nvar index = 0;\nwhile index < list_len(runs) {\n    bind run = runs[index];\n    print(run[0], run[1]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "6\n0 1\n1 1\n0 1\n1 1\n0 1\n1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "same_total_different_runs",
+      "arguments": {
+        "xs": [
+          "2",
+          "-3",
+          "2",
+          "-3",
+          "-3",
+          "2",
+          "2"
+        ]
+      },
+      "harness": "bind original = [list: 2, -3, 2, -3, -3, 2, 2];\nbind runs = encode_runs(original);\nassert(original == [list: 2, -3, 2, -3, -3, 2, 2]);\nprint(list_len(runs));\nvar index = 0;\nwhile index < list_len(runs) {\n    bind run = runs[index];\n    print(run[0], run[1]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "5\n2 1\n-3 1\n2 1\n-3 2\n2 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_run",
+      "arguments": {
+        "xs": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "1",
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: 1, 0, 0, 0, 1, 0];\nbind runs = encode_runs(original);\nassert(original == [list: 1, 0, 0, 0, 1, 0]);\nprint(list_len(runs));\nvar index = 0;\nwhile index < list_len(runs) {\n    bind run = runs[index];\n    print(run[0], run[1]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "4\n1 1\n0 3\n1 1\n0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "all_distinct",
+      "arguments": {
+        "xs": [
+          "8",
+          "-10",
+          "2",
+          "1"
+        ]
+      },
+      "harness": "bind original = [list: 8, -10, 2, 1];\nbind runs = encode_runs(original);\nassert(original == [list: 8, -10, 2, 1]);\nprint(list_len(runs));\nvar index = 0;\nwhile index < list_len(runs) {\n    bind run = runs[index];\n    print(run[0], run[1]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "4\n8 1\n-10 1\n2 1\n1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "signed_extrema",
+      "arguments": {
+        "xs": [
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808"
+        ]
+      },
+      "harness": "bind original = [list: -9223372036854775808, -9223372036854775808, 9223372036854775807, -9223372036854775808];\nbind runs = encode_runs(original);\nassert(original == [list: -9223372036854775808, -9223372036854775808, 9223372036854775807, -9223372036854775808]);\nprint(list_len(runs));\nvar index = 0;\nwhile index < list_len(runs) {\n    bind run = runs[index];\n    print(run[0], run[1]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "3\n-9223372036854775808 2\n9223372036854775807 1\n-9223372036854775808 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "maximum_input_all_equal",
+      "arguments": {
+        "xs": [
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91",
+          "91"
+        ]
+      },
+      "harness": "bind original = [list: 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91];\nbind runs = encode_runs(original);\nassert(original == [list: 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91, 91]);\nprint(list_len(runs));\nvar index = 0;\nwhile index < list_len(runs) {\n    bind run = runs[index];\n    print(run[0], run[1]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "1\n91 64\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "maximum_input_split",
+      "arguments": {
+        "xs": [
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "14",
+          "14",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13",
+          "13"
+        ]
+      },
+      "harness": "bind original = [list: 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 14, 14, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13];\nbind runs = encode_runs(original);\nassert(original == [list: 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 14, 14, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13, 13]);\nprint(list_len(runs));\nvar index = 0;\nwhile index < list_len(runs) {\n    bind run = runs[index];\n    print(run[0], run[1]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "3\n13 31\n14 2\n13 31\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "maximal consecutive run",
+      "list of typed tuples",
+      "persistent list append",
+      "loop accumulator"
+    ],
+    "invariant": "The emitted tuples describe complete prefix runs; value and count describe the nonempty pending run.",
+    "approach": "Scan once using equality; append the prior run at each change and flush the last run afterward.",
+    "pitfalls": [
+      "Counting identical values globally loses run order.",
+      "Returning before the final append drops the last run."
+    ],
+    "boundary_reason": "Empty, all equal, separated duplicates, zero, signed extrema, and 64-value inputs exercise distinct transitions.",
+    "usage": "Call encode_runs with a list of integers; tuple item 0 is the signed value and item 1 is the positive count."
+  }
+}

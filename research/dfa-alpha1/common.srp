@@ -1,0 +1,19 @@
+pure funcra valid_descriptor(d: integer) -> boolean {
+    return d >= 0 and d < 64;
+}
+
+pure funcra valid_binary_word(width: integer, bits: integer) -> boolean {
+    if width < 0 or width > 6 { return false; }
+    bind powers = [array: 1, 2, 4, 8, 16, 32, 64];
+    return bits >= 0 and bits < powers[width];
+}
+
+pure funcra transition_state(d: integer, state: integer, symbol: integer) -> integer {
+    bind factors = [array: 1, 2, 4, 8];
+    return (d / factors[2 * state + symbol]) % 2;
+}
+
+pure funcra accepts_state(d: integer, state: integer) -> boolean {
+    bind factors = [array: 16, 32];
+    return (d / factors[state]) % 2 == 1;
+}

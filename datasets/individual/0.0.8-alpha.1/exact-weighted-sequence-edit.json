@@ -1,0 +1,357 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-exact-weighted-sequence-edit",
+  "title": "Compute exact weighted insertion, deletion, and replacement distance",
+  "difficulty": "advanced",
+  "intended_use": "curated_training_candidate",
+  "contract": "For two lists of up to twelve signed integer symbols and nonnegative signed insertion/deletion/replacement costs, return the exact BigInt minimum cost of transforming the left list into the right list. Equal symbols can align at no cost. There is no atomic transposition; replacement may lose to deletion plus insertion. Negative cost is rejected even for empty lists. Neither input changes.",
+  "signature": "pure funcra exact_weighted_edit(left: list<integer>, right: list<integer>, insertion: integer, deletion: integer, replacement: integer) -> result<bigint, string>",
+  "reference": "pure funcra exact_weighted_edit(left: list<integer>, right: list<integer>, insertion: integer, deletion: integer, replacement: integer) -> result<bigint, string> {\n    if insertion < 0 or deletion < 0 or replacement < 0 {\n        return new result<bigint, string>::Err(\"cost\");\n    }\n    bind ins = bigint_from_integer(insertion);\n    bind del = bigint_from_integer(deletion);\n    bind sub = bigint_from_integer(replacement);\n    bind zero = bigint_from_integer(0);\n    var previous: list<bigint> = [list: bigint_from_integer(0)];\n    var j = 0;\n    while j < list_len(right) {\n        previous = list_push(previous, previous[j] + ins);\n        j += 1;\n    }\n    var i = 0;\n    while i < list_len(left) {\n        var next: list<bigint> = [list: previous[0] + del];\n        j = 0;\n        while j < list_len(right) {\n            bind inserted = next[j] + ins;\n            bind removed = previous[j + 1] + del;\n            var change = sub;\n            if left[i] == right[j] { change = zero; }\n            bind substituted = previous[j] + change;\n            var best = inserted;\n            if removed < best { best = removed; }\n            if substituted < best { best = substituted; }\n            next = list_push(next, best);\n            j += 1;\n        }\n        previous = next;\n        i += 1;\n    }\n    return new result<bigint, string>::Ok(previous[list_len(right)]);\n}\n",
+  "explanation": "Each row solves left-prefix transformations against every right prefix. The adjacent row/column and diagonal account for deletion, insertion, and replacement/match respectively.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/persistent_list_updates.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/bigint_arithmetic.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs"
+    ],
+    "oracle": "tools/individual_exact_transformations.py:expected_output"
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "both_empty",
+      "arguments": {
+        "left": [],
+        "right": [],
+        "insertion": "2",
+        "deletion": "3",
+        "replacement": "4"
+      },
+      "harness": "bind original = [list: <integer>];\nbind target = [list: <integer>];\nbind outcome = exact_weighted_edit(original, target, 2, 3, 4);\nassert(original == [list: <integer>]);\nassert(target == [list: <integer>]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "insertion_only",
+      "arguments": {
+        "left": [],
+        "right": [
+          "2",
+          "1"
+        ],
+        "insertion": "2",
+        "deletion": "3",
+        "replacement": "4"
+      },
+      "harness": "bind original = [list: <integer>];\nbind target = [list: 2, 1];\nbind outcome = exact_weighted_edit(original, target, 2, 3, 4);\nassert(original == [list: <integer>]);\nassert(target == [list: 2, 1]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 4\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "deletion_only",
+      "arguments": {
+        "left": [
+          "2",
+          "1"
+        ],
+        "right": [],
+        "insertion": "2",
+        "deletion": "3",
+        "replacement": "4"
+      },
+      "harness": "bind original = [list: 2, 1];\nbind target = [list: <integer>];\nbind outcome = exact_weighted_edit(original, target, 2, 3, 4);\nassert(original == [list: 2, 1]);\nassert(target == [list: <integer>]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 6\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "match_is_free",
+      "arguments": {
+        "left": [
+          "-9223372036854775808"
+        ],
+        "right": [
+          "-9223372036854775808"
+        ],
+        "insertion": "2",
+        "deletion": "3",
+        "replacement": "4"
+      },
+      "harness": "bind original = [list: -9223372036854775808];\nbind target = [list: -9223372036854775808];\nbind outcome = exact_weighted_edit(original, target, 2, 3, 4);\nassert(original == [list: -9223372036854775808]);\nassert(target == [list: -9223372036854775808]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "substitution_best",
+      "arguments": {
+        "left": [
+          "1"
+        ],
+        "right": [
+          "2"
+        ],
+        "insertion": "3",
+        "deletion": "3",
+        "replacement": "1"
+      },
+      "harness": "bind original = [list: 1];\nbind target = [list: 2];\nbind outcome = exact_weighted_edit(original, target, 3, 3, 1);\nassert(original == [list: 1]);\nassert(target == [list: 2]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "split_substitute",
+      "arguments": {
+        "left": [
+          "1"
+        ],
+        "right": [
+          "2"
+        ],
+        "insertion": "1",
+        "deletion": "2",
+        "replacement": "8"
+      },
+      "harness": "bind original = [list: 1];\nbind target = [list: 2];\nbind outcome = exact_weighted_edit(original, target, 1, 2, 8);\nassert(original == [list: 1]);\nassert(target == [list: 2]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 3\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "transpose_not_atomic",
+      "arguments": {
+        "left": [
+          "1",
+          "2"
+        ],
+        "right": [
+          "2",
+          "1"
+        ],
+        "insertion": "2",
+        "deletion": "2",
+        "replacement": "1"
+      },
+      "harness": "bind original = [list: 1, 2];\nbind target = [list: 2, 1];\nbind outcome = exact_weighted_edit(original, target, 2, 2, 1);\nassert(original == [list: 1, 2]);\nassert(target == [list: 2, 1]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "repeated_symbols",
+      "arguments": {
+        "left": [
+          "1",
+          "1",
+          "1"
+        ],
+        "right": [
+          "1",
+          "1"
+        ],
+        "insertion": "1",
+        "deletion": "2",
+        "replacement": "3"
+      },
+      "harness": "bind original = [list: 1, 1, 1];\nbind target = [list: 1, 1];\nbind outcome = exact_weighted_edit(original, target, 1, 2, 3);\nassert(original == [list: 1, 1, 1]);\nassert(target == [list: 1, 1]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_insertions",
+      "arguments": {
+        "left": [
+          "1"
+        ],
+        "right": [
+          "1",
+          "3",
+          "3"
+        ],
+        "insertion": "0",
+        "deletion": "5",
+        "replacement": "7"
+      },
+      "harness": "bind original = [list: 1];\nbind target = [list: 1, 3, 3];\nbind outcome = exact_weighted_edit(original, target, 0, 5, 7);\nassert(original == [list: 1]);\nassert(target == [list: 1, 3, 3]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "asymmetric",
+      "arguments": {
+        "left": [
+          "1",
+          "2",
+          "3"
+        ],
+        "right": [
+          "1",
+          "3"
+        ],
+        "insertion": "9",
+        "deletion": "2",
+        "replacement": "9"
+      },
+      "harness": "bind original = [list: 1, 2, 3];\nbind target = [list: 1, 3];\nbind outcome = exact_weighted_edit(original, target, 9, 2, 9);\nassert(original == [list: 1, 2, 3]);\nassert(target == [list: 1, 3]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "reject_negative_even_on_empty",
+      "arguments": {
+        "left": [],
+        "right": [],
+        "insertion": "0",
+        "deletion": "0",
+        "replacement": "-1"
+      },
+      "harness": "bind original = [list: <integer>];\nbind target = [list: <integer>];\nbind outcome = exact_weighted_edit(original, target, 0, 0, -1);\nassert(original == [list: <integer>]);\nassert(target == [list: <integer>]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error cost\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "western_signed_values",
+      "arguments": {
+        "left": [
+          "-9223372036854775808",
+          "9223372036854775807"
+        ],
+        "right": [
+          "9223372036854775807",
+          "-9223372036854775808"
+        ],
+        "insertion": "1",
+        "deletion": "1",
+        "replacement": "1"
+      },
+      "harness": "bind original = [list: -9223372036854775808, 9223372036854775807];\nbind target = [list: 9223372036854775807, -9223372036854775808];\nbind outcome = exact_weighted_edit(original, target, 1, 1, 1);\nassert(original == [list: -9223372036854775808, 9223372036854775807]);\nassert(target == [list: 9223372036854775807, -9223372036854775808]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "wide_cost",
+      "arguments": {
+        "left": [
+          "1",
+          "1",
+          "1"
+        ],
+        "right": [
+          "2",
+          "2",
+          "2"
+        ],
+        "insertion": "9223372036854775807",
+        "deletion": "9223372036854775807",
+        "replacement": "9223372036854775807"
+      },
+      "harness": "bind original = [list: 1, 1, 1];\nbind target = [list: 2, 2, 2];\nbind outcome = exact_weighted_edit(original, target, 9223372036854775807, 9223372036854775807, 9223372036854775807);\nassert(original == [list: 1, 1, 1]);\nassert(target == [list: 2, 2, 2]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 27670116110564327421\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "long_repeated_cost",
+      "arguments": {
+        "left": [
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1"
+        ],
+        "right": [
+          "2",
+          "2",
+          "2",
+          "2",
+          "2",
+          "2",
+          "2",
+          "2",
+          "2",
+          "2",
+          "2",
+          "2"
+        ],
+        "insertion": "9223372036854775807",
+        "deletion": "9223372036854775807",
+        "replacement": "9223372036854775807"
+      },
+      "harness": "bind original = [list: 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];\nbind target = [list: 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2];\nbind outcome = exact_weighted_edit(original, target, 9223372036854775807, 9223372036854775807, 9223372036854775807);\nassert(original == [list: 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]);\nassert(target == [list: 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 110680464442257309684\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "weighted edit distance",
+      "asymmetric costs",
+      "rolling rows",
+      "BigInt arithmetic"
+    ],
+    "invariant": "Immediately after a row is completed, entry j is the optimal alignment cost for the represented source prefix and right prefix ending just before j.",
+    "approach": "Each row solves left-prefix transformations against every right prefix. The adjacent row/column and diagonal account for deletion, insertion, and replacement/match respectively.",
+    "pitfalls": [
+      "Insertion and deletion are not interchangeable in an asymmetric model.",
+      "Equal symbols may match for zero even when replacement is expensive.",
+      "A legitimate minimum can exceed signed integer range."
+    ],
+    "boundary_reason": "Empty/asymmetric examples distinguish first-column and first-row behavior; zero-cost transitions are allowed.",
+    "usage": "Measure an exact transformation cost when inserting and deleting have different prices."
+  }
+}

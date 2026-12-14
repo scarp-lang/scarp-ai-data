@@ -1,0 +1,4 @@
+pure funcra seat_sainte_lague(votes: array<integer, 4>, house: integer) -> option<array<integer, 4>> {
+    if claim_total(votes) <= 0 or not valid_house(house) { return new option<array<integer, 4>>::None(); }
+    return new option<array<integer, 4>>::Some(allocate_divisor(votes, house, 1));
+}
