@@ -1,0 +1,490 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-heavy-thirds",
+  "title": "Find all signed values occurring more than one third of a list",
+  "difficulty": "advanced",
+  "intended_use": "curated_training_candidate",
+  "contract": "Return every distinct signed integer whose frequency in the input list is strictly larger than one third of its length, in increasing signed order. Return an empty list when no value qualifies. Input order is unimportant. Use two linear passes and only constant auxiliary state apart from the at-most-two-element output; do not sort or build a frequency map.",
+  "signature": "pure funcra heavy_thirds(values: list<integer>) -> list<integer>",
+  "reference": "pure funcra heavy_thirds(values: list<integer>) -> list<integer> {\n    bind count = list_len(values);\n    var a = 0;\n    var b = 0;\n    var votes_a = 0;\n    var votes_b = 0;\n    var index = 0;\n    while index < count {\n        bind item = values[index];\n        if votes_a > 0 and item == a {\n            votes_a += 1;\n        } else {\n            if votes_b > 0 and item == b {\n                votes_b += 1;\n            } else {\n                if votes_a == 0 {\n                    a = item;\n                    votes_a = 1;\n                } else {\n                    if votes_b == 0 {\n                        b = item;\n                        votes_b = 1;\n                    } else {\n                        votes_a -= 1;\n                        votes_b -= 1;\n                    }\n                }\n            }\n        }\n        index += 1;\n    }\n    var actual_a = 0;\n    var actual_b = 0;\n    index = 0;\n    while index < count {\n        bind item = values[index];\n        if votes_a > 0 and item == a { actual_a += 1; }\n        if votes_b > 0 and item == b { actual_b += 1; }\n        index += 1;\n    }\n    bind threshold = count / 3;\n    bind qualified_a = actual_a > threshold;\n    bind qualified_b = actual_b > threshold;\n    if qualified_a and qualified_b {\n        if a < b { return [list: a, b]; }\n        return [list: b, a];\n    }\n    if qualified_a { return [list: a]; }\n    if qualified_b { return [list: b]; }\n    return [list: <integer>];\n}\n",
+  "explanation": "The first pass represents the list after removing triples of distinct values: a new value different from both live candidates cancels one vote from each instead of taking a slot. Every removed triple contains a given value at most once, so any value appearing more than n/3 times must survive. The second pass counts only live candidates against the complete list. Check the strict integer threshold and sort the at-most-two results by direct comparison.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/core_collections.srp"
+    ],
+    "oracle": "tools/check_heavy_thirds.py:oracle"
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "empty",
+      "arguments": {
+        "values": []
+      },
+      "harness": "bind answer = heavy_thirds([list: <integer>]);\nprint(list_len(answer));\nvar i = 0;\nwhile i < list_len(answer) { print(answer[i]); i += 1; }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "one_zero",
+      "arguments": {
+        "values": [
+          "0"
+        ]
+      },
+      "harness": "bind answer = heavy_thirds([list: 0]);\nprint(list_len(answer));\nvar i = 0;\nwhile i < list_len(answer) { print(answer[i]); i += 1; }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "1\n0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "two_distinct",
+      "arguments": {
+        "values": [
+          "8",
+          "-9"
+        ]
+      },
+      "harness": "bind answer = heavy_thirds([list: 8, -9]);\nprint(list_len(answer));\nvar i = 0;\nwhile i < list_len(answer) { print(answer[i]); i += 1; }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "2\n-9\n8\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "two_equal",
+      "arguments": {
+        "values": [
+          "-8",
+          "-8"
+        ]
+      },
+      "harness": "bind answer = heavy_thirds([list: -8, -8]);\nprint(list_len(answer));\nvar i = 0;\nwhile i < list_len(answer) { print(answer[i]); i += 1; }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "1\n-8\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "strict_boundary",
+      "arguments": {
+        "values": [
+          "1",
+          "2",
+          "2"
+        ]
+      },
+      "harness": "bind answer = heavy_thirds([list: 1, 2, 2]);\nprint(list_len(answer));\nvar i = 0;\nwhile i < list_len(answer) { print(answer[i]); i += 1; }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "1\n2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "three_distinct",
+      "arguments": {
+        "values": [
+          "-2",
+          "0",
+          "3"
+        ]
+      },
+      "harness": "bind answer = heavy_thirds([list: -2, 0, 3]);\nprint(list_len(answer));\nvar i = 0;\nwhile i < list_len(answer) { print(answer[i]); i += 1; }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "cancelled_survivor",
+      "arguments": {
+        "values": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ]
+      },
+      "harness": "bind answer = heavy_thirds([list: 1, 2, 3, 4]);\nprint(list_len(answer));\nvar i = 0;\nwhile i < list_len(answer) { print(answer[i]); i += 1; }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "no_qualifiers",
+      "arguments": {
+        "values": [
+          "5",
+          "4",
+          "3",
+          "2",
+          "1"
+        ]
+      },
+      "harness": "bind answer = heavy_thirds([list: 5, 4, 3, 2, 1]);\nprint(list_len(answer));\nvar i = 0;\nwhile i < list_len(answer) { print(answer[i]); i += 1; }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_pair",
+      "arguments": {
+        "values": [
+          "-8",
+          "-2",
+          "-8",
+          "-2",
+          "1"
+        ]
+      },
+      "harness": "bind answer = heavy_thirds([list: -8, -2, -8, -2, 1]);\nprint(list_len(answer));\nvar i = 0;\nwhile i < list_len(answer) { print(answer[i]); i += 1; }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "2\n-8\n-2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "reversed_slot_order",
+      "arguments": {
+        "values": [
+          "9",
+          "-4",
+          "9",
+          "-4",
+          "9"
+        ]
+      },
+      "harness": "bind answer = heavy_thirds([list: 9, -4, 9, -4, 9]);\nprint(list_len(answer));\nvar i = 0;\nwhile i < list_len(answer) { print(answer[i]); i += 1; }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "2\n-4\n9\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "second_slot_only",
+      "arguments": {
+        "values": [
+          "4",
+          "-2",
+          "-2"
+        ]
+      },
+      "harness": "bind answer = heavy_thirds([list: 4, -2, -2]);\nprint(list_len(answer));\nvar i = 0;\nwhile i < list_len(answer) { print(answer[i]); i += 1; }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "1\n-2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_active",
+      "arguments": {
+        "values": [
+          "3",
+          "0",
+          "0",
+          "0",
+          "-3"
+        ]
+      },
+      "harness": "bind answer = heavy_thirds([list: 3, 0, 0, 0, -3]);\nprint(list_len(answer));\nvar i = 0;\nwhile i < list_len(answer) { print(answer[i]); i += 1; }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "1\n0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "one_heavy_after_cancellation",
+      "arguments": {
+        "values": [
+          "3",
+          "4",
+          "5",
+          "2",
+          "3",
+          "2",
+          "2",
+          "2"
+        ]
+      },
+      "harness": "bind answer = heavy_thirds([list: 3, 4, 5, 2, 3, 2, 2, 2]);\nprint(list_len(answer));\nvar i = 0;\nwhile i < list_len(answer) { print(answer[i]); i += 1; }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "1\n2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "same_inactive_slot_ignored",
+      "arguments": {
+        "values": [
+          "1",
+          "2",
+          "3",
+          "2",
+          "4",
+          "5",
+          "2",
+          "2"
+        ]
+      },
+      "harness": "bind answer = heavy_thirds([list: 1, 2, 3, 2, 4, 5, 2, 2]);\nprint(list_len(answer));\nvar i = 0;\nwhile i < list_len(answer) { print(answer[i]); i += 1; }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "1\n2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "exact_third_not_heavy",
+      "arguments": {
+        "values": [
+          "4",
+          "4",
+          "7",
+          "7",
+          "8",
+          "8"
+        ]
+      },
+      "harness": "bind answer = heavy_thirds([list: 4, 4, 7, 7, 8, 8]);\nprint(list_len(answer));\nvar i = 0;\nwhile i < list_len(answer) { print(answer[i]); i += 1; }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "both_extrema",
+      "arguments": {
+        "values": [
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "0"
+        ]
+      },
+      "harness": "bind answer = heavy_thirds([list: 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 0]);\nprint(list_len(answer));\nvar i = 0;\nwhile i < list_len(answer) { print(answer[i]); i += 1; }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "2\n-9223372036854775808\n9223372036854775807\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "mixed_extrema_one",
+      "arguments": {
+        "values": [
+          "0",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind answer = heavy_thirds([list: 0, 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, 9223372036854775807]);\nprint(list_len(answer));\nvar i = 0;\nwhile i < list_len(answer) { print(answer[i]); i += 1; }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "1\n9223372036854775807\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "max_inventory",
+      "arguments": {
+        "values": [
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "44",
+          "45",
+          "46",
+          "47",
+          "48",
+          "49",
+          "50",
+          "51",
+          "52",
+          "53",
+          "54",
+          "55",
+          "56",
+          "57",
+          "58",
+          "59",
+          "60",
+          "61",
+          "62",
+          "63"
+        ]
+      },
+      "harness": "bind answer = heavy_thirds([list: (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), (-9223372036854775807 - 1), 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63]);\nprint(list_len(answer));\nvar i = 0;\nwhile i < list_len(answer) { print(answer[i]); i += 1; }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "2\n-9223372036854775808\n9223372036854775807\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "max_exact_boundary",
+      "arguments": {
+        "values": [
+          "-7",
+          "-7",
+          "-7",
+          "-7",
+          "-7",
+          "-7",
+          "-7",
+          "-7",
+          "-7",
+          "-7",
+          "-7",
+          "-7",
+          "-7",
+          "-7",
+          "-7",
+          "-7",
+          "-7",
+          "-7",
+          "-7",
+          "-7",
+          "-7",
+          "2",
+          "2",
+          "2",
+          "2",
+          "2",
+          "2",
+          "2",
+          "2",
+          "2",
+          "2",
+          "2",
+          "2",
+          "2",
+          "2",
+          "2",
+          "2",
+          "2",
+          "2",
+          "2",
+          "2",
+          "2",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5"
+        ]
+      },
+      "harness": "bind answer = heavy_thirds([list: -7, -7, -7, -7, -7, -7, -7, -7, -7, -7, -7, -7, -7, -7, -7, -7, -7, -7, -7, -7, -7, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]);\nprint(list_len(answer));\nvar i = 0;\nwhile i < list_len(answer) { print(answer[i]); i += 1; }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "0\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "Misra–Gries cancellation",
+      "strict integer frequency threshold",
+      "constant-space verification",
+      "canonical signed ordering"
+    ],
+    "invariant": "After removing disjoint triples of different values, the residual prefix contains only values represented by positive counters.",
+    "approach": "Cancel triples in the first pass; count the surviving candidates exactly in the second pass and canonicalize the output order.",
+    "pitfalls": [
+      "The counters are residual votes, not original frequencies.",
+      "Exactly one third does not qualify.",
+      "The candidate occupancy order is not the signed numerical order."
+    ],
+    "boundary_reason": "Zero and signed extrema are ordinary data; a separate positive counter marks whether a candidate slot is occupied.",
+    "usage": "Select dominant telemetry codes from a bounded-memory stream when the stored corpus can be replayed once."
+  }
+}
