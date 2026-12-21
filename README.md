@@ -11,9 +11,9 @@ Scarp AI Data aims to help language models, coding assistants, development agent
 
 ## Project status
 
-Founded on November 30, 2026, as the eighth foundational repository of the Scarp Lang ecosystem. Active development is planned to begin on December 1, 2026.
+The GitHub repository contains [development task candidates](datasets/individual/0.0.8-alpha.1/) and a [compiler qualification workflow](.github/workflows/individual-dataset.yml). The [Hugging Face listing](https://huggingface.co/datasets/ScarpLang/scarp-ai-data) is a project card, not a downloadable training corpus. No training dataset release or model integration is available.
 
-This repository is currently at the foundation stage. No validated datasets, functioning validation pipelines, or model integrations are claimed to be available yet.
+Review the [compiler qualification run linked from the card](https://github.com/scarp-lang/scarp-ai-data/actions/runs/46891107183) for evidence behind the preview. A qualifying test run is not approval to redistribute a record or a substitute for an independent evaluation set.
 
 ## Dataset scope
 
@@ -42,7 +42,7 @@ Records will carry unique identifiers, categories, difficulty levels, compiler v
 
 ## Verification and quality
 
-The planned validation pipeline will:
+The validation roadmap includes the following checks; see the workflow above for those currently automated:
 
 1. Pin the official compiler version and record its source or artifact identity.
 2. Check syntax and compilation, and run executable examples in isolated, resource-limited environments.
@@ -86,7 +86,7 @@ Scarp AI Data complements human-oriented documentation and examples by transform
 
 ## Distribution and model integration
 
-Future dataset releases are intended for GitHub, Hugging Face, Kaggle, the official Scarp website, and versioned downloads. Integration documentation will address supported fine-tuning, RAG, and evaluation workflows for hosted and local models.
+GitHub hosts development candidates. The Hugging Face listing is the place to check for a future training dataset release. When a release is available, its manifest should identify the dataset revision, compiler version, record provenance, reuse terms, and train/evaluation splits.
 
 Publishing datasets does not guarantee that external AI providers will incorporate Scarp into their models.
 
@@ -96,7 +96,7 @@ Contributions should be accurate, maintainable, reproducible, and grounded in of
 
 ## License
 
-The repository and dataset licensing terms will be established separately before dataset distribution. Public repository visibility alone does not grant reuse rights. Imported material must satisfy its applicable license and attribution requirements.
+The source repository includes an [Apache-2.0 license](LICENSE). Individual dataset records still require provenance and publication review. Public visibility alone does not establish reuse rights for imported material; preserve its applicable license and attribution.
 
 ---
 
