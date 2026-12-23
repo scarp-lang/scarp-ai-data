@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "record-typed-counter-field",
+  "family": "record-values",
+  "counterpart": null,
+  "purpose": "boundary",
+  "operation": "execute",
+  "title": "Record labels are not their numeric fields",
+  "intent": "Build two records with identical label text and different counters, and test the field comparison explicitly.",
+  "rationale": "The observable is field-by-field comparison, not sorting or an inferred whole-record ordering. Zero is an ordinary field value.",
+  "gotcha": "Do not create an implicit identifier relation from labels that happen to match.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "f401836632b2329f6ac157c5b9960abec4f4e9a7eb41d63ac78f27a3e32b2d99",
+    "expected.stdout": "da561fb510055b64d7967d8c0ffa1d69da3e2a6347bca856e7e5b5fb797c3286"
+  },
+  "diagnostic": null
+}

@@ -1,0 +1,20 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "bounded-stream-state",
+  "family": "bounded-loops",
+  "counterpart": null,
+  "purpose": "ordering",
+  "operation": "execute-streams",
+  "title": "A loop can produce a deterministic answer with separate operational notes",
+  "intent": "Accumulate the sum of bounded accepted values and send excluded indices to stderr in the order they are observed.",
+  "rationale": "The loop iterates exactly five times, logs only odd indices, and emits ordinary stdout after processing every index.",
+  "gotcha": "Stdout and stderr ordering are checked separately; the review does not claim a globally merged interleaving.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "19ff0fdea66ef719644eb55c3d353287c931170fdcfe230988c15c9349bf2487",
+    "expected.stdout": "2ce191f2c130010ec2292c69e083ec4cac3bbd0ddb1b9c64b1ade444e1995bf9",
+    "expected.stderr": "c19455357f2ccd77ba4163baa40f9bbee2dce0362a0401984265a8ab1b510dc8"
+  },
+  "diagnostic": null
+}

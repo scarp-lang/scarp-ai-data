@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "bounded-repeat-zero",
+  "family": "bounded-loops",
+  "counterpart": "bounded-repeat-filter",
+  "purpose": "boundary",
+  "operation": "execute",
+  "title": "A zero-count repeat never touches its accumulator",
+  "intent": "Run the same sum expression with an empty iteration interval and a nonempty interval.",
+  "rationale": "For a zero repeat the initial accumulator is returned, while indices for three iterations are zero, one, and two.",
+  "gotcha": "Compare both empty and ordinary paths rather than using a sentinel to guess whether an iteration happened.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "1a8e4f1abc2d2704d964f732b620341b77875e76f37e39f6ab7cb89576bed074",
+    "expected.stdout": "4c7aa3a41202ac6320427ef1d367ab76e11629fbbc4f8dfe8d6ed0816feaf7b2"
+  },
+  "diagnostic": null
+}

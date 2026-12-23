@@ -1,0 +1,6 @@
+bind schedule = [map: "Tue": 5, "Fri": 9, "Mon": 7];
+bind labels = map_keys(schedule);
+bind values = map_values(schedule);
+repeat list_len(labels) as i {
+    print(labels[i], values[i]);
+}

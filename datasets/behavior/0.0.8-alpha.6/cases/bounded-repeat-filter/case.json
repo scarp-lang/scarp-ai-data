@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "bounded-repeat-filter",
+  "family": "bounded-loops",
+  "counterpart": "bounded-repeat-zero",
+  "purpose": "ordering",
+  "operation": "execute",
+  "title": "Only selected loop iterations contribute",
+  "intent": "Permit an inclusive floor while excluding every multiple of three from a small counter.",
+  "rationale": "For range indices 2 through 7, the contributing indices are 2, 4, 5, and 7. The order is deterministic but the sum does not establish loop fusion.",
+  "gotcha": "Keep the literal upper repetition count separate from the accepted floor check.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "d2b55037b3fd4f82462316f2b3d0fa06d394cc41f67539b3ea169eac06e2570d",
+    "expected.stdout": "4592069093e1d0a85247ba16bd7b188a0845f13e50a793dff831dcd3d97f1d36"
+  },
+  "diagnostic": null
+}

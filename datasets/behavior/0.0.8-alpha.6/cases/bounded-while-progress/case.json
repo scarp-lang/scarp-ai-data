@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "bounded-while-progress",
+  "family": "bounded-loops",
+  "counterpart": null,
+  "purpose": "invariance",
+  "operation": "execute",
+  "title": "A while update preserves a complete accounting invariant",
+  "intent": "Consume chunks from a fixed quota and report both consumed and remaining counts after each completed loop.",
+  "rationale": "The example exits when fewer than three units remain. A conserved sum is checked on every pass; the printed remainder is not rounded.",
+  "gotcha": "Do not implement input-driven unbounded loops without explicit resource assumptions.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "4d4d99146fecac7b54e80b5778416bf9040c35e215a066649133836fe5f2125e",
+    "expected.stdout": "d58c1a81ba3c77172d327460813a6f025621c3078bcf96fbff64fe1328659ad4"
+  },
+  "diagnostic": null
+}

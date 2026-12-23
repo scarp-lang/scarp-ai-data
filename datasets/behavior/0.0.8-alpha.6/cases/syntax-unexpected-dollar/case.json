@@ -1,0 +1,25 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "syntax-unexpected-dollar",
+  "family": "source-syntax",
+  "counterpart": null,
+  "purpose": "diagnostic",
+  "operation": "static-diagnostic",
+  "title": "A dollar prefix is not a local variable sigil",
+  "intent": "Use a reliably invalid standalone dollar token to exercise the lexical diagnostic position.",
+  "rationale": "The fixture tests one unexpected character at a known source line and does not assume a later parse error.",
+  "gotcha": "A shell-style variable prefix is not Scarp syntax at the pinned release.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "2de666d196b1bbdeacb407d71b7e7266384fa4e9fe7b4780fd550aeb3c00ca78"
+  },
+  "diagnostic": {
+    "code": "E0001",
+    "line": 2,
+    "related": [
+      "unexpected character",
+      "$"
+    ]
+  }
+}

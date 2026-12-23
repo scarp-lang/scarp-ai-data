@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "decimal-half-up",
+  "family": "decimal-boundaries",
+  "counterpart": "decimal-half-even",
+  "purpose": "separation",
+  "operation": "execute",
+  "title": "Explicit half-up is not half-even",
+  "intent": "Contrast a positive and negative half-cent value under half-up with a non-tie that does not cross its nearby cent.",
+  "rationale": "The policy is explicit in the builtin argument. The examples demonstrate exact Decimal behavior without estimating machine rounding.",
+  "gotcha": "Do not imply 'up' means toward positive infinity for negative amounts.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "1d5701434b86b7ea56ddd3e66c4910bf571a28c651f80c8a7bff487083531598",
+    "expected.stdout": "99729f8f3c4635ef8e859d518c3c9e071cc92df62840d92b58ba8d9b59b2bbfa"
+  },
+  "diagnostic": null
+}

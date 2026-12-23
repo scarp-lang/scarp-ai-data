@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "projection-immutable-removal",
+  "family": "projected-collections",
+  "counterpart": null,
+  "purpose": "invariance",
+  "operation": "execute",
+  "title": "Removing a map key retains the original snapshot",
+  "intent": "Report whether a key exists before removal, after removal, and after asking to remove an already missing key.",
+  "rationale": "The membership count and original data are independent invariants. Removing an absent key should not introduce a new map entry.",
+  "gotcha": "Treat the removed and original maps as separate values, not implicit shared mutable storage.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "d3b226808b8c5571563877d5f7f063ecba1132996b547afe81f8bb13c1194197",
+    "expected.stdout": "21c51a0ed38e8e94bc84f294355b1c909cad409f64892ea8a46a6e8121e3b872"
+  },
+  "diagnostic": null
+}

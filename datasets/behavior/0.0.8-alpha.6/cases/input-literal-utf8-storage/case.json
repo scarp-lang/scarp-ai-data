@@ -1,0 +1,20 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "input-literal-utf8-storage",
+  "family": "standard-input",
+  "counterpart": null,
+  "purpose": "encoding",
+  "operation": "execute",
+  "title": "Fixture-delivered UTF-8 remains distinguishable from ASCII",
+  "intent": "Read one fixed line with a four-byte bicycle symbol and accented text, then measure both scalar and byte counts.",
+  "rationale": "This tests the same Unicode property through an actual input file rather than a source literal.",
+  "gotcha": "Do not infer terminal column width, normalization, or lossless display from this byte comparison.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "cdd0476c57c17c51751a3df058dbd8011c1758a550262de6fdc890cb28a7d778",
+    "expected.stdout": "88695b7c1cc0c1802f1558c7244848eb1d8371a3ac6c9c30344b45ecb13c1c2b",
+    "input.stdin": "6ae880d609ae021ed62aba2c6aeb33f5e713b16ae344f5bae12313937f45d00f"
+  },
+  "diagnostic": null
+}

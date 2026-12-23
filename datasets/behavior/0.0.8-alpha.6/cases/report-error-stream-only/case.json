@@ -1,0 +1,20 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "report-error-stream-only",
+  "family": "compiler-distinction",
+  "counterpart": "report-mixed-output-streams",
+  "purpose": "separation",
+  "operation": "execute-streams",
+  "title": "An explicitly empty stdout fixture stays distinct from no fixture",
+  "intent": "Emit an interpreter note on stderr and assert exact zero bytes for stdout.",
+  "rationale": "The declared stdout file is ordinary and empty. This is a successful interpreter run, not static verification and not an omitted assertion.",
+  "gotcha": "Do not classify the program as a compile failure because stderr contains a nonempty label.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "998f3f2f4453ccbfa10a8e337d3f292b8699765c57fb229c33cf83a33e1d1bed",
+    "expected.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "expected.stderr": "dd5e8e5e4f1c430fd1b36f6edd3845ecd75345facfffa3759680679d4b5499cb"
+  },
+  "diagnostic": null
+}

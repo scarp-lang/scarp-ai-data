@@ -1,0 +1,6 @@
+bind earlier = bigint("10000000000000000000005");
+bind later = bigint("10000000000000000000000");
+bind delta = later - earlier;
+bind debt = bigint("-10000000000000000000003");
+print(delta);
+print(debt * bigint_from_integer(2));

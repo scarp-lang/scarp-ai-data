@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "decimal-half-even",
+  "family": "decimal-boundaries",
+  "counterpart": "decimal-half-up",
+  "purpose": "boundary",
+  "operation": "execute",
+  "title": "Decimal half-even ties remain exact",
+  "intent": "Show neighboring decimal ties falling toward different even cent digits, including the sign of negative half cent.",
+  "rationale": "Using decimal text avoids an intermediate binary floating-point conversion. A formatter establishes exactly two visible places; arithmetic may preserve a different representation.",
+  "gotcha": "Do not infer half-up behavior or signed-zero display from the Decimal type alone.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "7a2add27975c0e5d55ba8e6d25657b476ab3f3e4a030b41e4d4671df235ec63c",
+    "expected.stdout": "0ee56ad3d612e650775584d4395db9dd32e936c55a29f23e022a071b854289af"
+  },
+  "diagnostic": null
+}

@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "scope-outer-assignment",
+  "family": "scope-and-branches",
+  "counterpart": null,
+  "purpose": "invariance",
+  "operation": "execute",
+  "title": "An explicit assignment updates a mutable outer variable",
+  "intent": "Contrast a mutation of an existing declared var inside a branch with lexical creation of a new name.",
+  "rationale": "This controlled example uses a single outer accumulator and prints its updated value after the branch exits.",
+  "gotcha": "An explicit var assignment is not the same as shadowing with a fresh bind.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "c91aa1f939398c569ae990dc2e3f77bec86d4d9c508d060cc0b64789574778f1",
+    "expected.stdout": "88c6763fa45ff19d63360d836d038836512a8580e7eaf3871f5f3567f8c59022"
+  },
+  "diagnostic": null
+}

@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "bigint-capacity-accumulator",
+  "family": "large-exact-values",
+  "counterpart": "bigint-signed-inventory",
+  "purpose": "invariance",
+  "operation": "execute",
+  "title": "An exact inventory accumulator can exceed signed 64-bit",
+  "intent": "Use large decimal text as input and count a small issued adjustment with an integer converted into bigint.",
+  "rationale": "The printed total is above the signed 64-bit maximum. Subtracting back the issued quantity recovers the exact starting value.",
+  "gotcha": "Do not route big integer literals through ordered real numbers or lossy machine conversions.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "edc109e204250006d712f22cc42731b2b606acb83a4438d1c9116537938000e7",
+    "expected.stdout": "6d6e49593ea37ca0032aa2f6d413049cd9889552b0890afca782049604b4b43b"
+  },
+  "diagnostic": null
+}

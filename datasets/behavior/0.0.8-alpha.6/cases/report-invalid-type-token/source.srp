@@ -1,0 +1,2 @@
+bind count: integer = 2;
+print(not_a_helper(count));

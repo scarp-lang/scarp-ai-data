@@ -1,0 +1,8 @@
+funcra show(value: option<integer>) -> unit {
+    match on value {
+        case None { print("missing"); }
+        case Some(n) { print("present", n); }
+    }
+}
+show(new option<integer>::Some(0));
+show(new option<integer>::None());

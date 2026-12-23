@@ -1,0 +1,6 @@
+var points = 4;
+if points < 6 {
+    points += 3;
+    print("observed", points);
+}
+print("next", points + 1);

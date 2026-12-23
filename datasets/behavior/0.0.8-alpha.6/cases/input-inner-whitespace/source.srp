@@ -1,0 +1,4 @@
+bind seen = read_line();
+bind clean = text_trim(seen);
+print(text_len(seen), text_len(clean));
+print(clean);

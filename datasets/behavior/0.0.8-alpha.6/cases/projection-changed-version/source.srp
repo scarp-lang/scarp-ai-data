@@ -1,0 +1,5 @@
+bind base = [map: "beta": 4, "alpha": 8];
+bind candidate = map_set(base, "alpha", 13);
+bind first = map_keys(base)[0];
+print(first, map_values(base)[0], map_values(candidate)[0]);
+print(map_keys(base) == map_keys(candidate));

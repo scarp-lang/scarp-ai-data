@@ -1,0 +1,3 @@
+bind initial = ("draft", 4);
+bind changed = tuple_set(initial, 0, "ready");
+print(changed);

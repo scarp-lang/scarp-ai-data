@@ -1,0 +1,6 @@
+bind inner = [array: 5, 10];
+bind package = ("samples", inner);
+bind (kind, values) = package;
+bind next = array_set(values, 1, 22);
+print(kind, values[1], next[1]);
+print(inner[1], next[0]);

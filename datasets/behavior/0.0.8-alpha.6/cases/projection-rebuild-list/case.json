@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "projection-rebuild-list",
+  "family": "projected-collections",
+  "counterpart": null,
+  "purpose": "ordering",
+  "operation": "execute",
+  "title": "Preserve iteration order while collecting matching items",
+  "intent": "Collect only values larger than a threshold into a new typed list and retain original index evidence separately.",
+  "rationale": "Appending while scanning the source preserves order. Negative numbers are data and are not treated as missing.",
+  "gotcha": "Filtering via immutable list_push does not remove values from the prior snapshot.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "d80e0b1f0c310a2ac224a5800e6ca7127b2072a9566349b20b352db4f887d85f",
+    "expected.stdout": "23825f927ab0d3ac59856f3ca7366f349c648ed8d88aa35b0b22dd6cdb8afef6"
+  },
+  "diagnostic": null
+}

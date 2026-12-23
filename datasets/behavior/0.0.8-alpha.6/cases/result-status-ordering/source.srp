@@ -1,0 +1,14 @@
+pure funcra lookup(pos: integer) -> result<string, string> {
+    if pos == 0 {
+        return new result<string, string>::Ok("slot zero");
+    }
+    return new result<string, string>::Err("not observed");
+}
+funcra out(given: result<string, string>) -> unit {
+    match on given {
+        case Ok(label) { print("ok", label); }
+        case Err(label) { print("err", label); }
+    }
+}
+out(lookup(0));
+out(lookup(1));

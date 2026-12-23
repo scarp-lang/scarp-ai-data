@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "unicode-composed-difference",
+  "family": "unicode-text",
+  "counterpart": "unicode-astral-width",
+  "purpose": "separation",
+  "operation": "execute",
+  "title": "Visually similar Unicode sequences can differ",
+  "intent": "Compare a composed accented letter against a decomposed base and combining mark. Record exact length and byte count.",
+  "rationale": "The literals encode two distinct scalar sequences. The check makes no global assumptions about rendered glyphs.",
+  "gotcha": "Do not assume the interpreter normalizes strings before equality.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "f9189a3c717e59126f65f0403cde22e44c92c75c6b7984a8aca60e0184713123",
+    "expected.stdout": "d7acf4f2e202d32e27a895d6aadcd7830d9455548993679cf9ecae99db803589"
+  },
+  "diagnostic": null
+}

@@ -1,0 +1,7 @@
+funcra trap() -> boolean {
+    assert(false);
+    return true;
+}
+bind disabled = false and trap();
+bind enabled = true or trap();
+print(disabled, enabled);

@@ -1,0 +1,4 @@
+bind first = read_line();
+bind second = read_line();
+print(text_trim(first));
+print(text_starts_with(second, "end"), text_len(second));

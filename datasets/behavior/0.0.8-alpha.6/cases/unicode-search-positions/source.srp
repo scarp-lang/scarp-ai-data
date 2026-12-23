@@ -1,0 +1,5 @@
+bind msg = "go 🚲 म";
+print(text_find(msg, "🚲"));
+print(text_find(msg, "म"));
+print(text_starts_with(msg, "go"), text_ends_with(msg, "म"));
+print(text_contains(msg, "x"));

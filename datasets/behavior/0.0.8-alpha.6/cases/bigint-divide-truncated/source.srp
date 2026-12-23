@@ -1,0 +1,6 @@
+bind amount = bigint("-100000000000000000005");
+bind pack = bigint("10");
+bind bundles = amount / pack;
+bind rest = amount % pack;
+print(bundles, rest);
+print(bundles * pack + rest == amount);

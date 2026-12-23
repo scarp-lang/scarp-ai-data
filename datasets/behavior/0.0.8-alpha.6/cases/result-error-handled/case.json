@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "result-error-handled",
+  "family": "checked-results",
+  "counterpart": "option-report-separation",
+  "purpose": "separation",
+  "operation": "execute",
+  "title": "An Err payload can be projected without failing execution",
+  "intent": "Return Ok or Err from a bounded domain and present them separately; an Err label does not make the compiler return an error.",
+  "rationale": "Checked variants expose the distinction through exhaustive matches. This test concerns interpreted behavior, not a particular external error-report schema.",
+  "gotcha": "A result payload named error is source data, not a static diagnostic.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "40f68bde96f5ae3c7cebc74970da14b97200062b56452dc2c9db24695caa5e6f",
+    "expected.stdout": "6ebf004486df51df69e00a75bc9b32a0ced7739158e609a7568daac259204ab8"
+  },
+  "diagnostic": null
+}

@@ -1,0 +1,18 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "syntax-statement-block",
+  "family": "source-syntax",
+  "counterpart": null,
+  "purpose": "separation",
+  "operation": "static-pass",
+  "title": "An explicitly delimited statement block verifies",
+  "intent": "Supply named bindings and nested statements without unsupported foreign shorthand.",
+  "rationale": "The static verification returns no ordinary runtime stream, which is a meaningful distinct observation.",
+  "gotcha": "Do not assume a syntactically valid branch was executed by verify.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "2a591fc08754c2a8093eaaab859be6708468178957341ec819be9c89e0ed2043"
+  },
+  "diagnostic": null
+}

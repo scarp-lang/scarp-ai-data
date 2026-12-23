@@ -1,0 +1,4 @@
+bind raw = read_line();
+bind label = text_trim(raw);
+print(label);
+eprint("bytes", text_bytes(label));

@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "option-report-separation",
+  "family": "checked-results",
+  "counterpart": "result-error-handled",
+  "purpose": "separation",
+  "operation": "execute",
+  "title": "A handled None is not an exception",
+  "intent": "Handle a typed option payload including Some(0) and None without leaking absence into numeric zero.",
+  "rationale": "The label printed by the two match arms is part of the known result. Numeric zero remains a present value.",
+  "gotcha": "Do not replace absence with zero before the caller chooses its own fallback.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "519702f6a2a3df109e4f6cb240fd6cf9031fba838617191dde8a38ad738b20f5",
+    "expected.stdout": "c79528e73f68aba1f51a8519a39a339abcdc5b9792556c4243002c55992d67d6"
+  },
+  "diagnostic": null
+}

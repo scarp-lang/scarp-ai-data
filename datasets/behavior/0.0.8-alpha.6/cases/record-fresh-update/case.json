@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "record-fresh-update",
+  "family": "record-values",
+  "counterpart": null,
+  "purpose": "invariance",
+  "operation": "execute",
+  "title": "A record constructor can reuse fields and replace one measurement",
+  "intent": "Build a second record from an existing one while changing one field, then assert the first record still has its original measurement.",
+  "rationale": "A designed replacement explicitly carries the retained boolean and old name. The first record remains a legitimate snapshot.",
+  "gotcha": "A literal record construction is not an in-place field assignment.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "a05c7065181bf6c9025096c7564c7f20fea553c7075dab4dce52949c43ed207c",
+    "expected.stdout": "caad3ce65669b271117e789d9d0de5a8386a8c56cf4a158b4ff6423964aac390"
+  },
+  "diagnostic": null
+}

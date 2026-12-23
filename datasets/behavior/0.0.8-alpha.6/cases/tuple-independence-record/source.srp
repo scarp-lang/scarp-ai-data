@@ -1,0 +1,10 @@
+pure funcra admission(amount: integer) -> tuple<boolean, string, integer> {
+    if amount < 0 {
+        return (false, "outside", 0);
+    }
+    return (true, "inside", amount);
+}
+bind (decision, explanation, accepted) = admission(0);
+print(decision, explanation, accepted);
+bind (no, why, value) = admission(-9);
+print(no, why, value);

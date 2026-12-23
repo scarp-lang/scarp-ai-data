@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "boolean-lazy-call",
+  "family": "scope-and-branches",
+  "counterpart": null,
+  "purpose": "ordering",
+  "operation": "execute",
+  "title": "Short-circuit operators skip a runtime branch",
+  "intent": "Use an assert-failing Boolean function in operands that are not evaluated by the admitted result.",
+  "rationale": "The call is deliberately type-correct. Runtime success shows skipping the branch, not that an unsound expression was accepted statically.",
+  "gotcha": "Do not generalize short-circuiting to unconditional pure function calls or static type checking.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "0556485d3ded8f30c51a219143d7399d767287aa0d7683f02664cba3f3c7501c",
+    "expected.stdout": "c929a5f3b4ab546e6eb10326a8e86e1997b38a4bc076ee6a3b953cd46e48f045"
+  },
+  "diagnostic": null
+}

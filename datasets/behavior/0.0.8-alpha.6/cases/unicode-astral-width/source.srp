@@ -1,0 +1,4 @@
+bind label = "A🚲é";
+print(text_len(label), text_bytes(label));
+print(text_codepoint(label, 1));
+print(text_find(label, "é"));

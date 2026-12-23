@@ -1,0 +1,20 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "report-mixed-output-streams",
+  "family": "compiler-distinction",
+  "counterpart": "report-error-stream-only",
+  "purpose": "separation",
+  "operation": "execute-streams",
+  "title": "A successful Scarp program can intentionally write both streams",
+  "intent": "Use print for the ordinary answer and ewrite/eprint for a label on standard error. Compare the two byte streams independently.",
+  "rationale": "Expected stderr is positive evidence, not a compiler diagnostic. The interpreter exits successfully while emitting distinct channel contents.",
+  "gotcha": "Merging streams into a terminal transcript would erase the exact separation this case tests.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "4ec4f4af068643dfaa32f0c48e3762cf5d73f8ffe9bead2622a902f3ca12432e",
+    "expected.stdout": "bbc9790a319078d21ce1bcffced7574013639ca8bea956bfa8adfd1ac489f99b",
+    "expected.stderr": "2476fbf1a72773c7de3571cdd972c2f43559e14b67ee886f829909dbac21e050"
+  },
+  "diagnostic": null
+}

@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "unicode-search-positions",
+  "family": "unicode-text",
+  "counterpart": null,
+  "purpose": "ordering",
+  "operation": "execute",
+  "title": "A boundary search returns a scalar index",
+  "intent": "Use one fixed multilingual string to compare known positions, a contained result, and prefix/suffix answers.",
+  "rationale": "The program's encoding is part of the case, so it uses the exact source literal rather than an escaped transcode.",
+  "gotcha": "Do not copy JavaScript UTF-16 string indexing assumptions into Scarp.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "368b7ce5e9560cdb0f7ff4ba684430ccbf192a0c7f3393978692d80629ada590",
+    "expected.stdout": "d88ba7ea7fa744a5656c38582533450357794afe3885f72d05469e701278c92b"
+  },
+  "diagnostic": null
+}

@@ -1,0 +1,5 @@
+bind initial = [map: "fixed": 1, "temporary": 7];
+bind updated = map_remove(initial, "temporary");
+bind again = map_remove(updated, "temporary");
+print(map_contains(initial, "temporary"), map_contains(updated, "temporary"));
+print(map_len(initial), map_len(updated), again == updated);

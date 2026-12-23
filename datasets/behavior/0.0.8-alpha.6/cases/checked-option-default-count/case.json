@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "checked-option-default-count",
+  "family": "checked-results",
+  "counterpart": null,
+  "purpose": "boundary",
+  "operation": "execute",
+  "title": "A present fallback-shaped payload remains present",
+  "intent": "Pattern-match an option representing a fixed label and select fallback only for the None variant.",
+  "rationale": "The literal fallback can equal a legitimate payload. Preserve the result-path label so the two meanings remain distinct.",
+  "gotcha": "If you only check returned text, you cannot distinguish a present value equal to the fallback.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "b3e79b6d1abd1916bf997c3be0bee5974e3486359668d25ea67f29d0f1d04284",
+    "expected.stdout": "ba698b5bae512ff43f7b7bf35cfcf1eec93d800f39202320cce356a9262f1854"
+  },
+  "diagnostic": null
+}

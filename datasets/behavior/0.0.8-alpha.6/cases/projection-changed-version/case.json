@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "projection-changed-version",
+  "family": "projected-collections",
+  "counterpart": "projection-canonical-pairs",
+  "purpose": "invariance",
+  "operation": "execute",
+  "title": "Do not mix projections from different map versions",
+  "intent": "Replace one map value, then compare its old and new snapshots using a common key index.",
+  "rationale": "The key set stays unchanged, while only the updated version reports the newly associated amount.",
+  "gotcha": "A successful equality test on keys is not an equality test on values.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "72e8613fd5e51d4f78dfa0c92e747d042d09509710be2f305310921889eb33d8",
+    "expected.stdout": "0ba187b3b587bce32b7b79c25987067f93cb28498bda63ed12cd17e832aa0cee"
+  },
+  "diagnostic": null
+}

@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "record-value-passage",
+  "family": "record-values",
+  "counterpart": null,
+  "purpose": "separation",
+  "operation": "execute",
+  "title": "A pure function returns a rebuilt structured value",
+  "intent": "Pass an immutable record into a function that clamps a field without modifying the original pair.",
+  "rationale": "The label and numeric value are returned as a fresh record in both cases. Domain constraints are local to this example.",
+  "gotcha": "The concrete record name and fields are part of the function signature in this release.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "b7357a7064fb0a9297e6f529efa6be67e102d103eb1b449a37bb1d3257e6fbf5",
+    "expected.stdout": "0264bc71cbbd6d12c92ffe2c47e1d43e594d5037e9d00b435ce9ab6ab009f2d4"
+  },
+  "diagnostic": null
+}

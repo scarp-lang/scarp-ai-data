@@ -1,0 +1,21 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "input-saved-two-channel",
+  "family": "standard-input",
+  "counterpart": null,
+  "purpose": "encoding",
+  "operation": "execute-streams",
+  "title": "The exact input line can inform two separate streams",
+  "intent": "Read a fixed local fixture line and emit the cleaned word through stdout and its size through stderr.",
+  "rationale": "The fixture demonstrates routing after an exact input read, and preserves the expected byte count of the scrubbed string without exposing any real data.",
+  "gotcha": "The compiler's input-file option needs a known local fixture; this case is not evidence about interactive terminals.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "e97486e0d268c068ac867bef2b39cccecfc7e8e565b7ef925a6501377ca61b2d",
+    "expected.stdout": "13d68660d0fd520791f490f93d9449d34d51a061e70b0205f66c37ba8318f3ed",
+    "expected.stderr": "21dc4f8980facc251101aff87958cd95b7ece47166328cef1ebf94e4a6b5eebc",
+    "input.stdin": "95215962703b8a319b8294836ac217732e6b27177553b8bd18e2998b3401b82b"
+  },
+  "diagnostic": null
+}

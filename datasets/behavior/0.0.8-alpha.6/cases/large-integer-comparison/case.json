@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "large-integer-comparison",
+  "family": "large-exact-values",
+  "counterpart": null,
+  "purpose": "ordering",
+  "operation": "execute",
+  "title": "Large exact neighboring quantities do not collapse into a tie",
+  "intent": "Compare two very large adjacent scalar quantities, then add one to the smaller value and show exact equality.",
+  "rationale": "The decimal-text BigInt constructor avoids representation loss on both inputs.",
+  "gotcha": "Comparing approximate floating-point conversions would not prove this BigInt ordering.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "f4c0ed78f32a92a35e04d9e2c19c463ef50483f1410762829de397e54d126175",
+    "expected.stdout": "7782d7f187fb26c9cbb481a13f9c3857d80ecc37b06d12189f43a45c4091341c"
+  },
+  "diagnostic": null
+}

@@ -1,0 +1,6 @@
+bind label = 11;
+if true {
+    bind label = 23;
+    print("inside", label);
+}
+print("outside", label);

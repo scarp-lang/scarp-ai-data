@@ -1,0 +1,20 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "input-empty-real-line",
+  "family": "standard-input",
+  "counterpart": "input-inner-whitespace",
+  "purpose": "encoding",
+  "operation": "execute",
+  "title": "An empty first line is not end of file",
+  "intent": "Use a literal two-line input fixture whose first line is empty and whose second contains text.",
+  "rationale": "The paired fixture guarantees a physical empty line exists before content. The process uses the interpreter's file-input option rather than typing into an interactive prompt.",
+  "gotcha": "Do not let JSON formatting, automatic trim, or fixture normalization remove an intentional empty first line.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "63fd02447adecfd7571c476f5ccd06d42259a26d0dc1ccd4ea003adc8dae5e6a",
+    "expected.stdout": "afa89d3922a2be68b5eec945ceeed1f8d31ae55a1d732692d3fa3be8da92e1c0",
+    "input.stdin": "ed8f22cd0b4137d7a74362a0844646360d24abe3f9781aab635b61d8820aee24"
+  },
+  "diagnostic": null
+}

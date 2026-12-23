@@ -1,0 +1,5 @@
+record Asset { name: string, count: integer, enabled: boolean }
+bind prior = new Asset { name: "lamp", count: 1, enabled: true };
+bind updated = new Asset { name: prior->name, count: prior->count + 2, enabled: prior->enabled };
+assert(prior->count == 1);
+print(updated->name, updated->count, updated->enabled);

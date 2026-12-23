@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "projection-missing-zero",
+  "family": "projected-collections",
+  "counterpart": null,
+  "purpose": "separation",
+  "operation": "execute",
+  "title": "A zero default does not establish key absence",
+  "intent": "Show an explicitly present zero and a nonexistent key that both return the same fallback number.",
+  "rationale": "Look up both values, then use membership to distinguish states without changing the numeric fallback policy.",
+  "gotcha": "A fallback value can equal a legitimate mapped value.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "00f2d2862e1840ee0c25a2921808dd15e6eaef4ed78291ee9e15f4d476a0c3cf",
+    "expected.stdout": "99d339337292566b1c1c2d54fe1ce8885d06384a4c501924fdde026dcb61cdcf"
+  },
+  "diagnostic": null
+}

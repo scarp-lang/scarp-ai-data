@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "stats-separated-buckets",
+  "family": "discrete-statistics",
+  "counterpart": null,
+  "purpose": "invariance",
+  "operation": "execute",
+  "title": "Categorize bounded readings without discarding zeros",
+  "intent": "Count negative, zero, and positive values separately and assert accounting conservation.",
+  "rationale": "The input deliberately contains multiple zeros and negatives. All are actual recorded values.",
+  "gotcha": "Do not treat zero as automatically missing when computing counts.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "639f65a9c6a1b7870445b308d1817e7c6cecd090e774515ce5448718d28a6fa3",
+    "expected.stdout": "837af73996ed8d694b846d94f0425696d46631c06210841de1ee5b8c76060195"
+  },
+  "diagnostic": null
+}

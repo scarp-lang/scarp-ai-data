@@ -1,0 +1,2 @@
+bind observation = "checked zero stdout";
+eprint(observation);

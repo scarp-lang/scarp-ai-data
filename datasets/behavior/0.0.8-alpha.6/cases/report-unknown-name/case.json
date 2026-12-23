@@ -1,0 +1,25 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "report-unknown-name",
+  "family": "compiler-distinction",
+  "counterpart": "report-legal-name",
+  "purpose": "diagnostic",
+  "operation": "static-diagnostic",
+  "title": "An undeclared name is a compile-time error",
+  "intent": "Use an exact source line where one variable is declared but the print reads a differently named identifier.",
+  "rationale": "The actual diagnostic is checked against the official compiler, including its path, severity, code and source-relative byte span.",
+  "gotcha": "Do not treat this as a runtime exception or fix it by inferring that the compiler meant another binding.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "c0faf2474b8ce1bbba19fc0ee3d89e58cccb43dad91e0df9da0dca052f6f6df1"
+  },
+  "diagnostic": {
+    "code": "E0010",
+    "line": 2,
+    "related": [
+      "unknown variable",
+      "unavailable"
+    ]
+  }
+}

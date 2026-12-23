@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "bigint-signed-inventory",
+  "family": "large-exact-values",
+  "counterpart": "bigint-capacity-accumulator",
+  "purpose": "boundary",
+  "operation": "execute",
+  "title": "Large signed subtraction and multiplication preserve the exact sign",
+  "intent": "Represent a negative balance far outside machine integer range and double it without wraparound.",
+  "rationale": "All arithmetic operands are explicitly bigint. The sign is part of the decimal text, not a storage-width overflow.",
+  "gotcha": "Do not interpret the signed magnitude as an unsigned file offset or machine word.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "40990aa9d9146f6edc90c6e630dbac26e3637f324e8c1ce0d949bbc81d10e9a9",
+    "expected.stdout": "9af529ca18161f562241e20dc16aaa900b299400f2489feba3f5d65836f345a3"
+  },
+  "diagnostic": null
+}
