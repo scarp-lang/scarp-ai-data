@@ -1,0 +1,70 @@
+name: Behavior receipt review
+on:
+  push:
+    branches: [main, 'feat/behavior-*']
+    paths:
+      - 'datasets/behavior/**'
+      - 'tools/behavior_pack/**'
+      - 'tools/check_behavior_pack.py'
+      - 'tools/test_behavior_pack.py'
+      - '.github/workflows/behavior-review.yml'
+  pull_request:
+    paths:
+      - 'datasets/behavior/**'
+      - 'tools/behavior_pack/**'
+      - 'tools/check_behavior_pack.py'
+      - 'tools/test_behavior_pack.py'
+      - '.github/workflows/behavior-review.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  review-schema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -B tools/check_behavior_pack.py lint
+      - run: python -B -m unittest discover -s tools -p test_behavior_pack.py -v
+  pinned-windows-replay:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Read the pinned published archive
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $expected = '727f6c34da45483641f756ef48c2ce6b52713b57ec3c6f1dcb556a319b146942'
+          $root = Join-Path $env:RUNNER_TEMP 'scarp-behavior-interpreter'
+          [void][IO.Directory]::CreateDirectory($root)
+          $zip = Join-Path $root 'release.zip'
+          $uri = 'https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.6/scarp-0.0.8-alpha.6-x86_64-pc-windows-msvc.zip'
+          Invoke-WebRequest -Uri $uri -TimeoutSec 45 -OutFile $zip
+          if ((Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLowerInvariant() -cne $expected) {
+            throw 'Scarp release archive does not match the reviewed asset'
+          }
+          $read = [IO.Compression.ZipFile]::OpenRead($zip)
+          try {
+            $members = @($read.Entries | Where-Object {$_.Name -ceq 'scarp.exe' -and $_.Length -eq 3451392})
+            if ($members.Count -ne 1) { throw 'Unexpected exact compiler binary inventory' }
+            $input = $members[0].Open()
+            $output = [IO.File]::Open((Join-Path $root 'scarp.exe'), [IO.FileMode]::CreateNew, [IO.FileAccess]::Write)
+            try { $input.CopyTo($output) } finally { $input.Dispose(); $output.Dispose() }
+          } finally { $read.Dispose() }
+      - name: Verify all exact local cases
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'scarp-behavior-interpreter'
+          python -B tools/check_behavior_pack.py replay --compiler (Join-Path $root 'scarp.exe') --scratch $env:RUNNER_TEMP

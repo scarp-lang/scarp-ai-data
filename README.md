@@ -15,6 +15,15 @@ Founded on November 30, 2026, as the eighth foundational repository of the Scarp
 
 This repository is currently at the foundation stage. No validated datasets, functioning validation pipelines, or model integrations are claimed to be available yet.
 
+## Review-only behavior receipts
+
+The [first-party behavior review pack](docs/behavior-receipts.md) contains
+standalone programs and pinned results for Scarp v0.0.8-alpha.6. Its tooling
+checks exact output, diagnostics, source digests, family grouping and local
+review projections. It does not replace the existing individual dataset
+prototype, certify a blind benchmark, approve model training, or publish
+anything to Hugging Face. The new fixture data is pending license review.
+
 ## Dataset scope
 
 - Language syntax, grammar, types, operators, expressions, and control flow.
