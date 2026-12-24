@@ -28,7 +28,7 @@ blind benchmark. This card update does not add, replace, or approve dataset rows
 
 ## Distribution policy
 
-This repository currently contains project information only. Training records are not uploaded until provenance, licensing and publication review are completed. The source repository remains authoritative. Future release manifests will identify exact compiler versions and dataset revisions.
+The [review snapshot](review/manifest.json) pins GitHub main and every open PR at capture time. The snapshot includes paths and change status, candidate metadata, and public verification tooling. Entries marked for license review retain metadata only; no training records or benchmark split are published. The GitHub source remains authoritative.
 
 The GitHub source repository includes an Apache-2.0 license; individual dataset licensing and publication review remain pending. No additional dataset license is asserted by this card.
 
