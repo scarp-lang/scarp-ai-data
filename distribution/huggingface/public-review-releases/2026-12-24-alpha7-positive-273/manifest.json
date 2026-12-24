@@ -1,0 +1,28 @@
+{
+  "blind_holdout": false,
+  "directory": "review/releases/2026-12-24-alpha7-positive-273/",
+  "exact_hub_parent": "cf20c9ff16e11a7a1be60f52a443e46b8519f0aa",
+  "files": {
+    "LICENSE": {
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    "README.md": {
+      "bytes": 791,
+      "sha256": "4ddd5677240a5ea6b2574aa6d50b91fa4fb314f2acab5bf205320e3cd113ea85"
+    },
+    "records.jsonl": {
+      "bytes": 570497,
+      "sha256": "f6988a4b3629a571f9afb101fcef2e92b55ef0e7af8611401f8944513319ebaa"
+    },
+    "rights.jsonl": {
+      "bytes": 525224,
+      "sha256": "a362e4e22e8ec8d309f6be10e170f962991bc7f554c931df5c9ef034d575ec1c"
+    }
+  },
+  "license": "Apache-2.0",
+  "mode": "public-review-only",
+  "repo": "ScarpLang/scarp-ai-data",
+  "row_count": 273,
+  "training_admitted": false
+}
