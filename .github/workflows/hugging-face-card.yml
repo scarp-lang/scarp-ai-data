@@ -4,6 +4,10 @@ on:
     paths:
       - 'distribution/huggingface/README.md'
       - 'distribution/huggingface/review/**'
+      - 'distribution/huggingface/source-migration/**'
+      - 'distribution/huggingface/source-migration-inputs.json'
+      - 'tools/publish_hf_source_migration.py'
+      - 'tools/test_publish_hf_source_migration.py'
       - 'tools/publish_hf_review_snapshot.py'
       - 'tools/test_publish_hf_review_snapshot.py'
       - 'tools/publish_hf_card.py'
@@ -14,6 +18,10 @@ on:
     paths:
       - 'distribution/huggingface/README.md'
       - 'distribution/huggingface/review/**'
+      - 'distribution/huggingface/source-migration/**'
+      - 'distribution/huggingface/source-migration-inputs.json'
+      - 'tools/publish_hf_source_migration.py'
+      - 'tools/test_publish_hf_source_migration.py'
       - 'tools/publish_hf_review_snapshot.py'
       - 'tools/test_publish_hf_review_snapshot.py'
       - 'tools/publish_hf_card.py'
@@ -54,7 +62,9 @@ jobs:
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
-          if [ -f distribution/huggingface/review/manifest.json ]; then
+          if [ -f distribution/huggingface/source-migration/manifest.json ]; then
+            python tools/publish_hf_source_migration.py
+          elif [ -f distribution/huggingface/review/manifest.json ]; then
             python tools/publish_hf_review_snapshot.py
           else
             python tools/publish_hf_card.py

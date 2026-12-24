@@ -1,0 +1,142 @@
+{
+  "repo": "scarp-lang/scarp-ai-data",
+  "main": "f8fabacd44eb9ca2b66e5bb26d97f2fd12ed352c",
+  "captured": "2026-12-24T03:58:38Z",
+  "prs": [
+    {
+      "number": 1,
+      "author": "sanskarIN",
+      "head": "4e82b2c2afefc98372b2b713215324a77ce96474",
+      "base": "c5ee44ee44355e1400cb79f6526947f5ab83b6b3",
+      "draft": false,
+      "title": "Establish version-pinned Scarp dataset infrastructure",
+      "url": "https://github.com/scarp-lang/scarp-ai-data/pull/1"
+    },
+    {
+      "number": 8,
+      "author": "sanskarIN",
+      "head": "ba5ebe36111e6229f6c9478b5318f90544a86934",
+      "base": "4e82b2c2afefc98372b2b713215324a77ce96474",
+      "draft": true,
+      "title": "Expand candidate corpus and strengthen dataset verification",
+      "url": "https://github.com/scarp-lang/scarp-ai-data/pull/8"
+    },
+    {
+      "number": 9,
+      "author": "sanskarIN",
+      "head": "9e71c03c3ce07b69a485227a8e4cb0c9abfd8e89",
+      "base": "ba5ebe36111e6229f6c9478b5318f90544a86934",
+      "draft": true,
+      "title": "Add exact numeric and tensor tasks to the alpha.1 corpus",
+      "url": "https://github.com/scarp-lang/scarp-ai-data/pull/9"
+    },
+    {
+      "number": 10,
+      "author": "sanskarIN",
+      "head": "361520975a918cb951f671dc135d1e2e432f7391",
+      "base": "9e71c03c3ce07b69a485227a8e4cb0c9abfd8e89",
+      "draft": true,
+      "title": "Expand Scarp alpha.1 validation and candidate coverage",
+      "url": "https://github.com/scarp-lang/scarp-ai-data/pull/10"
+    },
+    {
+      "number": 11,
+      "author": "sanskarIN",
+      "head": "6823396b6aac719e911fc0559faa4911cbdce86d",
+      "base": "361520975a918cb951f671dc135d1e2e432f7391",
+      "draft": false,
+      "title": " Expand Scarp alpha.1 candidate datasets and verification evidence",
+      "url": "https://github.com/scarp-lang/scarp-ai-data/pull/11"
+    },
+    {
+      "number": 12,
+      "author": "sanskarIN",
+      "head": "57464b2ef4c3581184f0ceea556d6223f671be52",
+      "base": "745aeb0bb22afa9e7e8163da850728ba26466012",
+      "draft": true,
+      "title": "Qualify new Scarp alpha.1 algorithm and runtime candidates",
+      "url": "https://github.com/scarp-lang/scarp-ai-data/pull/12"
+    },
+    {
+      "number": 13,
+      "author": "sanskarIN",
+      "head": "3dbd1f318a8bb2e01c95bf382b42ec6d5140c72e",
+      "base": "745aeb0bb22afa9e7e8163da850728ba26466012",
+      "draft": true,
+      "title": "Review and pin the Scarp AI Data Hugging Face card update",
+      "url": "https://github.com/scarp-lang/scarp-ai-data/pull/13"
+    },
+    {
+      "number": 14,
+      "author": "sanskarIN",
+      "head": "a26d8280abf58fef26ee09144ad302d8709ccfe4",
+      "base": "745aeb0bb22afa9e7e8163da850728ba26466012",
+      "draft": true,
+      "title": "Add a release-pinned balanced binary span candidate",
+      "url": "https://github.com/scarp-lang/scarp-ai-data/pull/14"
+    },
+    {
+      "number": 15,
+      "author": "sanskarIN",
+      "head": "caeffad6f81f1dccf3a2210aa2d367c44483715d",
+      "base": "745aeb0bb22afa9e7e8163da850728ba26466012",
+      "draft": true,
+      "title": "Add a release-pinned canonical dependency-order candidate",
+      "url": "https://github.com/scarp-lang/scarp-ai-data/pull/15"
+    },
+    {
+      "number": 16,
+      "author": "sanskarIN",
+      "head": "ca981cd9dbb329c3b9cdcad607114f4a5d79c94f",
+      "base": "745aeb0bb22afa9e7e8163da850728ba26466012",
+      "draft": true,
+      "title": "Add a release-pinned bounded rational choice candidate",
+      "url": "https://github.com/scarp-lang/scarp-ai-data/pull/16"
+    },
+    {
+      "number": 17,
+      "author": "sanskarIN",
+      "head": "b21fd563850e8a66bd85a1d41af8ef7f95407273",
+      "base": "745aeb0bb22afa9e7e8163da850728ba26466012",
+      "draft": true,
+      "title": "Qualify exact heavy-thirds sequence task",
+      "url": "https://github.com/scarp-lang/scarp-ai-data/pull/17"
+    },
+    {
+      "number": 18,
+      "author": "sanskarIN",
+      "head": "e573eb55cd92c066bf733a8cac2c373970acbd3d",
+      "base": "745aeb0bb22afa9e7e8163da850728ba26466012",
+      "draft": true,
+      "title": "Qualify exact wiggle subsequence summary task",
+      "url": "https://github.com/scarp-lang/scarp-ai-data/pull/18"
+    },
+    {
+      "number": 20,
+      "author": "sanskarIN",
+      "head": "8f46d06637fd90cbabe98f161a0f0637883ec0fc",
+      "base": "745aeb0bb22afa9e7e8163da850728ba26466012",
+      "draft": true,
+      "title": "Qualify exact subarray range sum candidate",
+      "url": "https://github.com/scarp-lang/scarp-ai-data/pull/20"
+    },
+    {
+      "number": 21,
+      "author": "sanskarIN",
+      "head": "49cb8346f1912be07a02781e2500b47e7f2ddba8",
+      "base": "745aeb0bb22afa9e7e8163da850728ba26466012",
+      "draft": true,
+      "title": "Review alpha.2 dataset candidates and verification tooling",
+      "url": "https://github.com/scarp-lang/scarp-ai-data/pull/21"
+    },
+    {
+      "number": 22,
+      "author": "sanskarIN",
+      "head": "7f051d84f850a57930382bde311d0779761eddb3",
+      "base": "a8419dac92e102bde12bc3bb9f01d0e8e87c5a28",
+      "draft": false,
+      "title": "Add compiler-verified Scarp behavior examples and receipts",
+      "url": "https://github.com/scarp-lang/scarp-ai-data/pull/22"
+    }
+  ]
+}

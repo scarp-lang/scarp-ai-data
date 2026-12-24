@@ -28,6 +28,8 @@ blind benchmark. This card update does not add, replace, or approve dataset rows
 
 ## Distribution policy
 
+The [source migration](source-migration/manifest.json) includes [GitHub main](source-migration/main/README.md) and a complete archive of every open pull request at capture time. Pull requests remain separate and unapproved; this is not a training release.
+
 The [review snapshot](review/manifest.json) pins GitHub main and every open PR at capture time. The snapshot includes paths and change status, candidate metadata, and public verification tooling. Entries marked for license review retain metadata only; no training records or benchmark split are published. The GitHub source remains authoritative.
 
 The GitHub source repository includes an Apache-2.0 license; individual dataset licensing and publication review remain pending. No additional dataset license is asserted by this card.
