@@ -15,6 +15,17 @@ The December 2, 2026 qualification milestone for Scarp v0.0.8-alpha.1 recorded 1
 
 [Compiler qualification evidence](https://github.com/scarp-lang/scarp-ai-data/actions/runs/46891107183)
 
+## Compiler releases and review material
+
+Use [published Scarp v0.0.8-alpha.7](https://github.com/scarp-lang/scarp/releases/tag/v0.0.8-alpha.7)
+as a compiler comparison point. The [alpha.8 packaging PR](https://github.com/scarp-lang/scarp/pull/501)
+is a separate compiler candidate, not a dataset release.
+
+The [behavior-receipts proposal](https://github.com/scarp-lang/scarp-ai-data/pull/22)
+shows how reviewed examples can carry exact compiler versions, observed stdout
+and diagnostics, and provenance. It does not supply a public training split or
+blind benchmark. This card update does not add, replace, or approve dataset rows.
+
 ## Distribution policy
 
 This repository currently contains project information only. Training records are not uploaded until provenance, licensing and publication review are completed. The source repository remains authoritative. Future release manifests will identify exact compiler versions and dataset revisions.
