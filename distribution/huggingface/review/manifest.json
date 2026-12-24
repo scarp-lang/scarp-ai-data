@@ -1,0 +1,980 @@
+{
+  "captured_utc": "2026-12-24T03:50:04Z",
+  "counts": {
+    "candidate_metadata": 257,
+    "changes": 952,
+    "open_prs": 15,
+    "tool_blobs": 185
+  },
+  "files": {
+    "candidate-index.jsonl": {
+      "bytes": 74826,
+      "sha256": "ceddb2d3eb2c2387b34a48abcb61117256fad3934465d9c62a0cb7b6c50e3c65"
+    },
+    "open-pr-changes.jsonl": {
+      "bytes": 186103,
+      "sha256": "a4e617b316828c6589b493e805d31808bc89cbf41736ff8df53e5496f73093a8"
+    },
+    "public-tooling.zip": {
+      "bytes": 495501,
+      "sha256": "b64778b4b54bfd1e768ae268fe3851985ae6007668faa3da2279220e536f2e94"
+    }
+  },
+  "intended_use": "public engineering review; no training split",
+  "repository": "scarp-lang/scarp-ai-data",
+  "schema": "scarp-hub-review-snapshot/v1",
+  "views": [
+    {
+      "head": "a2355eea752405caa7cb3c1daad6099767b888b7",
+      "tool_map": [
+        {
+          "path": "LICENSE",
+          "tool_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        },
+        {
+          "path": "tools/check_individual_batch.py",
+          "tool_sha256": "2379102eb5c6761595088c505f9a0b7cbbbeede14c7398aea58bf660c2cb5d77"
+        },
+        {
+          "path": "tools/check_individual_lookup.py",
+          "tool_sha256": "a8ddda733bf730717bb4bf2030ce25a6f2df509cc9ff94fa6cb475209110c3f6"
+        },
+        {
+          "path": "tools/individual_properties.py",
+          "tool_sha256": "68ac4724656b966cc52ae3a913f1572c13d16ef5c63ca1e3b99a960c58d227cc"
+        },
+        {
+          "path": "tools/individual_quality.py",
+          "tool_sha256": "5ecfa071651eea23f465b4e76250fe81a474553c4fb31ffd6b95a5d1f1e14d7b"
+        },
+        {
+          "path": "tools/publish_hf_card.py",
+          "tool_sha256": "5886996b56abd9a37418b900f1814e3b7cb142d4bf978a2d2ee03a1c3eaf1727"
+        },
+        {
+          "path": "tools/test_individual_properties.py",
+          "tool_sha256": "1395c5440944c7698f4ba296262f3c68b336e8f07b9d5ee9411e4189f4b15e9b"
+        },
+        {
+          "path": "tools/test_individual_quality.py",
+          "tool_sha256": "dd755277f37d35cf0e60c1c256a0be048c65994355511e0cffbf5886daa1556b"
+        },
+        {
+          "path": "tools/test_publish_hf_card.py",
+          "tool_sha256": "0ee8d2939ea10902b717bd67b67314018eced7a7c933cb4ddb2cc6bd3cc489eb"
+        }
+      ],
+      "tracked_files": 26,
+      "view": "main"
+    },
+    {
+      "author": "sanskarIN",
+      "base": "c5ee44ee44355e1400cb79f6526947f5ab83b6b3",
+      "changed_files": 24,
+      "compare_from": "c5ee44ee44355e1400cb79f6526947f5ab83b6b3",
+      "draft": false,
+      "head": "4e82b2c2afefc98372b2b713215324a77ce96474",
+      "number": 1,
+      "title": "Establish version-pinned Scarp dataset infrastructure",
+      "tool_map": [],
+      "url": "https://github.com/scarp-lang/scarp-ai-data/pull/1",
+      "view": "pr-1"
+    },
+    {
+      "author": "sanskarIN",
+      "base": "4e82b2c2afefc98372b2b713215324a77ce96474",
+      "changed_files": 24,
+      "compare_from": "4e82b2c2afefc98372b2b713215324a77ce96474",
+      "draft": true,
+      "head": "ba5ebe36111e6229f6c9478b5318f90544a86934",
+      "number": 8,
+      "title": "Expand candidate corpus and strengthen dataset verification",
+      "tool_map": [],
+      "url": "https://github.com/scarp-lang/scarp-ai-data/pull/8",
+      "view": "pr-8"
+    },
+    {
+      "author": "sanskarIN",
+      "base": "ba5ebe36111e6229f6c9478b5318f90544a86934",
+      "changed_files": 6,
+      "compare_from": "ba5ebe36111e6229f6c9478b5318f90544a86934",
+      "draft": true,
+      "head": "9e71c03c3ce07b69a485227a8e4cb0c9abfd8e89",
+      "number": 9,
+      "title": "Add exact numeric and tensor tasks to the alpha.1 corpus",
+      "tool_map": [],
+      "url": "https://github.com/scarp-lang/scarp-ai-data/pull/9",
+      "view": "pr-9"
+    },
+    {
+      "author": "sanskarIN",
+      "base": "9e71c03c3ce07b69a485227a8e4cb0c9abfd8e89",
+      "changed_files": 74,
+      "compare_from": "9e71c03c3ce07b69a485227a8e4cb0c9abfd8e89",
+      "draft": true,
+      "head": "361520975a918cb951f671dc135d1e2e432f7391",
+      "number": 10,
+      "title": "Expand Scarp alpha.1 validation and candidate coverage",
+      "tool_map": [],
+      "url": "https://github.com/scarp-lang/scarp-ai-data/pull/10",
+      "view": "pr-10"
+    },
+    {
+      "author": "sanskarIN",
+      "base": "361520975a918cb951f671dc135d1e2e432f7391",
+      "changed_files": 158,
+      "compare_from": "361520975a918cb951f671dc135d1e2e432f7391",
+      "draft": false,
+      "head": "6823396b6aac719e911fc0559faa4911cbdce86d",
+      "number": 11,
+      "title": " Expand Scarp alpha.1 candidate datasets and verification evidence",
+      "tool_map": [],
+      "url": "https://github.com/scarp-lang/scarp-ai-data/pull/11",
+      "view": "pr-11"
+    },
+    {
+      "author": "sanskarIN",
+      "base": "745aeb0bb22afa9e7e8163da850728ba26466012",
+      "changed_files": 392,
+      "compare_from": "745aeb0bb22afa9e7e8163da850728ba26466012",
+      "draft": true,
+      "head": "57464b2ef4c3581184f0ceea556d6223f671be52",
+      "number": 12,
+      "title": "Qualify new Scarp alpha.1 algorithm and runtime candidates",
+      "tool_map": [
+        {
+          "path": "tools/check_affine_ring_candidates.py",
+          "tool_sha256": "4438b83238e14029e7f5c39091a586924eda6e058e8c9825f98442f0a4e899ef"
+        },
+        {
+          "path": "tools/check_apportionment_candidates.py",
+          "tool_sha256": "a1e2039b0aa6df9639bd9d6e2a17008a75902223be8c2bdfa996ecc874cd3f9b"
+        },
+        {
+          "path": "tools/check_binary_linear_candidates.py",
+          "tool_sha256": "640f729aa431bf417b966acc7771dc668a1fbb3019648a1705b20482c0bfaa45"
+        },
+        {
+          "path": "tools/check_binary_rectangles_candidates.py",
+          "tool_sha256": "3fd07103826f4441ea65a4c4b53ca0068273b2b4c8507956f3ba71945cb9970a"
+        },
+        {
+          "path": "tools/check_bipartite_matching_candidates.py",
+          "tool_sha256": "f215d889c7fafa71ad683c213b425dc3bfdd553e54b669070ad35411284a9dd1"
+        },
+        {
+          "path": "tools/check_decimal_expansion_candidates.py",
+          "tool_sha256": "c5b05b55c06a94a89c76a1a56d177ee429aa5bb9260686150c10c926220d83cf"
+        },
+        {
+          "path": "tools/check_dfa_candidates.py",
+          "tool_sha256": "00fcd85ac69dd65077100c54ca173974ed350d5debeca8575c16f2dc94e562ea"
+        },
+        {
+          "path": "tools/check_dice_distribution_candidates.py",
+          "tool_sha256": "078636a580dc5155ef2c5601cc7121cd060109caab49a705ff70403f9145af6e"
+        },
+        {
+          "path": "tools/check_discrete_signal_candidates.py",
+          "tool_sha256": "b8b2f29a0b004aa2a36d4118fc7b36c54351d36166d8fbd903e32479af3ceb9b"
+        },
+        {
+          "path": "tools/check_ecc_candidates.py",
+          "tool_sha256": "4091279e1e2f7942bee0d54b0eef7f572e546c73382d753463ec302eb8854ad3"
+        },
+        {
+          "path": "tools/check_edit_alignment_candidates.py",
+          "tool_sha256": "faae68d7e5fa28d85c0341d2c8914901713ccbc6aaa0ed6a45782cd901e1aaca"
+        },
+        {
+          "path": "tools/check_flush_snapshots.py",
+          "tool_sha256": "f3bcba61bc1b0580edcf13df7e165c020c2965d6d1475accee7173aeebf17b14"
+        },
+        {
+          "path": "tools/check_forward_poset_candidates.py",
+          "tool_sha256": "50bcc998916526a3fe9eeb77b557a02bb1b27084cc793799557a72cc17c5e3ec"
+        },
+        {
+          "path": "tools/check_framed_stdin.py",
+          "tool_sha256": "4118e701fbb995eb09eb798f24d3af9a817738431be94741520c5a0a8c2d9f8b"
+        },
+        {
+          "path": "tools/check_gf5_polynomial_candidates.py",
+          "tool_sha256": "bf5fcd0f23b5da7233813d2776e5743555dcd7ff3ac305a5ca3dd80e3e19bdf0"
+        },
+        {
+          "path": "tools/check_gregorian_candidates.py",
+          "tool_sha256": "3497cfb129056f8fc582692dd7ca47aa862764f42324a1deae87769add517b6b"
+        },
+        {
+          "path": "tools/check_grid_dp_candidates.py",
+          "tool_sha256": "80c7b227c5b029dae51e315fbe799e72969e117dd6a12a43b6465751be1c9901"
+        },
+        {
+          "path": "tools/check_impartial_candidates.py",
+          "tool_sha256": "1ade40b16636e434717f2ece8e34d16b9216c752e8dccc45fcc59893174e936b"
+        },
+        {
+          "path": "tools/check_individual_batch.py",
+          "tool_sha256": "e245b8a3f25b0aaceb9ca34f175da56080d6682bda82291ef1c028a77b0a49a9"
+        },
+        {
+          "path": "tools/check_individual_lookup.py",
+          "tool_sha256": "74b22290bcaf7511c290119070f72bbe28f95601f6f412eeb61bcebfe702dd12"
+        },
+        {
+          "path": "tools/check_individual_release_direct.py",
+          "tool_sha256": "e692c9fe05f6fa15a237cac814e59ab29ee620cdd577872eedff9aedaaf5cfa0"
+        },
+        {
+          "path": "tools/check_interval_sweep_candidates.py",
+          "tool_sha256": "2fb1de4e83102a0350ca296dc3674c483e469ee09be4180945871beeaf6f57c7"
+        },
+        {
+          "path": "tools/check_inventory_and_tail.py",
+          "tool_sha256": "96a36f93effd8ab44f23ccf5fbc94d79f47621c79292cdab6809e9afb5d4ab95"
+        },
+        {
+          "path": "tools/check_lattice_hull_candidates.py",
+          "tool_sha256": "2595258042e9b9d6457fb55ca95f8e11ac8159a5b47af75049c97cccd88eeb97"
+        },
+        {
+          "path": "tools/check_matrix_chain_candidates.py",
+          "tool_sha256": "efde0455bc7eed0c258ed1f5d02fd58f9a58850e4ba2f632bba2c2e38b501f9b"
+        },
+        {
+          "path": "tools/check_navigation_graphs.py",
+          "tool_sha256": "13020f843a6d796991fe3ff908449c790c049e827a09d7d8ca2a09b3396446a2"
+        },
+        {
+          "path": "tools/check_packet_dispatch.py",
+          "tool_sha256": "7b5f6e3a3e25a6a505460838d10e405813424232d263a4553f34e542a1996c09"
+        },
+        {
+          "path": "tools/check_permutation_candidates.py",
+          "tool_sha256": "bab108964205609f05af8d5cd1dd7d0239ae4f0cd4f0f42664737eb4825edd61"
+        },
+        {
+          "path": "tools/check_phase_gates.py",
+          "tool_sha256": "53fdaae35a9a1da21be981fdaa3e0eb866f4a0037b5c8ab774bc3d883516a72f"
+        },
+        {
+          "path": "tools/check_prefix_code_candidates.py",
+          "tool_sha256": "452ea1731fd87b2b58a4f4d2d7b224e55378206a66e876979f8aeea4c74d0c1d"
+        },
+        {
+          "path": "tools/check_preorder_tree_candidates.py",
+          "tool_sha256": "3fbd8ed0b6a3f4ecd9f51e7c270db6a6a13d37317c8691a7da0cf60e4b72d228"
+        },
+        {
+          "path": "tools/check_propagation_audit.py",
+          "tool_sha256": "41859a993b4be3276448c6a0d1d1a5c490dbec294bb46d8c25f58756e4c0149f"
+        },
+        {
+          "path": "tools/check_record_order.py",
+          "tool_sha256": "a10d5675673d184770c99770259041984eb42272a64af410a9433bf5c7fd9fd3"
+        },
+        {
+          "path": "tools/check_space_map_candidates.py",
+          "tool_sha256": "b1e21c9564743d2e2bb36da24c8bcd5c78cb17e0add4f439f02e7cdfcd7bacd8"
+        },
+        {
+          "path": "tools/check_stable_preferences_candidates.py",
+          "tool_sha256": "9822e735d6fcf9485501b97680fad0ac7c5daae03afadce9b5ee91ea09e76d28"
+        },
+        {
+          "path": "tools/check_subset_lattice_candidates.py",
+          "tool_sha256": "6efbe3c4a8ac7842f87c0a521251a5cce6b10d5e89f51493358168a18bfe7b2b"
+        },
+        {
+          "path": "tools/check_subset_optimization_candidates.py",
+          "tool_sha256": "605b184e4046ff58788729c69948b700cc5d2707d9fa34a88dd3e31cda0cd412"
+        },
+        {
+          "path": "tools/check_telemetry_candidates.py",
+          "tool_sha256": "699e14afa7322631bef8e5233ea0a91b08e9858cabcfe70270a96cc9a9ddc213"
+        },
+        {
+          "path": "tools/check_typed_pipelines.py",
+          "tool_sha256": "9ea59ebf692da0d273647ef3c7b5474db97e24637b94ae775a44927162cf4afc"
+        },
+        {
+          "path": "tools/check_unicode_conversion.py",
+          "tool_sha256": "3107de9339a3eed63be452ba74ea693dea33168a33214dd83662267ca820385d"
+        },
+        {
+          "path": "tools/check_window_resource_ledger.py",
+          "tool_sha256": "9d19a313eb8ba7dfa97e9948589a9d11aceae18aa876dc8b486dba9816323e2b"
+        },
+        {
+          "path": "tools/check_word_structure_candidates.py",
+          "tool_sha256": "37480342355c53a91044d60b8a2eb3fe5dd67747562ff05b0491f166d8a44f23"
+        },
+        {
+          "path": "tools/individual_compiler.py",
+          "tool_sha256": "128b4309ed5cd61a53f09a26c862cf15ed7e4836c2fdc5db4a73b8e7c94049bf"
+        },
+        {
+          "path": "tools/individual_exact_combinatorics.py",
+          "tool_sha256": "7f04284eedbab5c5928b55ad2e1afe4b96673b1492a39b409189cc3f3a8760ef"
+        },
+        {
+          "path": "tools/individual_exact_counting.py",
+          "tool_sha256": "f8a5ee70f2185c8120561a5e25e11581d2534bb8a188aa093bbf672e73ca8777"
+        },
+        {
+          "path": "tools/individual_exact_geometry.py",
+          "tool_sha256": "9e7193e911c0fa58bc88c355289b95f8b6bf76e74c437d43c707bc732ca02397"
+        },
+        {
+          "path": "tools/individual_exact_graphs.py",
+          "tool_sha256": "c537af2f5662778574649f06925ba7a3703ba2062c519d6903c613c4d2b1664e"
+        },
+        {
+          "path": "tools/individual_exact_optimization.py",
+          "tool_sha256": "f7a0e0347018e04ded05c51fed635d9fd6ee20f68a3f60ddf6fa931289df81f3"
+        },
+        {
+          "path": "tools/individual_exact_sweeps.py",
+          "tool_sha256": "1f8ea0a4d5139512a443d24d3f29af547134b741a0c79539d474d9cdffac0c56"
+        },
+        {
+          "path": "tools/individual_exact_transformations.py",
+          "tool_sha256": "85d0a4cae0d868cd1f84ace4b642751edb3e50de5cbff5b57b119e768e33d7fc"
+        },
+        {
+          "path": "tools/individual_exact_witnesses.py",
+          "tool_sha256": "9ded2a9f0346f565092e915480d70d4c700d0aadae90b1243f2f4bfc9360927c"
+        },
+        {
+          "path": "tools/individual_properties.py",
+          "tool_sha256": "8ff3300d8dbbd23e8ae7159380059132d00261bdaf6d2e78567bb80b46c19c2e"
+        },
+        {
+          "path": "tools/individual_quality.py",
+          "tool_sha256": "31960e73696ab46511af633fea4279a1b5296b580e1f670ba001f483c4982f68"
+        },
+        {
+          "path": "tools/individual_record.py",
+          "tool_sha256": "9f1144130326a29e74fcbedd6ec814b98c1264adaaee6ca1ca5103c4d3dea89e"
+        },
+        {
+          "path": "tools/individual_runtime.py",
+          "tool_sha256": "328230f8cd023ba7588a959f9b58c9a6c5b4b4b6aca5cbd3dd57d199d1e6cf8d"
+        },
+        {
+          "path": "tools/individual_sequence_algorithms.py",
+          "tool_sha256": "4c194a23e1648dac15a979c2ce4063c42f8c90859551c338441e97e53c95e845"
+        },
+        {
+          "path": "tools/replay_individual_reports.py",
+          "tool_sha256": "2db50ef2bf613f175e3aebbaff1679e236cb4ae19b5575572845c80191b49845"
+        },
+        {
+          "path": "tools/scarp_research_batches.py",
+          "tool_sha256": "19073b7835efea388474136d43b8dd666a8bbba749499b328b2207d98a7ab66f"
+        },
+        {
+          "path": "tools/scarp_research_evidence.py",
+          "tool_sha256": "7ea462bb299b022ce07f3dcfd3102ec632e9b93b6c1acd96e898595e67693200"
+        },
+        {
+          "path": "tools/scarp_research_manifest.py",
+          "tool_sha256": "b9deb085fef716cfdfb71c90b94e195172bdcb77ccd61b27c1331b161a0d531a"
+        },
+        {
+          "path": "tools/scarp_research_release.py",
+          "tool_sha256": "ba482e51651ecb12e3795ca4ac185136f4a8fe0e430606bb9ab97f779ddf9fd8"
+        },
+        {
+          "path": "tools/test_affine_ring_candidates.py",
+          "tool_sha256": "728a5557d4e9b5866c3ccde2b5fdb324ba36de7537eb3d1651883cc9b1e4dd31"
+        },
+        {
+          "path": "tools/test_apportionment_candidates.py",
+          "tool_sha256": "d3d21201e13b93238ce37f997305f022e528572fe35eb68bb74054aaf81afb21"
+        },
+        {
+          "path": "tools/test_binary_linear_candidates.py",
+          "tool_sha256": "98fb99d85cea53c805169b3cadafcdaaef4ff9197499fdd49ca705b89d504df0"
+        },
+        {
+          "path": "tools/test_binary_rectangles_candidates.py",
+          "tool_sha256": "83e49f430cd7cee800e1f4dbb9d588c93dfa0e02ec0eaf85bedd5c3d79749890"
+        },
+        {
+          "path": "tools/test_bipartite_matching_candidates.py",
+          "tool_sha256": "af821401d89ac2faa6043e7e98bcd35d1e5b30491b8d9283e68f2dbcaf3e6f0b"
+        },
+        {
+          "path": "tools/test_decimal_expansion_candidates.py",
+          "tool_sha256": "56d5eae3c947e0350276a37e6ec62a4faad8a5cdf245c4f205bbcd557a4e2e84"
+        },
+        {
+          "path": "tools/test_dfa_candidates.py",
+          "tool_sha256": "c51817052936b614234e92f89a9c8cf054d8f81cd9683edd60e4a4adcb915005"
+        },
+        {
+          "path": "tools/test_dice_distribution_candidates.py",
+          "tool_sha256": "81b450906fce8f92acf59d9bfd6c9053981be793f263aab51ad60b4bb8b9ea38"
+        },
+        {
+          "path": "tools/test_discrete_signal_candidates.py",
+          "tool_sha256": "505cb7db7ae45be8d5398aee9d59a63dab0e311be95d6d6f67f32dff5fd94cc6"
+        },
+        {
+          "path": "tools/test_ecc_candidates.py",
+          "tool_sha256": "a66128969c43cfe21e6c78a7db8194785943529cf82c99e6727967e6a16bb49e"
+        },
+        {
+          "path": "tools/test_edit_alignment_candidates.py",
+          "tool_sha256": "53390f5a8a9f12a9acc19bd0bf4dcfb5d02cc53a8fd8bef0211c62e566882d60"
+        },
+        {
+          "path": "tools/test_flush_snapshots.py",
+          "tool_sha256": "237e120c21b5643dabc343a86679443e04687f3238a3665b81201ddad20e6154"
+        },
+        {
+          "path": "tools/test_forward_poset_candidates.py",
+          "tool_sha256": "b4932baa2a7aca7ec139d733eaa7d109e72d3bb789965aa03ebacf08b22ef9b6"
+        },
+        {
+          "path": "tools/test_framed_stdin.py",
+          "tool_sha256": "1f18b858fb77eb62d54517d9704d7c065cfa7c1623405347e46ffe03b958e9e1"
+        },
+        {
+          "path": "tools/test_gf5_polynomial_candidates.py",
+          "tool_sha256": "8447d498420a3c153452918d44d802ffce9bac4d62010af3d70efc1d2aa960bb"
+        },
+        {
+          "path": "tools/test_gregorian_candidates.py",
+          "tool_sha256": "7a4db189dc903b0114accbd2d8f2b704223c7e7436fd80b73c79b551f6924499"
+        },
+        {
+          "path": "tools/test_grid_dp_candidates.py",
+          "tool_sha256": "3f0b57484925dbb9d736bc0e31abf979b322e8dcc4163e1fdb0b2f31d570a428"
+        },
+        {
+          "path": "tools/test_impartial_candidates.py",
+          "tool_sha256": "691f5f71c5155debf04e416e3b550abd3b86e99c2db02d5839655b7274024deb"
+        },
+        {
+          "path": "tools/test_individual_compiler.py",
+          "tool_sha256": "f3a73462f0bacd4d535c39f3d629106f3b84bca39d2133af464ab85091be3d9f"
+        },
+        {
+          "path": "tools/test_individual_continued_fraction.py",
+          "tool_sha256": "5366cf319ad15797cbb1f2d9fb575ffe3e0aec55a16a2b5e29262bf1cb5433be"
+        },
+        {
+          "path": "tools/test_individual_earliest_lis.py",
+          "tool_sha256": "3897211c72fc456c8b208839a43e12725ea3177c3b77bae5c5dcdc408e51d122"
+        },
+        {
+          "path": "tools/test_individual_exact_combinatorics.py",
+          "tool_sha256": "50e7e45836700be7174e15b06b4ec383c1de271f1a7ac554b343df7711902217"
+        },
+        {
+          "path": "tools/test_individual_exact_counting.py",
+          "tool_sha256": "267022badfdad1682fa49f51491ee624710aefa1ea28ebed070d7e1b0329f665"
+        },
+        {
+          "path": "tools/test_individual_exact_geometry.py",
+          "tool_sha256": "020bb2d1a54e2154861c0bd5333d7d6e001c64b5f14f7a2045fed2a2536b63f3"
+        },
+        {
+          "path": "tools/test_individual_exact_graphs.py",
+          "tool_sha256": "475318c53fa458e22793c11e4f053dd2bdef77601652ec8b3a7226ca7f93845a"
+        },
+        {
+          "path": "tools/test_individual_exact_numeric.py",
+          "tool_sha256": "5564ac1a594ccad24e598b38c8b564ffe0ab62e4f6dff80b9dd0f44851e4bc11"
+        },
+        {
+          "path": "tools/test_individual_exact_optimization.py",
+          "tool_sha256": "dccf7a2a580813cf34301763c3257e83b1b6782fde2e59ac4771fea95023d1c5"
+        },
+        {
+          "path": "tools/test_individual_exact_sweeps.py",
+          "tool_sha256": "73ce70dea648cb1ab53535a05d517e297f2199daf5595074ea9b9d90931d4ba2"
+        },
+        {
+          "path": "tools/test_individual_exact_transformations.py",
+          "tool_sha256": "57aeb4efd2005a474c1cb147f2db2a744cc417e3ad571c83e854db753a32dbe2"
+        },
+        {
+          "path": "tools/test_individual_exact_witnesses.py",
+          "tool_sha256": "10d713a0b73dab4ff79b00c8dde73eb06334b4d08c725760707dd91602eec30f"
+        },
+        {
+          "path": "tools/test_individual_json_input.py",
+          "tool_sha256": "a641633d9bfd4b6aab9e913f88e40821b4cae6aba553851646d6c5a19e6d0a61"
+        },
+        {
+          "path": "tools/test_individual_polynomial.py",
+          "tool_sha256": "d525d8e9e9ba7b23d4c4066a37c5f850024dfbd02d9f2320d22f0975c3d2213b"
+        },
+        {
+          "path": "tools/test_individual_properties.py",
+          "tool_sha256": "a596728c7aed391b9294b6fa4331d3674d8b36212a8b4c8d44183b80aa352467"
+        },
+        {
+          "path": "tools/test_individual_quality.py",
+          "tool_sha256": "e15704cc8154969f40401cf9e0f74efd41d3ebc85383a8f3223b80f0b5cbdd78"
+        },
+        {
+          "path": "tools/test_individual_record.py",
+          "tool_sha256": "68076f2ae4a859686eb4d21b9e854ed0a756d2be2841a6efcd03a6648fb40918"
+        },
+        {
+          "path": "tools/test_individual_release_direct.py",
+          "tool_sha256": "c34cc02e27bce128ab0b38cff4862409a90e99b4073af1a7f6d20fd91d524e57"
+        },
+        {
+          "path": "tools/test_individual_replay.py",
+          "tool_sha256": "d434a9b4f698b927243b896e77fd96dc0457616a25242e54cd210b3f7f2905ab"
+        },
+        {
+          "path": "tools/test_individual_runtime.py",
+          "tool_sha256": "0c5e8f2acc20fd58feb41c3383d008131aa1490cc00e1d7af366ce97074714cd"
+        },
+        {
+          "path": "tools/test_individual_sequence_algorithms.py",
+          "tool_sha256": "b6ca1c54e4e91ef3cb3857e73c90e727f5a0789e423311a86c225cd61f0b35dd"
+        },
+        {
+          "path": "tools/test_individual_weighted_schedule.py",
+          "tool_sha256": "c38be370411d6bdace303bec139618ecbe8901e6f20a0e572ea6516cdc6669eb"
+        },
+        {
+          "path": "tools/test_interval_sweep_candidates.py",
+          "tool_sha256": "328eb318732eb8d7dc5b6914bf7fe31d65811559f65b82f6dc531db2edd7bc92"
+        },
+        {
+          "path": "tools/test_inventory_and_tail.py",
+          "tool_sha256": "a06bc8d62f1e6537f261ac0a3337f425c0f8f6a32457fdc493d60e0f2d588c88"
+        },
+        {
+          "path": "tools/test_lattice_hull_candidates.py",
+          "tool_sha256": "0248bbb02e2ad336ece141727244157120b2d30d39b80ce7b2ca73d694420124"
+        },
+        {
+          "path": "tools/test_matrix_chain_candidates.py",
+          "tool_sha256": "ec5f89383ac19c0fe24d41cf8389fcf626b5c225e0e4134ca9bf09ae350e672d"
+        },
+        {
+          "path": "tools/test_navigation_graphs.py",
+          "tool_sha256": "c2dc5670e0e5755aa86f4eb9b1be9b523a1f37b61f022a5af0a0ca0189d42065"
+        },
+        {
+          "path": "tools/test_packet_dispatch.py",
+          "tool_sha256": "4efb946a547e7acf66142286b05a62da2b8b97a3f05f988013f8a1ad23378e65"
+        },
+        {
+          "path": "tools/test_permutation_candidates.py",
+          "tool_sha256": "182a7ca7948795f34ffd75c305d51a20b1f9a5085d186f61f2ffa484935e0714"
+        },
+        {
+          "path": "tools/test_phase_gates.py",
+          "tool_sha256": "32739963f55bb361d12af297bc31736943d7f01fc613475574f5f237fe0b7c07"
+        },
+        {
+          "path": "tools/test_prefix_code_candidates.py",
+          "tool_sha256": "f78364b58af11345b5577ae1156ef69f2a18ec60c7bd9c2dd004b86fed785d6b"
+        },
+        {
+          "path": "tools/test_preorder_tree_candidates.py",
+          "tool_sha256": "700794f89994c82edc2f11876bbc566e03744927b1ebffa28cc93a873efa97b4"
+        },
+        {
+          "path": "tools/test_propagation_audit.py",
+          "tool_sha256": "5eee9f3562d3f78a731264d93cc100dc4474e2506ccce82953de0c9643dfdb1f"
+        },
+        {
+          "path": "tools/test_record_order.py",
+          "tool_sha256": "a853519fc468549a98ebb3e2ae8406246c390d021d5ca658f35e75b083ce2f88"
+        },
+        {
+          "path": "tools/test_space_map_candidates.py",
+          "tool_sha256": "ba1bb73dce83629090a4a67040d35d339dd6c846b6643b3d1e59b60b62d94cfe"
+        },
+        {
+          "path": "tools/test_stable_preferences_candidates.py",
+          "tool_sha256": "b2b0cb8f572c0abe9deabf5d1e411ddc71dd3c45a428cdf3520bfb8b2dcdc99e"
+        },
+        {
+          "path": "tools/test_subset_lattice_candidates.py",
+          "tool_sha256": "f5665d9a10681497e5d4fed65fb910a87e8de2a7ca06a1a2716b6445f665c97b"
+        },
+        {
+          "path": "tools/test_subset_optimization_candidates.py",
+          "tool_sha256": "febd3a69e7424682a1f6b1428f64fe5819e74791d300abf9fdf49bfc2186ed93"
+        },
+        {
+          "path": "tools/test_telemetry_candidates.py",
+          "tool_sha256": "2d4d713467c3eb94889cf588508ef132be78c19c79025f9d7ec746e59a5c02a8"
+        },
+        {
+          "path": "tools/test_typed_pipelines.py",
+          "tool_sha256": "98c955e5a3f7983ea6b239c3f647d03a82f5db1541e9a29b607868a018f0f30b"
+        },
+        {
+          "path": "tools/test_unicode_conversion.py",
+          "tool_sha256": "d47818c9d4e06ae6cadbd672632ccb378ca3c6bbe5fb1b5847eade765a139be7"
+        },
+        {
+          "path": "tools/test_window_resource_ledger.py",
+          "tool_sha256": "e6142a3d5df9535f3c33deb742c708ce54d880302936d82c9c4968a5c5564a2a"
+        },
+        {
+          "path": "tools/test_word_structure_candidates.py",
+          "tool_sha256": "7eaa42b12b5be2d3cbc370411e8e11d69402e36dffa545aee8f8d38ebc14339c"
+        }
+      ],
+      "url": "https://github.com/scarp-lang/scarp-ai-data/pull/12",
+      "view": "pr-12"
+    },
+    {
+      "author": "sanskarIN",
+      "base": "745aeb0bb22afa9e7e8163da850728ba26466012",
+      "changed_files": 4,
+      "compare_from": "745aeb0bb22afa9e7e8163da850728ba26466012",
+      "draft": true,
+      "head": "3dbd1f318a8bb2e01c95bf382b42ec6d5140c72e",
+      "number": 13,
+      "title": "Review and pin the Scarp AI Data Hugging Face card update",
+      "tool_map": [
+        {
+          "path": "tools/publish_hf_card.py",
+          "tool_sha256": "73245694bf4fd0290b2853d05f92d708476266e62925eea7119f86a5538d207a"
+        },
+        {
+          "path": "tools/test_publish_hf_card.py",
+          "tool_sha256": "b238ba8fca4a3a7b738c7e052af263d844fd30dd66cd141bd304814f13d2ddc9"
+        }
+      ],
+      "url": "https://github.com/scarp-lang/scarp-ai-data/pull/13",
+      "view": "pr-13"
+    },
+    {
+      "author": "sanskarIN",
+      "base": "745aeb0bb22afa9e7e8163da850728ba26466012",
+      "changed_files": 3,
+      "compare_from": "745aeb0bb22afa9e7e8163da850728ba26466012",
+      "draft": true,
+      "head": "a26d8280abf58fef26ee09144ad302d8709ccfe4",
+      "number": 14,
+      "title": "Add a release-pinned balanced binary span candidate",
+      "tool_map": [
+        {
+          "path": "tools/check_balanced_binary_span.py",
+          "tool_sha256": "d65e333f47538330d97adaff5d0816991003507ba3f41859761b2726d0fc46db"
+        },
+        {
+          "path": "tools/test_individual_balanced_binary_span.py",
+          "tool_sha256": "57a5dcc4ce3f9c9d8aa1ebf02b60d4f8db64c7f466a9f96e47db2d6de55a98ac"
+        }
+      ],
+      "url": "https://github.com/scarp-lang/scarp-ai-data/pull/14",
+      "view": "pr-14"
+    },
+    {
+      "author": "sanskarIN",
+      "base": "745aeb0bb22afa9e7e8163da850728ba26466012",
+      "changed_files": 3,
+      "compare_from": "745aeb0bb22afa9e7e8163da850728ba26466012",
+      "draft": true,
+      "head": "caeffad6f81f1dccf3a2210aa2d367c44483715d",
+      "number": 15,
+      "title": "Add a release-pinned canonical dependency-order candidate",
+      "tool_map": [
+        {
+          "path": "tools/check_canonical_dependency_order.py",
+          "tool_sha256": "b200ad50db385e3c41056968c6ab2e9093703b1db1155e1b4e74c40b55c28f04"
+        },
+        {
+          "path": "tools/test_individual_canonical_dependency_order.py",
+          "tool_sha256": "7669aba911ea9367fe10e303e81e24448fa6ffa7a5e8fb3c7fdea3490a91ff93"
+        }
+      ],
+      "url": "https://github.com/scarp-lang/scarp-ai-data/pull/15",
+      "view": "pr-15"
+    },
+    {
+      "author": "sanskarIN",
+      "base": "745aeb0bb22afa9e7e8163da850728ba26466012",
+      "changed_files": 3,
+      "compare_from": "745aeb0bb22afa9e7e8163da850728ba26466012",
+      "draft": true,
+      "head": "ca981cd9dbb329c3b9cdcad607114f4a5d79c94f",
+      "number": 16,
+      "title": "Add a release-pinned bounded rational choice candidate",
+      "tool_map": [
+        {
+          "path": "tools/check_bounded_rational_choice.py",
+          "tool_sha256": "d23def75b17580a70aac53067d961878b93cdc7ad7ca827b933a9a3c01e676e6"
+        },
+        {
+          "path": "tools/test_individual_bounded_rational_choice.py",
+          "tool_sha256": "470f2948394e55408e246bdf370f1bde44ec0ab735ecc8f872b1f6f052747d9e"
+        }
+      ],
+      "url": "https://github.com/scarp-lang/scarp-ai-data/pull/16",
+      "view": "pr-16"
+    },
+    {
+      "author": "sanskarIN",
+      "base": "745aeb0bb22afa9e7e8163da850728ba26466012",
+      "changed_files": 3,
+      "compare_from": "745aeb0bb22afa9e7e8163da850728ba26466012",
+      "draft": true,
+      "head": "b21fd563850e8a66bd85a1d41af8ef7f95407273",
+      "number": 17,
+      "title": "Qualify exact heavy-thirds sequence task",
+      "tool_map": [
+        {
+          "path": "tools/check_heavy_thirds.py",
+          "tool_sha256": "418abc8fbd4e3b29c1f476b7ce656ba413cd255d4b94b8469a4bbdc6b265382a"
+        },
+        {
+          "path": "tools/test_individual_heavy_thirds.py",
+          "tool_sha256": "07ed3c84fd62623471066ecab7f9fabe81b891c21fb96f2e040537384d12bf0b"
+        }
+      ],
+      "url": "https://github.com/scarp-lang/scarp-ai-data/pull/17",
+      "view": "pr-17"
+    },
+    {
+      "author": "sanskarIN",
+      "base": "745aeb0bb22afa9e7e8163da850728ba26466012",
+      "changed_files": 3,
+      "compare_from": "745aeb0bb22afa9e7e8163da850728ba26466012",
+      "draft": true,
+      "head": "e573eb55cd92c066bf733a8cac2c373970acbd3d",
+      "number": 18,
+      "title": "Qualify exact wiggle subsequence summary task",
+      "tool_map": [
+        {
+          "path": "tools/check_wiggle_summary.py",
+          "tool_sha256": "cd7ed1f66c21e1e590bafc260e5d69a22e5b7be52ebd128fe61386ac978baa98"
+        },
+        {
+          "path": "tools/test_individual_wiggle_summary.py",
+          "tool_sha256": "7c777bac4bc0f0a7a2d2bf6d5d7dfc16f2536b636af17ee1ad4e63d8823886c5"
+        }
+      ],
+      "url": "https://github.com/scarp-lang/scarp-ai-data/pull/18",
+      "view": "pr-18"
+    },
+    {
+      "author": "sanskarIN",
+      "base": "745aeb0bb22afa9e7e8163da850728ba26466012",
+      "changed_files": 3,
+      "compare_from": "745aeb0bb22afa9e7e8163da850728ba26466012",
+      "draft": true,
+      "head": "8f46d06637fd90cbabe98f161a0f0637883ec0fc",
+      "number": 20,
+      "title": "Qualify exact subarray range sum candidate",
+      "tool_map": [
+        {
+          "path": "tools/check_subarray_range_sum.py",
+          "tool_sha256": "433700867d0e2187621232ec9444e6e0a84bbe694b24e83878184f41ac0e9e51"
+        },
+        {
+          "path": "tools/test_individual_subarray_range_sum.py",
+          "tool_sha256": "17e9fe371f5641070940a9d12bc381c367765b0cc62e0c4f1ee3e80c0371d2dc"
+        }
+      ],
+      "url": "https://github.com/scarp-lang/scarp-ai-data/pull/20",
+      "view": "pr-20"
+    },
+    {
+      "author": "sanskarIN",
+      "base": "745aeb0bb22afa9e7e8163da850728ba26466012",
+      "changed_files": 58,
+      "compare_from": "745aeb0bb22afa9e7e8163da850728ba26466012",
+      "draft": true,
+      "head": "49cb8346f1912be07a02781e2500b47e7f2ddba8",
+      "number": 21,
+      "title": "Review alpha.2 dataset candidates and verification tooling",
+      "tool_map": [
+        {
+          "path": "tools/check_arithmetic_run_summary.py",
+          "tool_sha256": "9d2fffa815731b347a164d403085956cbc6d1499b6816e587077c7d4f74bc642"
+        },
+        {
+          "path": "tools/check_edit_alignment.py",
+          "tool_sha256": "537a7472092d803a551cf844488885c036b5cc398463f3e6ec2199b350e67ace"
+        },
+        {
+          "path": "tools/check_first_missing_subset_sum.py",
+          "tool_sha256": "de489f55c5b82a6aa855cc416c53ba763866403639cbef01d7e18359fe5f10c0"
+        },
+        {
+          "path": "tools/check_island_summary.py",
+          "tool_sha256": "33ce685864efcf3f229afe552a35998eef99d4f84178f83ccdb14d75fd4fd579"
+        },
+        {
+          "path": "tools/check_max_sum_increasing.py",
+          "tool_sha256": "b09edb7558d2eb144d12856aa326db4dadc82dce74ad297b6cfbdf3d1f04d077"
+        },
+        {
+          "path": "tools/check_maximal_gcd_after_deletion.py",
+          "tool_sha256": "204b872261b7a0d4ef178012ad5097122c504c692ad2bf714ab445e2039ded42"
+        },
+        {
+          "path": "tools/check_optimal_merge_cost.py",
+          "tool_sha256": "e46098d7ff19479d280f6018b8cfc26fb162525ff08ac0c99c3018fdd2db764c"
+        },
+        {
+          "path": "tools/check_palindrome_span.py",
+          "tool_sha256": "eb2bc703a5ae82283afbb3326346088265dd31e195718306ce2c3a5eaf128e62"
+        },
+        {
+          "path": "tools/check_retained_water_profile.py",
+          "tool_sha256": "9b66925ffe994d892a92af7001e153f2598be2ad88e9017408a8e0fee8b73823"
+        },
+        {
+          "path": "tools/check_reverse_pair_summary.py",
+          "tool_sha256": "b19b614e0dcd271e2a4e368817343b471f9b034b710d7112d1d8f3d449b27c50"
+        },
+        {
+          "path": "tools/check_shortest_forward_jumps.py",
+          "tool_sha256": "c98521b6b7b83944ccb15f507761d94faab56782dc0818eda879bd28f7b5b9aa"
+        },
+        {
+          "path": "tools/check_shortest_missing_binary_subsequence.py",
+          "tool_sha256": "dc88dcc1296c8f18fc327d746b8fd65ca78c671ef82d34cb62ee0e3174624407"
+        },
+        {
+          "path": "tools/check_shortest_sum_threshold_span.py",
+          "tool_sha256": "7ccf31ff0f4c3a9925d554ba52db105c0c7b50bb44c1e9c9d4d7d6412fc3bbfc"
+        },
+        {
+          "path": "tools/check_starter_release_compatibility.py",
+          "tool_sha256": "4fc1a51a84afafbed22c50db080e290d7eeaecf58bf3c130761469980b25cf8e"
+        },
+        {
+          "path": "tools/check_strict_triangle_summary.py",
+          "tool_sha256": "3f34a867a4c8d5a227cb45d0dd7dd6e1ec07645aba992eb36f3a63d2a0066bc9"
+        },
+        {
+          "path": "tools/check_target_group_swaps.py",
+          "tool_sha256": "81953e9d39791dba5bbc2c23ed55baa06d329169c05b760b0dce1887f1d6e350"
+        },
+        {
+          "path": "tools/check_weighted_l1.py",
+          "tool_sha256": "ae0d59a90f06b8289344834d5fdb5efecc072bf1e813cfa44e7d28660aa9a036"
+        },
+        {
+          "path": "tools/check_widest_nondecreasing_endpoints.py",
+          "tool_sha256": "936aa8ba87d2b1316689f5c10543d5702d6e76682e1f674300674eebeb9d7c76"
+        },
+        {
+          "path": "tools/check_xor_span_summary.py",
+          "tool_sha256": "7207d3a5df1b0422cfdb1c3c64c77c3949583d7fc775f9a0b0602a2f07f90dd8"
+        },
+        {
+          "path": "tools/test_first_missing_subset_sum.py",
+          "tool_sha256": "93974ff08a71d73edbd03c5fc546246eabc8bdc24458cae65fe68fe461fa7661"
+        },
+        {
+          "path": "tools/test_individual_arithmetic_run_summary.py",
+          "tool_sha256": "36de216a417668d820d29becd69b32ccd7a584975bdb8f038a3ce4bf067cbbea"
+        },
+        {
+          "path": "tools/test_individual_edit_alignment.py",
+          "tool_sha256": "f57515ad2f7806f3c2f57d80d4860875a4740c149ca0058381f59c7fadb8b442"
+        },
+        {
+          "path": "tools/test_individual_maximal_gcd_after_deletion.py",
+          "tool_sha256": "03dfda962022f440db8f2899505cc3c20278f2b1458cae1c76c76f9e460b8d15"
+        },
+        {
+          "path": "tools/test_individual_retained_water_profile.py",
+          "tool_sha256": "07005b10adba4bc04f5c2073d3e78442f40177d2ab71d9388d92c0c67a87e086"
+        },
+        {
+          "path": "tools/test_individual_shortest_missing_binary_subsequence.py",
+          "tool_sha256": "33514e0c2a1bff08417e5f1529f843ecf473bf12b0cd6745e7f16ad244be7ddd"
+        },
+        {
+          "path": "tools/test_individual_shortest_sum_threshold_span.py",
+          "tool_sha256": "2adcde58a3f66527fa40c84b79e57e688cbb23af3b1b7a6a4be485ea33df8740"
+        },
+        {
+          "path": "tools/test_individual_strict_triangle_summary.py",
+          "tool_sha256": "9ecbd63f5f8fc32d9f40da09d02399c7cafd6983905b87d62533f0cc3305ba29"
+        },
+        {
+          "path": "tools/test_individual_weighted_l1.py",
+          "tool_sha256": "a3dea4aebce8b761ee86f376aa1ed820a985bcd7866de517dce1ae382ea8811a"
+        },
+        {
+          "path": "tools/test_island_summary.py",
+          "tool_sha256": "c4b789bf71d25ea0767ddb99506f03ba5e6059d015228533bb259441dd6c4716"
+        },
+        {
+          "path": "tools/test_max_sum_increasing.py",
+          "tool_sha256": "56d94fdf99842bce2f79281720c32909d4af4baaf816b89dd0a201065af70c87"
+        },
+        {
+          "path": "tools/test_optimal_merge_cost.py",
+          "tool_sha256": "cf59c5257522cb3cfc73a9422149e3e8810641cefd1f6da64bc03fee3b4a7b71"
+        },
+        {
+          "path": "tools/test_palindrome_span.py",
+          "tool_sha256": "84adf6cc9d5b052a19860e524ed85babd35ff7baa90ad2dd3623b6e4ff217878"
+        },
+        {
+          "path": "tools/test_reverse_pair_summary.py",
+          "tool_sha256": "5463e7f0449391c4fd64345f61316c0d72c5ccc714391b7d74a49e0730809239"
+        },
+        {
+          "path": "tools/test_shortest_forward_jumps.py",
+          "tool_sha256": "50e675503a50db683c9a287c4ecf54b9158cfeb7dcd2705dfc26faf22625dedf"
+        },
+        {
+          "path": "tools/test_starter_release_compatibility.py",
+          "tool_sha256": "8be938f06eb3ae0611f313b39e3d2d028c39ec7bb20e22f3b665c44164b01900"
+        },
+        {
+          "path": "tools/test_target_group_swaps.py",
+          "tool_sha256": "08a103bda04adb54082db5f648bfa2dbaa22c991e6e6643132cbe516514bfaa0"
+        },
+        {
+          "path": "tools/test_widest_nondecreasing_endpoints.py",
+          "tool_sha256": "cb6cad8c4a12b169cbb846d26d230be7c7465d134470c143b54edf2446af0605"
+        },
+        {
+          "path": "tools/test_xor_span_summary.py",
+          "tool_sha256": "ac76616d1c46f43fb624d1716b2cb4bd1c2ec3c8174350bd3b5c477c80ce2515"
+        }
+      ],
+      "url": "https://github.com/scarp-lang/scarp-ai-data/pull/21",
+      "view": "pr-21"
+    },
+    {
+      "author": "sanskarIN",
+      "base": "a8419dac92e102bde12bc3bb9f01d0e8e87c5a28",
+      "changed_files": 194,
+      "compare_from": "a8419dac92e102bde12bc3bb9f01d0e8e87c5a28",
+      "draft": false,
+      "head": "7f051d84f850a57930382bde311d0779761eddb3",
+      "number": 22,
+      "title": "Add compiler-verified Scarp behavior examples and receipts",
+      "tool_map": [
+        {
+          "path": "tools/check_behavior_pack.py",
+          "tool_sha256": "dd097bd9bb61dc9c8e877cfde08224685252afc433fdf97aeec9dbd80770742e"
+        },
+        {
+          "path": "tools/test_behavior_pack.py",
+          "tool_sha256": "150164643a08b8f9a2e4704d7096fab251a87890e5ed08fc3739a38fb33df3c0"
+        }
+      ],
+      "url": "https://github.com/scarp-lang/scarp-ai-data/pull/22",
+      "view": "pr-22"
+    }
+  ]
+}
