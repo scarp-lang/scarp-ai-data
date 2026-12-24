@@ -110,3 +110,5 @@ The repository and dataset licensing terms will be established separately before
 ---
 
 An official project of the [Scarp Lang organization](https://github.com/scarp-lang).
+
+See [the Hugging Face mirror boundary](docs/hugging-face-mirror-policy.md) for version, license, and receipt requirements before any dataset upload.
