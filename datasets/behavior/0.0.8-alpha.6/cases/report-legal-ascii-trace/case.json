@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "report-legal-ascii-trace",
+  "family": "compiler-distinction",
+  "counterpart": null,
+  "purpose": "separation",
+  "operation": "execute",
+  "title": "Exact machine output is separate from a source-level label",
+  "intent": "Run a program that prints an error-like label and an independent completion line, without a compiler diagnostic.",
+  "rationale": "This fixture emits an ordinary diagnostic-looking string through print. Because it is a runtime string it is not a structured compiler error.",
+  "gotcha": "Do not infer a diagnostic just because an authored stdout line starts with the word error.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "56f4a5455109701f27d8cc2618c620490c5aa0a6cf29f349fd08fffaf16bab5a",
+    "expected.stdout": "405522f5ead659a15d5d1095d7fbc741354aef6e18a448f6f6a8cedb2622d2af"
+  },
+  "diagnostic": null
+}

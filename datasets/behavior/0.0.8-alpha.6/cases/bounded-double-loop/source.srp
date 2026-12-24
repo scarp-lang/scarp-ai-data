@@ -1,0 +1,13 @@
+var slots = 0;
+var kept = 0;
+var score = 0;
+repeat 3 as row {
+    repeat 4 as col {
+        slots += 1;
+        if row <= col {
+            kept += 1;
+            score += row + col;
+        }
+    }
+}
+print(slots, kept, score);

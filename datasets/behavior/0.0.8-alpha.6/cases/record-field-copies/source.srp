@@ -1,0 +1,5 @@
+record Measure { label: string, value: integer }
+bind early = new Measure { label: "case", value: -2 };
+bind later = new Measure { label: early->label, value: early->value + 5 };
+print(early->label, early->value);
+print(later->label, later->value);

@@ -1,0 +1,6 @@
+bind flag = false;
+if flag {
+    print("chosen");
+} else {
+    print("other");
+}

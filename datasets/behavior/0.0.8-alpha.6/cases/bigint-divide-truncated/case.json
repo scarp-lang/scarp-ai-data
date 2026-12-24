@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "bigint-divide-truncated",
+  "family": "large-exact-values",
+  "counterpart": null,
+  "purpose": "separation",
+  "operation": "execute",
+  "title": "Controlled signed quotient and remainder",
+  "intent": "Observe integer-style bigint division for a negative inventory adjustment. Check reconstruction using both outputs.",
+  "rationale": "The case explicitly tests whether the quotient rounds toward zero and the remainder keeps the chosen sign convention.",
+  "gotcha": "Do not infer mathematical floor division merely from using signed data.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "5440bbde2626ecc052f4cf8a0f1327a5c16b407e8a1e73bee323d370f228f6b9",
+    "expected.stdout": "4ac2b9a6a5a3f653d55e996ea7ada7da9046e603e5534d483a222d32bc7c96f3"
+  },
+  "diagnostic": null
+}

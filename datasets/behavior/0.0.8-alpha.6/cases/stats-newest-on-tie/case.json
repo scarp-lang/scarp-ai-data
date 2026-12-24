@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "stats-newest-on-tie",
+  "family": "discrete-statistics",
+  "counterpart": "stats-minmax-ties",
+  "purpose": "separation",
+  "operation": "execute",
+  "title": "A deliberate tie policy can choose the last minimum",
+  "intent": "Give the same small array to a separate implementation that favors the last equal minimum while retaining the number itself.",
+  "rationale": "The selection policy is part of the outcome; a value-only test would miss that a different identity was chosen.",
+  "gotcha": "Do not accidentally compare minimum value as though it were the index.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "6a71c822061879f136404bf6ab1d7a1c6e65bd0649d5f40817b9ffa665a0b54f",
+    "expected.stdout": "1dc008d228c479a1728c002e3b40df8ccf8dc403fe358057c73c896b9885480e"
+  },
+  "diagnostic": null
+}

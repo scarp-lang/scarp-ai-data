@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "projection-canonical-pairs",
+  "family": "projected-collections",
+  "counterpart": "projection-changed-version",
+  "purpose": "ordering",
+  "operation": "execute",
+  "title": "Map keys and values correspond in canonical order",
+  "intent": "Inspect key/value projection from deliberately unsorted labels and verify that each pair remains aligned.",
+  "rationale": "Both projections of the same map use its canonical iteration order; the resulting list positions are not insertion order.",
+  "gotcha": "Do not sort a key list alone while retaining the original value positions.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "48bcc4cf37153347399ac7ba866aac831fa48e46ef922957fbdf32945c643daa",
+    "expected.stdout": "7be051ff968e4ab4832ed05ec6af73308e4d5c9c73016d6ecb939b18af2b9c90"
+  },
+  "diagnostic": null
+}

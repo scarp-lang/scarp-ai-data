@@ -1,0 +1,7 @@
+pure funcra fits(label: string, limit: integer) -> boolean {
+    return text_bytes(label) <= limit;
+}
+bind short_ascii = "abc";
+bind accents = "ééé";
+print(text_len(short_ascii), text_len(accents));
+print(fits(short_ascii, 3), fits(accents, 3));

@@ -1,0 +1,3 @@
+bind reported = "error is a label";
+print(reported);
+print("still running");

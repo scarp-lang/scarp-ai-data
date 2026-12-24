@@ -4,3 +4,10 @@
 *.py text eol=lf
 *.yml text eol=lf
 *.md text eol=lf
+*.srp text eol=lf
+*.stdout text eol=lf
+*.stdin text eol=lf
+*.stderr text eol=lf
+# The two exact input fixtures intentionally test outer whitespace.
+datasets/behavior/0.0.8-alpha.6/cases/input-inner-whitespace/input.stdin whitespace=-blank-at-eol
+datasets/behavior/0.0.8-alpha.6/cases/input-saved-two-channel/input.stdin whitespace=-blank-at-eol

@@ -1,0 +1,25 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "syntax-unknown-tuple-update",
+  "family": "source-syntax",
+  "counterpart": null,
+  "purpose": "diagnostic",
+  "operation": "static-diagnostic",
+  "title": "An unknown tuple update builtin fails explicitly",
+  "intent": "Use tuple_set as a counterexample to assuming a version-specific utility from another language or release.",
+  "rationale": "Exact Scarp release v0.0.8-alpha.6 reports the unknown function at the call site; an explicit tuple reconstruction is available instead.",
+  "gotcha": "Do not classify every collection as having matching get/set builtins across versions.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "1bacbb4cb355f70fdca28ce7a9b8331244d5740a3ffcbaec5929d756785da9ad"
+  },
+  "diagnostic": {
+    "code": "E0023",
+    "line": 2,
+    "related": [
+      "unknown function",
+      "tuple_set"
+    ]
+  }
+}

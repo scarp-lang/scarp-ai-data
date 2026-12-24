@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "scope-shadow-count",
+  "family": "scope-and-branches",
+  "counterpart": null,
+  "purpose": "separation",
+  "operation": "execute",
+  "title": "Inner shadowing does not rewrite an outer binding",
+  "intent": "Print two independent lexical bindings with the same name and distinguish changes inside a conditional block from the outer value.",
+  "rationale": "The inner name is deliberately created only inside the true branch; the outer binding retains its prior value.",
+  "gotcha": "An identifier spelling is not a globally unique binding.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "248dbc6ad7916e3ae5b0ba6aa78629c9013625114007f52ff576c43a78d6c985",
+    "expected.stdout": "bfbf0af71a20915be542536c21d26af7c6cf843c9b05f3812bfef17b6077e8b9"
+  },
+  "diagnostic": null
+}

@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "report-explicit-negate",
+  "family": "compiler-distinction",
+  "counterpart": "report-unsupported-bang",
+  "purpose": "separation",
+  "operation": "execute",
+  "title": "Portable explicit negation of a Boolean decision",
+  "intent": "Compare the Boolean with false and exercise both false and true input cases to demonstrate branch outcome.",
+  "rationale": "Explicit comparison is supported by the pinned interpreter and outputs unambiguous Boolean values.",
+  "gotcha": "A diagnostic replacement is useful only if the replacement program also exhibits the intended semantics.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "061abb9c13b11c57e07d580816c122ccf695011c64e10651838aa1d0068e6482",
+    "expected.stdout": "b8c77a864147a827751b38954756ea3294b6e725092a22825bd82be8cff2ec1c"
+  },
+  "diagnostic": null
+}

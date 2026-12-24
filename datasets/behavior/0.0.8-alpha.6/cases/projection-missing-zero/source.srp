@@ -1,0 +1,3 @@
+bind counts = [map: "real-zero": 0, "active": 3];
+print(map_get_or(counts, "real-zero", 0), map_contains(counts, "real-zero"));
+print(map_get_or(counts, "missing", 0), map_contains(counts, "missing"));

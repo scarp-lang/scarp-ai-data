@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "tuple-independence-record",
+  "family": "tuple-values",
+  "counterpart": null,
+  "purpose": "invariance",
+  "operation": "execute",
+  "title": "Two differently typed fields retain their identities through destructuring",
+  "intent": "Return a success report as a concrete three-field tuple and destructure it before printing selected positions.",
+  "rationale": "The Boolean is a decision flag and the string is explanation. The count is not reinterpreted as a Boolean or error code.",
+  "gotcha": "Do not confuse tuple position with record-field names or use a single numeric sentinel for all three meanings.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "470cc425387acdd0fc82e6255a2eb1ad2d770134c81108fa26d0145ca0eadf6a",
+    "expected.stdout": "b5bc1cc14ae46ac11380af34d8bd50227fb6428e84061e1f19de1569dcb6320d"
+  },
+  "diagnostic": null
+}

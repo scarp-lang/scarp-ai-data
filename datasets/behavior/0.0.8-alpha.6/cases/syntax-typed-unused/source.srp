@@ -1,0 +1,4 @@
+pure funcra triple(amount: integer) -> integer {
+    return amount * 3;
+}
+print("never during verify");

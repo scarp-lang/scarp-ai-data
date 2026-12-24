@@ -1,0 +1,18 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "syntax-typed-unused",
+  "family": "source-syntax",
+  "counterpart": null,
+  "purpose": "separation",
+  "operation": "static-pass",
+  "title": "An unused typed definition can still be checked",
+  "intent": "Declare a typed function and a separate unrelated print statement. The function's body is checked without being invoked.",
+  "rationale": "The case is valid source, so the exact static result is empty stdout with exit zero.",
+  "gotcha": "A successful verification of this function is not a claim about every input or runtime cost.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "5f822dea3cefc5f4fcc5935417fa3af8c960ecf83af570b0c2a41ef53277cf54"
+  },
+  "diagnostic": null
+}

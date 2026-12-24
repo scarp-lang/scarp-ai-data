@@ -1,0 +1,10 @@
+record Level { key: string, count: integer }
+pure funcra nonnegative(item: record Level) -> record Level {
+    if item->count < 0 {
+        return new Level { key: item->key, count: 0 };
+    }
+    return item;
+}
+bind original = new Level { key: "slot", count: -7 };
+bind adapted = nonnegative(original);
+print(original->count, adapted->count, adapted->key);

@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "decimal-division-recurring",
+  "family": "decimal-boundaries",
+  "counterpart": null,
+  "purpose": "boundary",
+  "operation": "execute",
+  "title": "A defined decimal divide policy rounds a recurring result",
+  "intent": "Compare signed division with a specified scale and round mode, then display the exact definition of one half separately.",
+  "rationale": "The requested policy is part of the function argument and the output precision is independently explicit.",
+  "gotcha": "Do not assume a recurring division produces a finite exact decimal without a rounding contract.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "7db3191f84c941652072433585a983bedfbb35e073c75c16264cb2a4a69b64bc",
+    "expected.stdout": "7505a90fc4ea1ac1b65f6b20f4eefefc02943b58f1a0d30e7962944d4cbd1486"
+  },
+  "diagnostic": null
+}

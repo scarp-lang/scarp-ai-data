@@ -1,0 +1,8 @@
+bind readings = [array: 9, 3, 5, 3, 9];
+var chosen = 0;
+repeat array_len(readings) as idx {
+    if readings[idx] <= readings[chosen] {
+        chosen = idx;
+    }
+}
+print(chosen, readings[chosen]);

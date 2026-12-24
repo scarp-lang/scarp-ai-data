@@ -1,0 +1,8 @@
+pure funcra total(count: integer) -> integer {
+    var value = 0;
+    repeat count as index {
+        value += index + 1;
+    }
+    return value;
+}
+print(total(0), total(3), total(4));

@@ -1,0 +1,4 @@
+bind height = 7;
+print("answer", height);
+ewrite("note ");
+eprint(height);

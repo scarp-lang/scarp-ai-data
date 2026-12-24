@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "bounded-reverse-observation",
+  "family": "bounded-loops",
+  "counterpart": null,
+  "purpose": "ordering",
+  "operation": "execute",
+  "title": "The loop index can be mapped to a reverse position",
+  "intent": "Iterate from zero using repeat while addressing the saved data backward through a checked transformation.",
+  "rationale": "The computed index is size minus one minus the loop counter, with deliberate singleton and whole-series indexing assumptions.",
+  "gotcha": "Do not accidentally subtract the full count before the first read or iterate beyond the number of entries.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "754da452d1e576ddba47c343cbf2035c42d29398da1e04c91bd640bfb632fb39",
+    "expected.stdout": "a398791ae30fc9ed0d6298d3a0c3f4c1367395414adc340ade7fbbf0e40565b7"
+  },
+  "diagnostic": null
+}

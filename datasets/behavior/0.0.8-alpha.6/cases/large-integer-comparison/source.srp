@@ -1,0 +1,4 @@
+bind lower = bigint("1000000000000000000000000000000000");
+bind upper = bigint("1000000000000000000000000000000001");
+print(lower < upper, lower == upper);
+print(lower + bigint_from_integer(1) == upper);

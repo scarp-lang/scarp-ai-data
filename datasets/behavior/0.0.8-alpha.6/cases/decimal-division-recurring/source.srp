@@ -1,0 +1,7 @@
+bind one = decimal("1");
+bind six = decimal("6");
+bind positive = decimal_div_rounded(one, six, 4, "half_even");
+bind negative = decimal_div_rounded(decimal("-1"), six, 4, "half_even");
+print(decimal_format(positive, 4, "half_even"));
+print(decimal_format(negative, 4, "half_even"));
+print(decimal_div_rounded(one, decimal("2"), 4, "half_even") == decimal("0.5"));

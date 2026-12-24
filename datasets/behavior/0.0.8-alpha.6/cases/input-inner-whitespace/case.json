@@ -1,0 +1,20 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "input-inner-whitespace",
+  "family": "standard-input",
+  "counterpart": "input-empty-real-line",
+  "purpose": "encoding",
+  "operation": "execute",
+  "title": "Trimming ends does not remove inner spaces",
+  "intent": "Feed one input line containing leading, interior and trailing spacing and compare original code-point length with trimmed length.",
+  "rationale": "Outer whitespace is intentionally distinguishable from the gap between two words. The resulting text still contains the inner repeated spaces.",
+  "gotcha": "Byte-for-byte expected output must not be normalized to one space.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "21a7b57100c625dcc4b858f24a64c8567147a02b9c9b14d848ca36fd22c294cc",
+    "expected.stdout": "c3f9d5a68c1998b359ca1278342a757009b59b12f6ecf0b25279f674399b8bec",
+    "input.stdin": "e33c4e69d9278a7d0003df72aca5786a25e8fc59dc2d62a286c0f71bff7eeee6"
+  },
+  "diagnostic": null
+}

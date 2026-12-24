@@ -1,0 +1,6 @@
+bind original = ("ready", 17, true);
+bind (a, n, allowed) = original;
+bind changed = ("review", n, allowed);
+bind (b, m, flagged) = changed;
+print(a, n, allowed);
+print(b, m, flagged);

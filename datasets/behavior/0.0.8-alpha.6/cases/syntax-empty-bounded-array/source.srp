@@ -1,0 +1,3 @@
+bind blank = [array: <integer>];
+bind count: integer = array_len(blank);
+print(count);

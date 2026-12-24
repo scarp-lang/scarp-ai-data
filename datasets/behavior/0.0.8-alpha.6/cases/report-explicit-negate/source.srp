@@ -1,0 +1,5 @@
+pure funcra negated(value: boolean) -> boolean {
+    return value == false;
+}
+print(negated(true));
+print(negated(false));

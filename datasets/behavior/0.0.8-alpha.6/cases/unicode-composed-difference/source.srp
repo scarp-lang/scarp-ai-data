@@ -1,0 +1,5 @@
+bind composed = "é";
+bind decomposed = "é";
+print(composed == decomposed);
+print(text_len(composed), text_bytes(composed));
+print(text_len(decomposed), text_bytes(decomposed));

@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "record-field-copies",
+  "family": "record-values",
+  "counterpart": null,
+  "purpose": "invariance",
+  "operation": "execute",
+  "title": "Constructing a new record leaves an older record intact",
+  "intent": "Use two explicitly typed records with the same label and different signed counts.",
+  "rationale": "The second record's ID data is derived from the first; the final output separately proves the first record's field was not overwritten.",
+  "gotcha": "Do not infer mutable field pointers from the arrow syntax.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "5285ce04658b32db0cab627bbacedb74d88739eeea77ed6da97559fe585d32c4",
+    "expected.stdout": "96c8bdb5cd4eee102b354db1b3399a682834a397ef799e53f2c152527af888eb"
+  },
+  "diagnostic": null
+}

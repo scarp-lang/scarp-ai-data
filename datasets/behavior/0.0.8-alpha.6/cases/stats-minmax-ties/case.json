@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "stats-minmax-ties",
+  "family": "discrete-statistics",
+  "counterpart": "stats-newest-on-tie",
+  "purpose": "ordering",
+  "operation": "execute",
+  "title": "Keep the earliest position on equal extrema",
+  "intent": "Scan a bounded array and compare every new value with the current best using strict improvement.",
+  "rationale": "Two equal minima and two equal maxima are present. Strict comparisons prove the first occurrence wins each tie.",
+  "gotcha": "Changing strict < or > into inclusive comparisons changes identity even when numeric extrema are equal.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "df0aae74a8ff48098392f44af0afd1779e2a9f34914425dac9f5d10b0a22f88f",
+    "expected.stdout": "78e842a146e1e7e2c2b603c7117c661d681a4b3e7d11ebf2ecc7d1768c856cbd"
+  },
+  "diagnostic": null
+}

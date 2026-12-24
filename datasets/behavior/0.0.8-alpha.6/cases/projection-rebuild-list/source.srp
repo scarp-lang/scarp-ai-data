@@ -1,0 +1,11 @@
+bind incoming = [list: 4, -1, 7, 4, 9];
+var selected = [list: <integer>];
+var indices = [list: <integer>];
+repeat list_len(incoming) as index {
+    if incoming[index] >= 7 {
+        selected = list_push(selected, incoming[index]);
+        indices = list_push(indices, index);
+    }
+}
+print(list_len(incoming), list_len(selected));
+print(indices[0], selected[0], indices[1], selected[1]);

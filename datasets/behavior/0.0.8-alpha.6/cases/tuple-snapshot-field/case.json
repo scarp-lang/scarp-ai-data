@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "tuple-snapshot-field",
+  "family": "tuple-values",
+  "counterpart": "tuple-nested-array",
+  "purpose": "invariance",
+  "operation": "execute",
+  "title": "Tuple snapshots keep the original component",
+  "intent": "Rebuild the tuple with a new first component and print both immutable values using typed destructuring.",
+  "rationale": "Rebuild the tuple with an explicit replacement component while reusing the two unchanged values. The pinned compiler does not expose a tuple_set builtin.",
+  "gotcha": "Tuple reconstruction is not mutation, and a tuple API from another version must not be inferred.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "93512fd0eec9b8abf38271de63af027aead67897276441a1266ffd8c06a79e06",
+    "expected.stdout": "4497cbf8544652b81fd4583dc82f90486bde180fcf30542fe3258e67ed85b106"
+  },
+  "diagnostic": null
+}

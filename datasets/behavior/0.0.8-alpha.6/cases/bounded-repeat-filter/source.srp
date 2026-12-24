@@ -1,0 +1,9 @@
+var sum = 0;
+var accepted = 0;
+repeat 8 as index {
+    if index >= 2 and index % 3 > 0 {
+        accepted += 1;
+        sum += index;
+    }
+}
+print(accepted, sum);

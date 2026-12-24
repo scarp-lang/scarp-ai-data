@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "bounded-double-loop",
+  "family": "bounded-loops",
+  "counterpart": null,
+  "purpose": "boundary",
+  "operation": "execute",
+  "title": "A bounded nested loop can include a triangular subset",
+  "intent": "Select cells with row at most column from a small complete rectangle. Report visited and admitted counts distinctly.",
+  "rationale": "The number of examined slots is twelve, independent of the nine selected slots. The sum is computed from the selected coordinate pairs.",
+  "gotcha": "Changing the coordinate comparison changes the diagonal, so an inclusive-boundary test is useful.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "d266e7450ba3cd2f85690a56962a80cba5041b54c4550e86c7bab607a8efe06d",
+    "expected.stdout": "ef7a69dfb51ac0de3e1525a01f7b45f678374a47393eb89a24d3f804045f83bc"
+  },
+  "diagnostic": null
+}

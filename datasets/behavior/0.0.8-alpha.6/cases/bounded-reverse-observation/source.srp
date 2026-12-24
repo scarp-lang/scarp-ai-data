@@ -1,0 +1,6 @@
+bind sample = [array: 7, 3, 12, 5];
+bind size = array_len(sample);
+repeat size as i {
+    bind j = size - 1 - i;
+    print(j, sample[j]);
+}

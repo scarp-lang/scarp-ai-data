@@ -1,0 +1,6 @@
+record Mark { label: string, count: integer }
+bind left = new Mark { label: "station", count: 0 };
+bind right = new Mark { label: "station", count: 2 };
+print(left->label == right->label);
+print(left->count == right->count);
+print(left->count < right->count);

@@ -1,0 +1,4 @@
+bind first = read_line();
+bind second = read_line();
+print(text_len(first), text_len(second));
+print(second);

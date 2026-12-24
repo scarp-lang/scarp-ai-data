@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "stats-mean-remainder",
+  "family": "discrete-statistics",
+  "counterpart": null,
+  "purpose": "invariance",
+  "operation": "execute",
+  "title": "Represent an integer mean as quotient plus remainder",
+  "intent": "Count and sum members, then prove reconstruction using a quotient and remainder rather than calling the quotient the exact mean.",
+  "rationale": "The complete output carries the numerator, denominator, quotient, and remainder so no fractional component is silently dropped.",
+  "gotcha": "Division on integers is not an exact rational type or a request to format a float.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "4d5ab17861fda951f0acc9a59cdf5b7370c8f406f9e5d4fc0ec933925913170b",
+    "expected.stdout": "9379efcc117bc6a38785a616a54b348f13beb5d4f2eb9c8cd27a0a3263e0688d"
+  },
+  "diagnostic": null
+}

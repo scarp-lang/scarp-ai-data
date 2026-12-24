@@ -1,0 +1,3 @@
+bind label = read_line();
+print(text_len(label), text_bytes(label));
+print(text_contains(label, "é"), text_contains(label, "🚲"));

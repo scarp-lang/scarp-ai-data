@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "result-status-ordering",
+  "family": "checked-results",
+  "counterpart": null,
+  "purpose": "ordering",
+  "operation": "execute",
+  "title": "Do not use a success value until the matching branch exists",
+  "intent": "Select a result branch from fixed integer conditions and return a string only inside the correct branch.",
+  "rationale": "Controlled labels establish that success and refusal traverse different paths without arbitrary text-to-number conversions.",
+  "gotcha": "A missing or rejected value must not borrow the success branch's label.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "43236b71849744c9fbf27fae2abc8978119613390c5eef13fd9d062ea150f395",
+    "expected.stdout": "9788765f454412db624316118ec9bb9347df2037ad74868bf5d7de820cd7a7f3"
+  },
+  "diagnostic": null
+}

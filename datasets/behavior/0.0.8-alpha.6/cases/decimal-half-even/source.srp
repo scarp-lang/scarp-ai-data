@@ -1,0 +1,5 @@
+bind lower = decimal("9.225");
+bind upper = decimal("9.235");
+print(decimal_format(lower, 2, "half_even"));
+print(decimal_format(upper, 2, "half_even"));
+print(decimal_format(decimal("-0.005"), 2, "half_even"));

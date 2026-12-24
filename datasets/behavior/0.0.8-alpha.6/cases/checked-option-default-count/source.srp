@@ -1,0 +1,8 @@
+funcra choose(item: option<string>) -> unit {
+    match on item {
+        case Some(label) { print("source", label); }
+        case None { print("fallback", "unknown"); }
+    }
+}
+choose(new option<string>::Some("unknown"));
+choose(new option<string>::None());

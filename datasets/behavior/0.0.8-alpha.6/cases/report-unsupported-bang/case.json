@@ -1,0 +1,25 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "report-unsupported-bang",
+  "family": "compiler-distinction",
+  "counterpart": "report-explicit-negate",
+  "purpose": "diagnostic",
+  "operation": "static-diagnostic",
+  "title": "A standalone bang is not a logical-not expression here",
+  "intent": "Use the actual lexer error when a C-like logical-not token is placed before a Boolean.",
+  "rationale": "The exact pinned version reports this token before interpreter behavior matters, so the negative case asserts a structured static error.",
+  "gotcha": "Do not shorten this to a recommendation that all punctuation follows C or JavaScript.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "3ea9af321fd96421902535448b8cebfa92fb725c2c599b23a84e9916c3170158"
+  },
+  "diagnostic": {
+    "code": "E0001",
+    "line": 1,
+    "related": [
+      "unexpected character",
+      "!"
+    ]
+  }
+}

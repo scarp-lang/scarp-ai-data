@@ -1,0 +1,18 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "report-legal-name",
+  "family": "compiler-distinction",
+  "counterpart": "report-unknown-name",
+  "purpose": "separation",
+  "operation": "static-pass",
+  "title": "A visible binding passes static verification without printing",
+  "intent": "Use a legal binding and print statement to distinguish verification output from execution output.",
+  "rationale": "The verifier can validate this source without running normal print statements; the expected verifier streams are both empty.",
+  "gotcha": "Do not use normal execution stdout as the expected result of static verification.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "0f25f6019e77168ba25e07be83dcbea4d7860fc69ad9ddce608ccda2d0530ff8"
+  },
+  "diagnostic": null
+}

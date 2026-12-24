@@ -1,0 +1,6 @@
+bind x = decimal("2.3");
+bind y = decimal("0.054");
+bind rounded = decimal_format(x + y, 2, "half_even");
+print(rounded);
+print((x + y) == decimal("2.354"));
+print(decimal_format(x, 2, "half_even"));

@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "decimal-currency-display",
+  "family": "decimal-boundaries",
+  "counterpart": null,
+  "purpose": "encoding",
+  "operation": "execute",
+  "title": "A stored quantity and printed precision are different",
+  "intent": "Use a fixed Decimal format to produce a column of money-like values rather than change the underlying numeric value.",
+  "rationale": "The current Decimal sum can be compared independently of formatting. This avoids rounding at early intermediate stages.",
+  "gotcha": "A two-place output string must not be reused as an unrounded input implicitly.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "d499cbe654e4dd6f603a7a868573cadc21fe2ac4b156582bf6fbc3598d29ccc7",
+    "expected.stdout": "2b95629c12d744c46e62ba7d3ee4baa8567564bf88720bd99eceb5ac8d5837f6"
+  },
+  "diagnostic": null
+}

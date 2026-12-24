@@ -1,0 +1,25 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "report-invalid-type-token",
+  "family": "source-syntax",
+  "counterpart": null,
+  "purpose": "diagnostic",
+  "operation": "static-diagnostic",
+  "title": "An unavailable function is distinct from an unavailable variable",
+  "intent": "Call a deliberately missing function with a typed argument and verify the diagnostic is about function resolution.",
+  "rationale": "The static compiler reports the missing callable independently of whether the input argument would be valid for a different function.",
+  "gotcha": "Do not classify an unknown function as an unknown variable or as a type conversion error.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "db7a094f6c53858d52e7d0686cc9a06b874d76418c86a1dab99c5bd344d1b894"
+  },
+  "diagnostic": {
+    "code": "E0023",
+    "line": 2,
+    "related": [
+      "unknown function",
+      "not_a_helper"
+    ]
+  }
+}

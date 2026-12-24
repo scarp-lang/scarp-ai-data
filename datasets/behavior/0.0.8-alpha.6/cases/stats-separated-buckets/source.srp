@@ -1,0 +1,17 @@
+bind sample = [array: -2, 4, 0, 0, -3, 7, 1];
+var down = 0;
+var middle = 0;
+var up = 0;
+repeat array_len(sample) as index {
+    if sample[index] < 0 {
+        down += 1;
+    } else {
+        if sample[index] == 0 {
+            middle += 1;
+        } else {
+            up += 1;
+        }
+    }
+}
+assert(down + middle + up == array_len(sample));
+print(down, middle, up);

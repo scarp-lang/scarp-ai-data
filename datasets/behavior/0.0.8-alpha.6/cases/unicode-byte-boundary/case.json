@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "unicode-byte-boundary",
+  "family": "unicode-text",
+  "counterpart": null,
+  "purpose": "boundary",
+  "operation": "execute",
+  "title": "Byte capacities count UTF-8 rather than code points",
+  "intent": "Apply a fixed storage limit to two strings with equal scalar counts and different encoded byte lengths.",
+  "rationale": "The two inputs use a three-byte space budget. ASCII fits while the same number of accented scalars does not.",
+  "gotcha": "This is a storage admission check, not visual layout measurement or string truncation.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "44ca1861f5ee87f49a1d1546edba1b3bf60d9cebdffef2aa05552620bf8883b3",
+    "expected.stdout": "82b386580ca9235739bfc68a34de665feacaff3c729b204972318682b46e71e0"
+  },
+  "diagnostic": null
+}

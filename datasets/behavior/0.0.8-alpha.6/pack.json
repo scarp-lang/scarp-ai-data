@@ -1,0 +1,210 @@
+{
+  "schema": "scarp-behavior-pack-v1",
+  "id": "alpha6-behavior-receipts",
+  "compiler": {
+    "version": "0.0.8-alpha.6",
+    "tag_object": "53b829bb5c23ebddc28076910d676cbcfc0e5ccf",
+    "commit": "fd377b70390565feff3b605206c393f59767fd1c",
+    "platform": "windows-x64-msvc",
+    "archive": "scarp-0.0.8-alpha.6-x86_64-pc-windows-msvc.zip",
+    "archive_sha256": "727f6c34da45483641f756ef48c2ce6b52713b57ec3c6f1dcb556a319b146942",
+    "executable_sha256": "a96606abf58062bd91097e7166f2d6a5640aac37d07a53d46a152b2257b4c315",
+    "executable_bytes": 3451392,
+    "release": "https://github.com/scarp-lang/scarp/releases/tag/v0.0.8-alpha.6"
+  },
+  "families": [
+    {
+      "id": "decimal-boundaries",
+      "split": "development",
+      "overview": "Typed decimal exactness and explicit formatter boundaries, not binary float finance.",
+      "shared_concepts": [
+        "decimal",
+        "rounding",
+        "fixed output"
+      ]
+    },
+    {
+      "id": "unicode-text",
+      "split": "public-regression",
+      "overview": "Exact UTF-8 encoding, Unicode scalar positions and no assumed normalization.",
+      "shared_concepts": [
+        "scalar index",
+        "code point",
+        "UTF-8"
+      ]
+    },
+    {
+      "id": "tuple-values",
+      "split": "development",
+      "overview": "Immutable updates and nested values distinguish snapshots from mutable aliases.",
+      "shared_concepts": [
+        "tuple",
+        "array",
+        "persistence"
+      ]
+    },
+    {
+      "id": "compiler-distinction",
+      "split": "public-regression",
+      "overview": "Differentiate lexical, static name resolution and executed success under a pinned version.",
+      "shared_concepts": [
+        "static diagnostic",
+        "lexer",
+        "runtime"
+      ]
+    },
+    {
+      "id": "scope-and-branches",
+      "split": "development",
+      "overview": "Lexical bindings, selected branches, and short-circuit evaluation.",
+      "shared_concepts": [
+        "binding",
+        "effect ordering",
+        "branch"
+      ]
+    },
+    {
+      "id": "bounded-loops",
+      "split": "public-regression",
+      "overview": "Concrete small loop endpoints and explicit invariants.",
+      "shared_concepts": [
+        "repeat",
+        "loop exit",
+        "accumulator"
+      ]
+    },
+    {
+      "id": "projected-collections",
+      "split": "development",
+      "overview": "Ordered collections, empty values and independent projection behavior.",
+      "shared_concepts": [
+        "map",
+        "list",
+        "iteration"
+      ]
+    },
+    {
+      "id": "standard-input",
+      "split": "public-regression",
+      "overview": "Exact fixture bytes delivered to bounded input APIs without interactive prompts.",
+      "shared_concepts": [
+        "stdin",
+        "line read",
+        "trim"
+      ]
+    },
+    {
+      "id": "record-values",
+      "split": "development",
+      "overview": "Record construction and field evaluation without mutating earlier snapshots.",
+      "shared_concepts": [
+        "records",
+        "fields",
+        "comparison"
+      ]
+    },
+    {
+      "id": "checked-results",
+      "split": "public-regression",
+      "overview": "Option/Result behavior and explicit handled failures distinct from compiler diagnostics.",
+      "shared_concepts": [
+        "option",
+        "result",
+        "match"
+      ]
+    },
+    {
+      "id": "large-exact-values",
+      "split": "development",
+      "overview": "Benign exact numeric representation with large inventory quantities.",
+      "shared_concepts": [
+        "bigint",
+        "integer conversion",
+        "range"
+      ]
+    },
+    {
+      "id": "discrete-statistics",
+      "split": "public-regression",
+      "overview": "Small numerical program comparisons and deterministic tie handling.",
+      "shared_concepts": [
+        "array",
+        "statistics",
+        "ranking"
+      ]
+    },
+    {
+      "id": "source-syntax",
+      "split": "development",
+      "overview": "Literal and statement syntax controls with independently verified diagnostic tokens.",
+      "shared_concepts": [
+        "lexer",
+        "syntax",
+        "source spans"
+      ]
+    }
+  ],
+  "case_order": [
+    "bigint-capacity-accumulator",
+    "bigint-divide-truncated",
+    "bigint-signed-inventory",
+    "boolean-lazy-call",
+    "bounded-double-loop",
+    "bounded-repeat-filter",
+    "bounded-repeat-zero",
+    "bounded-reverse-observation",
+    "bounded-stream-state",
+    "bounded-while-progress",
+    "checked-option-default-count",
+    "decimal-currency-display",
+    "decimal-division-recurring",
+    "decimal-half-even",
+    "decimal-half-up",
+    "input-empty-real-line",
+    "input-finite-observations",
+    "input-inner-whitespace",
+    "input-literal-utf8-storage",
+    "input-saved-two-channel",
+    "large-integer-comparison",
+    "option-report-separation",
+    "projection-canonical-pairs",
+    "projection-changed-version",
+    "projection-immutable-removal",
+    "projection-missing-zero",
+    "projection-rebuild-list",
+    "record-field-copies",
+    "record-fresh-update",
+    "record-typed-counter-field",
+    "record-value-passage",
+    "report-error-stream-only",
+    "report-explicit-negate",
+    "report-invalid-type-token",
+    "report-legal-ascii-trace",
+    "report-legal-name",
+    "report-mixed-output-streams",
+    "report-unknown-name",
+    "report-unsupported-bang",
+    "result-error-handled",
+    "result-status-ordering",
+    "scope-outer-assignment",
+    "scope-selected-output",
+    "scope-shadow-count",
+    "stats-mean-remainder",
+    "stats-minmax-ties",
+    "stats-newest-on-tie",
+    "stats-separated-buckets",
+    "syntax-empty-bounded-array",
+    "syntax-statement-block",
+    "syntax-typed-unused",
+    "syntax-unexpected-dollar",
+    "syntax-unknown-tuple-update",
+    "tuple-independence-record",
+    "tuple-nested-array",
+    "tuple-snapshot-field",
+    "unicode-astral-width",
+    "unicode-byte-boundary",
+    "unicode-composed-difference",
+    "unicode-search-positions"
+  ],
+  "license_review": "pending_data_license_review"
+}

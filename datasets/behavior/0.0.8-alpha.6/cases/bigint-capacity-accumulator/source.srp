@@ -1,0 +1,5 @@
+bind initial = bigint("9223372036854775809");
+bind added = bigint_from_integer(27);
+bind current = initial + added;
+print(current);
+print(current - added == initial);

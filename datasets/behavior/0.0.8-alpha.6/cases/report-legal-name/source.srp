@@ -1,0 +1,2 @@
+bind available = 9;
+print(available);

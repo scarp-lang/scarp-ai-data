@@ -1,0 +1,6 @@
+bind mid = decimal("1.225");
+bind below = decimal("1.224");
+bind negative = decimal("-1.225");
+print(decimal_format(mid, 2, "half_up"));
+print(decimal_format(below, 2, "half_up"));
+print(decimal_format(negative, 2, "half_up"));

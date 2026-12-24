@@ -1,0 +1,19 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "unicode-astral-width",
+  "family": "unicode-text",
+  "counterpart": "unicode-composed-difference",
+  "purpose": "encoding",
+  "operation": "execute",
+  "title": "A non-BMP symbol is one code point, four bytes",
+  "intent": "Compare text_len and text_bytes for ASCII, one astral symbol, and a two-byte accented scalar.",
+  "rationale": "Scarp counts Unicode scalar positions rather than UTF-16 code units; UTF-8 storage separately encodes the same string.",
+  "gotcha": "Neither measured count is terminal display width or user-perceived grapheme count.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "e5aa5537716148b1f0ecdfc5405436e4192eb1242ef175b8921b2553db275adb",
+    "expected.stdout": "75231dc832a9315e6cb9a3f7528cf5c90f4fad40034bea95be1b0350b10086a9"
+  },
+  "diagnostic": null
+}

@@ -1,0 +1,7 @@
+bind quota = 3;
+if quota > 5 {
+    print("large");
+} else {
+    print("small");
+}
+print("after", quota);

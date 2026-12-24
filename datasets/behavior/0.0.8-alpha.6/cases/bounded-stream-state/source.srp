@@ -1,0 +1,11 @@
+var kept = 0;
+var total = 0;
+repeat 5 as index {
+    if index % 2 == 0 {
+        kept += 1;
+        total += index;
+    } else {
+        eprint("skip", index);
+    }
+}
+print("accepted", kept, total);

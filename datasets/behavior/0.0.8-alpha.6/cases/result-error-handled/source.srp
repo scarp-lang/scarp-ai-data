@@ -1,0 +1,14 @@
+pure funcra admitted(n: integer) -> result<integer, string> {
+    if n < 0 {
+        return new result<integer, string>::Err("negative");
+    }
+    return new result<integer, string>::Ok(n);
+}
+funcra show(outcome: result<integer, string>) -> unit {
+    match on outcome {
+        case Ok(n) { print("accepted", n); }
+        case Err(why) { print("rejected", why); }
+    }
+}
+show(admitted(-2));
+show(admitted(0));

@@ -1,0 +1,20 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "input-finite-observations",
+  "family": "standard-input",
+  "counterpart": null,
+  "purpose": "boundary",
+  "operation": "execute",
+  "title": "Read only the two known local lines",
+  "intent": "Read a known finite input fixture without trying to read a third unknown or using an interactive terminal.",
+  "rationale": "The example verifies observable output after exactly two reads from the supplied input file. Empty is not a wildcard.",
+  "gotcha": "This fixture does not establish a general EOF policy for either read_line or interactive helpers.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "66fe850821a5fdbb5fb3fa3245b2a0a949a09785161665d339f9312dbf1be092",
+    "expected.stdout": "1ff76bec5ea410fb7b2891e95bf0d10d37d14cd7694b57b3f4d2a89c23d0338c",
+    "input.stdin": "25ddbc939c51d70611c7d0f1bd875cc46b289bca0da6dee18913f1fe0256ffec"
+  },
+  "diagnostic": null
+}

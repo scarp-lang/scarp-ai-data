@@ -1,0 +1,18 @@
+{
+  "schema": "scarp-behavior-case-v1",
+  "id": "syntax-empty-bounded-array",
+  "family": "source-syntax",
+  "counterpart": null,
+  "purpose": "boundary",
+  "operation": "static-pass",
+  "title": "An empty typed array has an explicit element type",
+  "intent": "Declare the empty array with a known element type and derive its length in a type-correct variable declaration.",
+  "rationale": "The source uses a typed empty literal rather than depending on unresolved inference from no elements.",
+  "gotcha": "Static verification does not emit the length; running the program is a separate command.",
+  "origin": "first-party-original",
+  "review": "pending_data_license_review",
+  "files": {
+    "source.srp": "aa454db52de70281a866bac907aca37f74087dd0dd622fc3561fe620fb2fb23a"
+  },
+  "diagnostic": null
+}
