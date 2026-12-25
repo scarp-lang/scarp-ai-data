@@ -1,0 +1,502 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-wiggle-summary",
+  "title": "Find the longest strict wiggle length and count its optimal index picks",
+  "difficulty": "advanced",
+  "intended_use": "curated_training_candidate",
+  "contract": "From a list of at most 128 signed integers return the maximum length of a subsequence whose consecutive differences alternate strictly in sign, together with the exact bigint count of optimal index subsequences. Equal neighbors in a selected subsequence are not allowed. Two index choices count separately even when their value sequences agree. For empty input return (0,1); if length exceeds 128 return Err(input_limit). Match signs with comparison, not overflowing signed subtraction. Fixtures tagged alternating_runs expand positive run lengths by alternately repeating first and second; the function still receives a flat list.",
+  "signature": "pure funcra wiggle_summary(values: list<integer>) -> result<tuple<integer, bigint>, string>",
+  "reference": "pure funcra wiggle_summary(values: list<integer>) -> result<tuple<integer, bigint>, string> {\n    bind count = list_len(values);\n    if count > 128 {\n        return new result<tuple<integer, bigint>, string>::Err(\"input_limit\");\n    }\n    bind zero = bigint_from_integer(0);\n    bind one = bigint_from_integer(1);\n    if count == 0 {\n        return new result<tuple<integer, bigint>, string>::Ok((0, one));\n    }\n    var ups = [list: <tuple<integer, bigint>>];\n    var downs = [list: <tuple<integer, bigint>>];\n    var best = (1, bigint_from_integer(count));\n    var j = 0;\n    while j < count {\n        bind current = values[j];\n        var up = (0, zero);\n        var down = (0, zero);\n        var i = 0;\n        while i < j {\n            bind previous = values[i];\n            if current > previous {\n                up = wiggle_accumulate(up, wiggle_extend(downs[i]));\n            }\n            if current < previous {\n                down = wiggle_accumulate(down, wiggle_extend(ups[i]));\n            }\n            i += 1;\n        }\n        ups = list_push(ups, up);\n        downs = list_push(downs, down);\n        best = wiggle_accumulate(wiggle_accumulate(best, up), down);\n        j += 1;\n    }\n    return new result<tuple<integer, bigint>, string>::Ok(best);\n}\n\npure funcra wiggle_extend(state: tuple<integer, bigint>) -> tuple<integer, bigint> {\n    if state[0] == 0 {\n        return (2, bigint_from_integer(1));\n    }\n    return (state[0] + 1, state[1]);\n}\n\npure funcra wiggle_accumulate(\n    best: tuple<integer, bigint>, next: tuple<integer, bigint>\n) -> tuple<integer, bigint> {\n    if next[0] > best[0] { return next; }\n    if next[0] == best[0] { return (best[0], best[1] + next[1]); }\n    return best;\n}\n",
+  "explanation": "For every ending index keep the best length and its number of witnesses separately for last-up and last-down. A strict rising edge may only extend a decreasing witness, and a strict falling edge only extends a rising witness. If the required opposite-direction state is absent, start from the single predecessor. Equal lengths add counts because predecessor choices are disjoint. Count singletons once globally, not in both signs. No direct difference between input values is needed.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/core_collections.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/tuples.srp"
+    ],
+    "oracle": "tools/check_wiggle_summary.py:oracle"
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "empty",
+      "arguments": {
+        "values": []
+      },
+      "harness": "bind answer = wiggle_summary([list: <integer>]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "singleton",
+      "arguments": {
+        "values": [
+          "-5"
+        ]
+      },
+      "harness": "bind answer = wiggle_summary([list: -5]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "all_equal",
+      "arguments": {
+        "values": [
+          "4",
+          "4",
+          "4",
+          "4"
+        ]
+      },
+      "harness": "bind answer = wiggle_summary([list: 4, 4, 4, 4]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 4\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "increasing",
+      "arguments": {
+        "values": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ]
+      },
+      "harness": "bind answer = wiggle_summary([list: 1, 2, 3, 4]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 6\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "decreasing",
+      "arguments": {
+        "values": [
+          "5",
+          "3",
+          "1",
+          "-1"
+        ]
+      },
+      "harness": "bind answer = wiggle_summary([list: 5, 3, 1, -1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 6\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "strict_extrema",
+      "arguments": {
+        "values": [
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind answer = wiggle_summary([list: (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 4 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "two_equal",
+      "arguments": {
+        "values": [
+          "1",
+          "1"
+        ]
+      },
+      "harness": "bind answer = wiggle_summary([list: 1, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "two_rising",
+      "arguments": {
+        "values": [
+          "-2",
+          "1"
+        ]
+      },
+      "harness": "bind answer = wiggle_summary([list: -2, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "two_falling",
+      "arguments": {
+        "values": [
+          "1",
+          "-2"
+        ]
+      },
+      "harness": "bind answer = wiggle_summary([list: 1, -2]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "middle_duplicate",
+      "arguments": {
+        "values": [
+          "3",
+          "1",
+          "2",
+          "2",
+          "0"
+        ]
+      },
+      "harness": "bind answer = wiggle_summary([list: 3, 1, 2, 2, 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 4 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "no_plateau_steps",
+      "arguments": {
+        "values": [
+          "0",
+          "0",
+          "1",
+          "1",
+          "0",
+          "0"
+        ]
+      },
+      "harness": "bind answer = wiggle_summary([list: 0, 0, 1, 1, 0, 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 3 8\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "both_final_directions",
+      "arguments": {
+        "values": [
+          "1",
+          "3",
+          "2",
+          "2",
+          "3",
+          "1"
+        ]
+      },
+      "harness": "bind answer = wiggle_summary([list: 1, 3, 2, 2, 3, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 5 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "opposite_entry_ties",
+      "arguments": {
+        "values": [
+          "4",
+          "1",
+          "3",
+          "2",
+          "4",
+          "2",
+          "4"
+        ]
+      },
+      "harness": "bind answer = wiggle_summary([list: 4, 1, 3, 2, 4, 2, 4]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 7 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "sign_reversal",
+      "arguments": {
+        "values": [
+          "-3",
+          "2",
+          "-1",
+          "0",
+          "-2",
+          "1"
+        ]
+      },
+      "harness": "bind answer = wiggle_summary([list: -3, 2, -1, 0, -2, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 6 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "extremal_plateau",
+      "arguments": {
+        "values": [
+          "9223372036854775807",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind answer = wiggle_summary([list: 9223372036854775807, 9223372036854775807, (-9223372036854775807 - 1), (-9223372036854775807 - 1), 9223372036854775807, 9223372036854775807]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 3 8\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_not_sentinel",
+      "arguments": {
+        "values": [
+          "0",
+          "2",
+          "0",
+          "-1",
+          "0"
+        ]
+      },
+      "harness": "bind answer = wiggle_summary([list: 0, 2, 0, -1, 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 4 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "nonadjacent_best",
+      "arguments": {
+        "values": [
+          "4",
+          "1",
+          "1",
+          "2",
+          "3",
+          "-2",
+          "-2",
+          "0"
+        ]
+      },
+      "harness": "bind answer = wiggle_summary([list: 4, 1, 1, 2, 3, -2, -2, 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 5 10\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "alternate_groups",
+      "arguments": {
+        "alternating_runs": {
+          "first": "-2",
+          "second": "7",
+          "lengths": [
+            2,
+            1,
+            3,
+            2,
+            4,
+            1,
+            3
+          ]
+        }
+      },
+      "harness": "bind answer = wiggle_summary([list: -2, -2, 7, -2, -2, -2, 7, 7, -2, -2, -2, -2, 7, -2, -2, -2]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 7 144\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "bigint_ways",
+      "arguments": {
+        "alternating_runs": {
+          "first": "-1",
+          "second": "1",
+          "lengths": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        }
+      },
+      "harness": "bind answer = wiggle_summary([list: -1, -1, -1, 1, 1, 1, -1, -1, -1, 1, 1, 1, -1, -1, -1, 1, 1, 1, -1, -1, -1, 1, 1, 1, -1, -1, -1, 1, 1, 1, -1, -1, -1, 1, 1, 1, -1, -1, -1, 1, 1, 1, -1, -1, -1, 1, 1, 1, -1, -1, -1, 1, 1, 1, -1, -1, -1, 1, 1, 1, -1, -1, -1, 1, 1, 1, -1, -1, -1, 1, 1, 1, -1, -1, -1, 1, 1, 1, -1, -1, -1, 1, 1, 1, -1, -1, -1, 1, 1, 1, -1, -1, -1, 1, 1, 1, -1, -1, -1, 1, 1, 1, -1, -1, -1, 1, 1, 1, -1, -1, -1, 1, 1, 1, -1, -1, -1, 1, 1, 1, -1, -1, -1, 1, 1, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 42 109418989131512359209\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "at_limit_bigint",
+      "arguments": {
+        "alternating_runs": {
+          "first": "-5",
+          "second": "2",
+          "lengths": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            2
+          ]
+        }
+      },
+      "harness": "bind answer = wiggle_summary([list: -5, -5, -5, 2, 2, 2, -5, -5, -5, 2, 2, 2, -5, -5, -5, 2, 2, 2, -5, -5, -5, 2, 2, 2, -5, -5, -5, 2, 2, 2, -5, -5, -5, 2, 2, 2, -5, -5, -5, 2, 2, 2, -5, -5, -5, 2, 2, 2, -5, -5, -5, 2, 2, 2, -5, -5, -5, 2, 2, 2, -5, -5, -5, 2, 2, 2, -5, -5, -5, 2, 2, 2, -5, -5, -5, 2, 2, 2, -5, -5, -5, 2, 2, 2, -5, -5, -5, 2, 2, 2, -5, -5, -5, 2, 2, 2, -5, -5, -5, 2, 2, 2, -5, -5, -5, 2, 2, 2, -5, -5, -5, 2, 2, 2, -5, -5, -5, 2, 2, 2, -5, -5, -5, 2, 2, 2, -5, -5]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 43 218837978263024718418\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "above_limit",
+      "arguments": {
+        "alternating_runs": {
+          "first": "0",
+          "second": "1",
+          "lengths": [
+            128,
+            1
+          ]
+        }
+      },
+      "harness": "bind answer = wiggle_summary([list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(pair) { print(\"ok\", pair[0], pair[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error input_limit\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "sign-directed sequence dynamic programming",
+      "disjoint witness counting",
+      "exact bigint accumulation",
+      "strict comparison at signed limits"
+    ],
+    "invariant": "A state records exactly the longest valid indexed subsequences ending at its index whose last step has that state's sign; absent states have length and ways zero.",
+    "approach": "Build two states per last index by scanning earlier indices and extending only the opposite sign. Merge tied witnesses additively and aggregate over last indices and signs.",
+    "pitfalls": [
+      "Equal values cannot make a strict step.",
+      "A singleton has no last sign, so counting it in both states duplicates it.",
+      "The number of witnesses can exceed signed 64-bit range despite small input."
+    ],
+    "boundary_reason": "Forty-two alternating groups of three equal values create exactly 3^42 optimal index subsequences.",
+    "usage": "Summarize alternating up/down patterns without conflating equal-valued samples at distinct indices."
+  }
+}
