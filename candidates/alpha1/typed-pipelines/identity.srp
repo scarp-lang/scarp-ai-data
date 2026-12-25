@@ -1,0 +1,7 @@
+pub record Badge { id: integer, label: string }
+
+pub pure funcra admit(id: integer, label: string) -> result<record Badge, string> {
+    if id <= 0 { return new result<record Badge, string>::Err("id"); }
+    if text_len(label) == 0 { return new result<record Badge, string>::Err("label"); }
+    return new result<record Badge, string>::Ok(new Badge { id: id, label: label });
+}

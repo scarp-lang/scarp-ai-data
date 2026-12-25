@@ -1,0 +1,13 @@
+// Bit 4*r+c encodes the occupied cell (r,c), in row-major order.
+pure funcra rect_valid(mask: integer) -> boolean {
+    return mask >= 0 and mask < 65536;
+}
+pure funcra rect_row(mask: integer, r: integer) -> integer {
+    return (mask >> (4*r)) & 15;
+}
+pure funcra rect_columns(left: integer, right: integer) -> integer {
+    return ((1 << (right-left+1)) - 1) << left;
+}
+pure funcra rect_has(bits: integer, required: integer) -> boolean {
+    return (bits & required) == required;
+}

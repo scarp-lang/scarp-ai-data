@@ -1,0 +1,10 @@
+pure funcra gregorian_shift(year: integer, month: integer, day: integer, offset: integer) -> option<tuple<integer, integer, integer>> {
+    if not valid_gregorian_date(year, month, day) {
+        return new option<tuple<integer, integer, integer>>::None();
+    }
+    bind serial = date_to_serial(year, month, day);
+    if offset < 1 - serial or offset > 3652059 - serial {
+        return new option<tuple<integer, integer, integer>>::None();
+    }
+    return new option<tuple<integer, integer, integer>>::Some(serial_to_date(serial + offset));
+}

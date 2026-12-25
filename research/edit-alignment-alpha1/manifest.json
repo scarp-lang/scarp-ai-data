@@ -1,0 +1,345 @@
+{
+  "format": "scarp-research-edit-alignment/v1",
+  "intended_use": "curated_training_candidate",
+  "validation": {
+    "status": "pending"
+  },
+  "license_status": "pending_review",
+  "compiler": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+  "syntax_references": [
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/loops.srp",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/docs/fixed-arrays.md"
+  ],
+  "tasks": {
+    "distance": {
+      "contract": "Return the minimum weighted edit cost.",
+      "invariant": "Diagonals match for zero or pay substitution. A deletion and insertion may cost less than substitution.",
+      "cases": [
+        [
+          "both_empty",
+          [
+            0,
+            0,
+            0
+          ],
+          "some 0"
+        ],
+        [
+          "costly_deletion",
+          [
+            1,
+            0,
+            1
+          ],
+          "some 2"
+        ],
+        [
+          "reverse_is_cheaper",
+          [
+            0,
+            1,
+            1
+          ],
+          "some 1"
+        ],
+        [
+          "free_deletion",
+          [
+            39,
+            0,
+            3
+          ],
+          "some 0"
+        ],
+        [
+          "single_mismatch",
+          [
+            1,
+            2,
+            0
+          ],
+          "some 1"
+        ],
+        [
+          "two_mismatches",
+          [
+            4,
+            8,
+            2
+          ],
+          "some 2"
+        ],
+        [
+          "long_exact",
+          [
+            39,
+            39,
+            2
+          ],
+          "some 0"
+        ],
+        [
+          "bad_word",
+          [
+            40,
+            1,
+            2
+          ],
+          "none"
+        ],
+        [
+          "bad_profile",
+          [
+            0,
+            0,
+            4
+          ],
+          "none"
+        ]
+      ]
+    },
+    "count": {
+      "contract": "Return the number of distinct minimum-cost edit scripts.",
+      "invariant": "At each state sum completion counts from every minimizing transition; the empty suffix contributes one script.",
+      "cases": [
+        [
+          "both_empty",
+          [
+            0,
+            0,
+            0
+          ],
+          "some 1"
+        ],
+        [
+          "three_way_tie",
+          [
+            1,
+            2,
+            1
+          ],
+          "some 3"
+        ],
+        [
+          "single_substitution",
+          [
+            1,
+            2,
+            0
+          ],
+          "some 1"
+        ],
+        [
+          "repeated_symbol",
+          [
+            4,
+            1,
+            3
+          ],
+          "some 2"
+        ],
+        [
+          "three_free_deletions",
+          [
+            39,
+            0,
+            3
+          ],
+          "some 1"
+        ],
+        [
+          "long_three_way_ties",
+          [
+            13,
+            39,
+            1
+          ],
+          "some 63"
+        ],
+        [
+          "asymmetric_profile",
+          [
+            16,
+            9,
+            2
+          ],
+          "some 1"
+        ],
+        [
+          "bad_word",
+          [
+            0,
+            -1,
+            0
+          ],
+          "none"
+        ]
+      ]
+    },
+    "unrank": {
+      "contract": "Return the base-4 code for a zero-based lexicographically ranked optimal script.",
+      "invariant": "Diagonal, delete, and insert branches have ranks in that order and contiguous blocks sized by optimal suffix counts.",
+      "cases": [
+        [
+          "first_tied",
+          [
+            1,
+            2,
+            1,
+            0
+          ],
+          "some 1"
+        ],
+        [
+          "second_tied",
+          [
+            1,
+            2,
+            1,
+            1
+          ],
+          "some 11"
+        ],
+        [
+          "last_tied",
+          [
+            1,
+            2,
+            1,
+            2
+          ],
+          "some 14"
+        ],
+        [
+          "past_last",
+          [
+            1,
+            2,
+            1,
+            3
+          ],
+          "none"
+        ],
+        [
+          "empty_script",
+          [
+            0,
+            0,
+            3,
+            0
+          ],
+          "some 0"
+        ],
+        [
+          "negative_rank",
+          [
+            4,
+            1,
+            3,
+            -1
+          ],
+          "none"
+        ],
+        [
+          "long_with_ties",
+          [
+            13,
+            39,
+            1,
+            6
+          ],
+          "some 443"
+        ],
+        [
+          "bad_profile",
+          [
+            4,
+            0,
+            -1,
+            0
+          ],
+          "none"
+        ]
+      ]
+    },
+    "sensitivity": {
+      "contract": "Return the extra optimal cost when mismatch diagonals are forbidden.",
+      "invariant": "The restriction preserves exact matches, and insertion/deletion always provide an alternative.",
+      "cases": [
+        [
+          "single_mismatch",
+          [
+            1,
+            2,
+            0
+          ],
+          "some 1"
+        ],
+        [
+          "two_mismatches",
+          [
+            4,
+            8,
+            0
+          ],
+          "some 2"
+        ],
+        [
+          "already_tied",
+          [
+            1,
+            2,
+            1
+          ],
+          "some 0"
+        ],
+        [
+          "no_edits",
+          [
+            13,
+            13,
+            3
+          ],
+          "some 0"
+        ],
+        [
+          "one_empty",
+          [
+            0,
+            39,
+            2
+          ],
+          "some 0"
+        ],
+        [
+          "three_mismatches",
+          [
+            13,
+            39,
+            2
+          ],
+          "some 6"
+        ],
+        [
+          "replacement_never_best",
+          [
+            13,
+            39,
+            3
+          ],
+          "some 0"
+        ],
+        [
+          "bad_word",
+          [
+            40,
+            0,
+            0
+          ],
+          "none"
+        ]
+      ]
+    }
+  }
+}

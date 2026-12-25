@@ -1,0 +1,322 @@
+{
+  "format": "scarp-research-stable-preferences/v1",
+  "intended_use": "curated_training_candidate",
+  "validation": {
+    "status": "pending"
+  },
+  "license_status": "pending_review",
+  "compiler": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+  "syntax_references": [
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/loops.srp",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/docs/fixed-arrays.md"
+  ],
+  "tasks": {
+    "left": {
+      "contract": "Return the left-optimal stable bijection.",
+      "invariant": "A receiver switches only to a strictly preferred proposer; each proposal consumes one new choice.",
+      "cases": [
+        [
+          "default",
+          [
+            0,
+            0
+          ],
+          "some 5"
+        ],
+        [
+          "distinct_optima",
+          [
+            1,
+            76
+          ],
+          "some 21"
+        ],
+        [
+          "left_three_cycle",
+          [
+            0,
+            4
+          ],
+          "some 15"
+        ],
+        [
+          "max_count",
+          [
+            5,
+            97
+          ],
+          "some 21"
+        ],
+        [
+          "reverse_only",
+          [
+            0,
+            16
+          ],
+          "some 21"
+        ],
+        [
+          "inverted_preferences",
+          [
+            215,
+            0
+          ],
+          "some 21"
+        ],
+        [
+          "bad_left",
+          [
+            216,
+            0
+          ],
+          "none"
+        ],
+        [
+          "bad_right",
+          [
+            0,
+            -1
+          ],
+          "none"
+        ]
+      ]
+    },
+    "right": {
+      "contract": "Return the right-optimal stable bijection in left-to-right orientation.",
+      "invariant": "Run proposals in the opposite orientation, then invert the resulting bijection.",
+      "cases": [
+        [
+          "default",
+          [
+            0,
+            0
+          ],
+          "some 5"
+        ],
+        [
+          "distinct_optima",
+          [
+            1,
+            76
+          ],
+          "some 15"
+        ],
+        [
+          "right_three_cycle",
+          [
+            0,
+            4
+          ],
+          "some 15"
+        ],
+        [
+          "max_count",
+          [
+            5,
+            97
+          ],
+          "some 7"
+        ],
+        [
+          "reverse_only",
+          [
+            0,
+            16
+          ],
+          "some 21"
+        ],
+        [
+          "mixed_endpoints",
+          [
+            215,
+            1
+          ],
+          "some 21"
+        ],
+        [
+          "bad_left",
+          [
+            -1,
+            0
+          ],
+          "none"
+        ],
+        [
+          "bad_right",
+          [
+            0,
+            216
+          ],
+          "none"
+        ]
+      ]
+    },
+    "audit": {
+      "contract": "Return a nine-bit mask of blocking pairs for a proposed complete bijection.",
+      "invariant": "Bit 3i+j is set exactly when each member of pair (i,j) strictly prefers the other to their assigned partner.",
+      "cases": [
+        [
+          "one_sided_interest",
+          [
+            0,
+            0,
+            5
+          ],
+          "some 0"
+        ],
+        [
+          "asymmetric_blocker_mask",
+          [
+            0,
+            0,
+            15
+          ],
+          "some 9"
+        ],
+        [
+          "reverse_instability",
+          [
+            0,
+            0,
+            21
+          ],
+          "some 11"
+        ],
+        [
+          "reverse_stability",
+          [
+            0,
+            16,
+            21
+          ],
+          "some 0"
+        ],
+        [
+          "distinct_optimal_left",
+          [
+            1,
+            76,
+            21
+          ],
+          "some 0"
+        ],
+        [
+          "distinct_optimal_right",
+          [
+            1,
+            76,
+            15
+          ],
+          "some 0"
+        ],
+        [
+          "other_candidate",
+          [
+            1,
+            76,
+            5
+          ],
+          "some 64"
+        ],
+        [
+          "repeated_partner",
+          [
+            1,
+            76,
+            0
+          ],
+          "none"
+        ],
+        [
+          "bad_assignment",
+          [
+            1,
+            76,
+            27
+          ],
+          "none"
+        ],
+        [
+          "bad_preferences",
+          [
+            216,
+            1,
+            5
+          ],
+          "none"
+        ]
+      ]
+    },
+    "count": {
+      "contract": "Return the number of complete stable bijections.",
+      "invariant": "Count each of the six bijections with a zero blocking mask; every valid profile has at least one.",
+      "cases": [
+        [
+          "unique",
+          [
+            0,
+            0
+          ],
+          "some 1"
+        ],
+        [
+          "last_is_stable",
+          [
+            0,
+            16
+          ],
+          "some 1"
+        ],
+        [
+          "two_stable",
+          [
+            1,
+            76
+          ],
+          "some 2"
+        ],
+        [
+          "three_stable",
+          [
+            5,
+            97
+          ],
+          "some 3"
+        ],
+        [
+          "symmetric_extreme",
+          [
+            215,
+            215
+          ],
+          "some 1"
+        ],
+        [
+          "mixed_profile",
+          [
+            86,
+            149
+          ],
+          "some 1"
+        ],
+        [
+          "bad_left",
+          [
+            216,
+            0
+          ],
+          "none"
+        ],
+        [
+          "bad_right",
+          [
+            0,
+            -1
+          ],
+          "none"
+        ]
+      ]
+    }
+  }
+}

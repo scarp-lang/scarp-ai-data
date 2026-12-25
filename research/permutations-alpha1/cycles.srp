@@ -1,0 +1,18 @@
+pure funcra permutation_cycles(xs: array<integer, 4>) -> option<integer> {
+    if not valid_permutation(xs) { return new option<integer>::None(); }
+    var visited = [array: false, false, false, false];
+    var cycles = 0;
+    var start = 0;
+    while start < 4 {
+        if not visited[start] {
+            cycles += 1;
+            var current = start;
+            while not visited[current] {
+                visited = array_set(visited, current, true);
+                current = xs[current];
+            }
+        }
+        start += 1;
+    }
+    return new option<integer>::Some(cycles);
+}

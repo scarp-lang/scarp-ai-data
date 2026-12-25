@@ -1,0 +1,33 @@
+pub funcra receipt() -> unit {
+    bind mode = read_line_or("stop");
+    print("mode", mode);
+    eprint("receipt");
+    if mode == "stop" or mode == "" { return; }
+
+    if mode == "probe" and read_line() == "go" {
+        bind answer = read_line();
+        show("probe", answer);
+        return;
+    }
+
+    if mode == "pair" {
+        bind answer = read_line_or(read_line());
+        show("pair", answer);
+        return;
+    }
+
+    if mode == "single" {
+        bind answer = read_line_or("default");
+        show("single", answer);
+        return;
+    }
+
+    print("ignored");
+}
+
+funcra show(kind: string, text: string) -> unit {
+    print(kind, text_len(text), text_bytes(text));
+    write("[");
+    write(text);
+    print("]");
+}

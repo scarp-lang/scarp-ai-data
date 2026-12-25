@@ -1,0 +1,10 @@
+pure funcra binary_kernel(matrix: integer) -> option<integer> {
+    if not valid_matrix(matrix) { return new option<integer>::None(); }
+    var bits = 0;
+    var x = 0;
+    while x < 8 {
+        if apply(matrix, x) == 0 { bits |= 1 << x; }
+        x += 1;
+    }
+    return new option<integer>::Some(bits);
+}

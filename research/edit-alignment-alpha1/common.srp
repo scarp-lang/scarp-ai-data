@@ -1,0 +1,75 @@
+pure funcra edit_valid(a: integer, b: integer, profile: integer) -> boolean {
+    return a >= 0 and a < 40 and b >= 0 and b < 40 and profile >= 0 and profile < 4;
+}
+
+pure funcra edit_length(word: integer) -> integer {
+    if word < 1 { return 0; }
+    if word < 4 { return 1; }
+    if word < 13 { return 2; }
+    return 3;
+}
+
+pure funcra edit_symbol(word: integer, length: integer, index: integer) -> integer {
+    var digits = word - 13;
+    if length == 1 { digits = word - 1; }
+    if length == 2 { digits = word - 4; }
+    var remaining = length - 1 - index;
+    while remaining > 0 { digits /= 3; remaining -= 1; }
+    return digits % 3;
+}
+
+pure funcra edit_delete(profile: integer) -> integer {
+    if profile == 1 { return 2; }
+    if profile == 3 { return 0; }
+    return 1;
+}
+
+pure funcra edit_insert(profile: integer) -> integer {
+    if profile == 2 { return 2; }
+    return 1;
+}
+
+pure funcra edit_diagonal(a: integer, na: integer, i: integer, b: integer, nb: integer, j: integer, profile: integer, without_substitution: boolean) -> integer {
+    if edit_symbol(a, na, i) == edit_symbol(b, nb, j) { return 0; }
+    if without_substitution { return 100; }
+    if profile == 1 or profile == 3 { return 3; }
+    return 1;
+}
+
+pure funcra edit_table(a: integer, b: integer, profile: integer, without_substitution: boolean) -> tuple<array<integer, 16>, array<integer, 16>> {
+    bind na = edit_length(a);
+    bind nb = edit_length(b);
+    bind deletion = edit_delete(profile);
+    bind insertion = edit_insert(profile);
+    var best = [array: 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+    var ways = [array: 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+    var i = na;
+    while i >= 0 {
+        var j = nb;
+        while j >= 0 {
+            bind cell = i * 4 + j;
+            var cost = 100;
+            var count = 0;
+            if i == na and j == nb { cost = 0; count = 1; }
+            if i < na {
+                cost = deletion + best[cell + 4];
+                count = ways[cell + 4];
+            }
+            if j < nb {
+                bind trial = insertion + best[cell + 1];
+                if trial < cost { cost = trial; count = 0; }
+                if trial == cost { count += ways[cell + 1]; }
+            }
+            if i < na and j < nb {
+                bind trial = edit_diagonal(a, na, i, b, nb, j, profile, without_substitution) + best[cell + 5];
+                if trial < cost { cost = trial; count = 0; }
+                if trial == cost { count += ways[cell + 5]; }
+            }
+            best = array_set(best, cell, cost);
+            ways = array_set(ways, cell, count);
+            j -= 1;
+        }
+        i -= 1;
+    }
+    return (best, ways);
+}

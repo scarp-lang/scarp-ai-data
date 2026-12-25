@@ -1,0 +1,288 @@
+{
+  "format": "scarp-research-gf5-polynomials/v1",
+  "intended_use": "curated_training_candidate",
+  "validation": {
+    "status": "pending"
+  },
+  "license_status": "pending_review",
+  "compiler": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+  "syntax_references": [
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/loops.srp",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/docs/fixed-arrays.md"
+  ],
+  "tasks": {
+    "division": {
+      "contract": "Return quotient and remainder in GF(5) for canonical degree-at-most-three words; reject a zero divisor.",
+      "invariant": "Every leading cancellation strictly lowers the remaining degree; reconstruct a = bq + r.",
+      "cases": [
+        [
+          "nonmonic_divisor",
+          [
+            287,
+            12
+          ],
+          "some 39 4"
+        ],
+        [
+          "several_quotient_terms",
+          [
+            90,
+            7
+          ],
+          "some 17 1"
+        ],
+        [
+          "zero_divisor",
+          [
+            4,
+            0
+          ],
+          "none"
+        ],
+        [
+          "unit_divisor",
+          [
+            624,
+            4
+          ],
+          "some 156 0"
+        ],
+        [
+          "smaller_dividend",
+          [
+            3,
+            6
+          ],
+          "some 0 3"
+        ],
+        [
+          "exact_same",
+          [
+            45,
+            45
+          ],
+          "some 1 0"
+        ],
+        [
+          "invalid_word",
+          [
+            625,
+            1
+          ],
+          "none"
+        ],
+        [
+          "zero_dividend",
+          [
+            0,
+            126
+          ],
+          "some 0 0"
+        ]
+      ]
+    },
+    "gcd": {
+      "contract": "Return monic polynomial GCD; gcd(0,0) is zero.",
+      "invariant": "Euclidean remainder preserves the common divisors, and normalization selects the unique monic associate.",
+      "cases": [
+        [
+          "same_nonmonic",
+          [
+            12,
+            12
+          ],
+          "some 6"
+        ],
+        [
+          "zero_rhs",
+          [
+            287,
+            0
+          ],
+          "some 206"
+        ],
+        [
+          "zero_pair",
+          [
+            0,
+            0
+          ],
+          "some 0"
+        ],
+        [
+          "share_x",
+          [
+            50,
+            5
+          ],
+          "some 5"
+        ],
+        [
+          "co_prime",
+          [
+            287,
+            12
+          ],
+          "some 1"
+        ],
+        [
+          "constant_rhs",
+          [
+            624,
+            2
+          ],
+          "some 1"
+        ],
+        [
+          "first_zero",
+          [
+            0,
+            96
+          ],
+          "some 42"
+        ],
+        [
+          "invalid_word",
+          [
+            0,
+            -1
+          ],
+          "none"
+        ]
+      ]
+    },
+    "roots": {
+      "contract": "Return two five-bit sets of field roots and roots with multiplicity at least two; every point is repeated for the zero polynomial.",
+      "invariant": "Evaluate f and its formal derivative in GF(5); derivative is tested only at actual roots.",
+      "cases": [
+        [
+          "root_four",
+          [
+            6
+          ],
+          "some 16 0"
+        ],
+        [
+          "mix_simple_repeated",
+          [
+            153
+          ],
+          "some 6 2"
+        ],
+        [
+          "identically_zero",
+          [
+            0
+          ],
+          "some 31 31"
+        ],
+        [
+          "unit",
+          [
+            1
+          ],
+          "some 0 0"
+        ],
+        [
+          "root_zero",
+          [
+            155
+          ],
+          "some 1 0"
+        ],
+        [
+          "root_one",
+          [
+            181
+          ],
+          "some 2 0"
+        ],
+        [
+          "nonzero_cubic",
+          [
+            445
+          ],
+          "some 21 0"
+        ],
+        [
+          "invalid_word",
+          [
+            625
+          ],
+          "none"
+        ]
+      ]
+    },
+    "inverse": {
+      "contract": "Find the unique degree-bounded inverse residue modulo a nonconstant polynomial when it exists.",
+      "invariant": "The extended Euclidean coefficient of the first operand is maintained modulo the modulus and normalized by the final constant GCD.",
+      "cases": [
+        [
+          "constant_nonunit_scalar",
+          [
+            2,
+            5
+          ],
+          "some 3"
+        ],
+        [
+          "negative_bezout_coefficient",
+          [
+            13,
+            31
+          ],
+          "some 23"
+        ],
+        [
+          "zero_residue",
+          [
+            5,
+            5
+          ],
+          "none"
+        ],
+        [
+          "nonmonic_modulus",
+          [
+            42,
+            327
+          ],
+          "some 6"
+        ],
+        [
+          "nonconstant_gcd",
+          [
+            20,
+            5
+          ],
+          "none"
+        ],
+        [
+          "zero_input",
+          [
+            0,
+            26
+          ],
+          "none"
+        ],
+        [
+          "constant_modulus",
+          [
+            5,
+            3
+          ],
+          "none"
+        ],
+        [
+          "invalid_word",
+          [
+            625,
+            5
+          ],
+          "none"
+        ]
+      ]
+    }
+  }
+}

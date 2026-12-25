@@ -1,0 +1,39 @@
+pure funcra is_nibble(value: integer) -> boolean {
+    return value >= 0 and value < 16;
+}
+
+pure funcra is_octet(value: integer) -> boolean {
+    return value >= 0 and value < 256;
+}
+
+pure funcra bit(value: integer, position: integer) -> integer {
+    return (value >> position) & 1;
+}
+
+pure funcra parity(value: integer) -> integer {
+    var result = value ^ (value >> 4);
+    result ^= result >> 2;
+    result ^= result >> 1;
+    return result & 1;
+}
+
+pure funcra syndrome(word: integer) -> integer {
+    var result = 0;
+    var i = 0;
+    while i < 7 {
+        if bit(word, i) != 0 { result ^= i + 1; }
+        i += 1;
+    }
+    return result;
+}
+
+pure funcra payload(word: integer) -> integer {
+    return bit(word, 2) | (bit(word, 4) << 1) | (bit(word, 5) << 2) | (bit(word, 6) << 3);
+}
+
+pure funcra codeword(data: integer) -> integer {
+    bind carrier = (bit(data, 0) << 2) | (bit(data, 1) << 4) | (bit(data, 2) << 5) | (bit(data, 3) << 6);
+    bind check = syndrome(carrier);
+    bind ordinary = carrier | bit(check, 0) | (bit(check, 1) << 1) | (bit(check, 2) << 3);
+    return ordinary | (parity(ordinary) << 7);
+}

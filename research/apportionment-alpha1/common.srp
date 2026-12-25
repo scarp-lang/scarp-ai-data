@@ -1,0 +1,50 @@
+pure funcra claim_total(votes: array<integer, 4>) -> integer {
+    var total = 0;
+    var i = 0;
+    while i < 4 {
+        bind v = votes[i];
+        if v < 0 or v > 1000 { return -1; }
+        total += v;
+        i += 1;
+    }
+    return total;
+}
+
+pure funcra valid_house(house: integer) -> boolean {
+    return house >= 0 and house <= 24;
+}
+
+pure funcra priority_divisor(allocated: integer, method: integer) -> integer {
+    if method == 0 { return allocated + 1; }
+    return 2 * allocated + 1;
+}
+
+// A priority combines an exact rational quotient and the party index, with
+// the lower index earlier on a tie. Inputs are already bounded.
+pure funcra priority_ahead(
+    votes: array<integer, 4>, left: integer, left_divisor: integer,
+    right: integer, right_divisor: integer
+) -> boolean {
+    bind first = votes[left] * right_divisor;
+    bind second = votes[right] * left_divisor;
+    return first > second or (first == second and left < right);
+}
+
+pure funcra allocate_divisor(votes: array<integer, 4>, house: integer, method: integer) -> array<integer, 4> {
+    var assigned = [array: 0,0,0,0];
+    var seat = 0;
+    while seat < house {
+        var party = 1;
+        var winner = 0;
+        while party < 4 {
+            if priority_ahead(votes, party, priority_divisor(assigned[party], method),
+                winner, priority_divisor(assigned[winner], method)) {
+                winner = party;
+            }
+            party += 1;
+        }
+        assigned = array_set(assigned, winner, assigned[winner] + 1);
+        seat += 1;
+    }
+    return assigned;
+}

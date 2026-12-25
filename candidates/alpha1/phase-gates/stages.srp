@@ -1,0 +1,18 @@
+pub pure funcra ratio(allowed: boolean, divisor: integer) -> integer
+    needs allowed;
+{
+    return 24 / divisor;
+}
+
+pub pure funcra lookup(enabled: boolean, offset: integer) -> integer {
+    if enabled {
+        bind shelves = [array: 2, 5, 11];
+        return shelves[offset];
+    }
+    return -9;
+}
+
+pub funcra selected_input(enabled: boolean) -> string {
+    if enabled { return read_line(); }
+    return "not selected";
+}

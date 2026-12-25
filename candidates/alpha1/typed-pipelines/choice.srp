@@ -1,0 +1,14 @@
+pub pure funcra choose<T>(fresh: option<T>, cached: option<T>, cache_allowed: boolean) -> tuple<string, option<T>> {
+    match on fresh {
+        case Some(value) { return ("fresh", new option<T>::Some(value)); }
+        case None {
+            if cache_allowed {
+                match on cached {
+                    case Some(value) { return ("cached", new option<T>::Some(value)); }
+                    case None {}
+                }
+            }
+            return ("missing", new option<T>::None());
+        }
+    }
+}

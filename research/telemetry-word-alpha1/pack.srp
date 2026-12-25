@@ -1,0 +1,11 @@
+pure funcra telemetry_pack(channel: integer, quality: integer, delta: integer, sequence: integer) -> option<u32> {
+    if channel < 0 or channel > 1023 or quality < 0 or quality > 3 or
+        not delta_ok(delta) or sequence < 0 or sequence > 255 {
+        return new option<u32>::None();
+    }
+    bind encoded = (to_u32(channel) << 22) |
+                   (to_u32(quality) << 20) |
+                   (delta_word(delta) << 8) |
+                   to_u32(sequence);
+    return new option<u32>::Some(encoded);
+}

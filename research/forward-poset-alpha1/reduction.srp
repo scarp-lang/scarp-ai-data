@@ -1,0 +1,25 @@
+pure funcra poset_reduction(graph: integer) -> option<tuple<integer, integer>> {
+    if not graph_in_domain(graph) { return new option<tuple<integer, integer>>::None(); }
+    var ancestors = [array: 0,0,0,0,0];
+    var reduced = 0;
+    var closure = 0;
+    var target = 1;
+    while target < 5 {
+        bind direct = predecessors(graph, target);
+        var implied = 0;
+        var vertex = 0;
+        while vertex < target {
+            if (direct & (1 << vertex)) != 0 {
+                implied |= ancestors[vertex];
+            }
+            vertex += 1;
+        }
+        bind reachable = direct | implied;
+        ancestors = array_set(ancestors, target, reachable);
+        bind offset = target * (target - 1) / 2;
+        reduced |= (direct & ~implied) << offset;
+        closure |= reachable << offset;
+        target += 1;
+    }
+    return new option<tuple<integer, integer>>::Some((reduced, closure));
+}

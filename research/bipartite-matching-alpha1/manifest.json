@@ -1,0 +1,66 @@
+{
+  "format": "scarp-research-bipartite-matching/v1",
+  "intended_use": "curated_training_candidate",
+  "validation": {"status": "pending"},
+  "license_status": "pending_review",
+  "compiler": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+  "syntax_references": [
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/docs/fixed-arrays.md",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/docs/fixed-width-integers.md",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs"
+  ],
+  "tasks": {
+    "size": {
+      "contract": "Given a valid nonnegative nine-bit graph, return the maximum number of disjoint left-right edges. Return None for invalid graph encoding.",
+      "invariant": "An unassigned left vertex may be skipped; a right vertex already used by an earlier match cannot be reused.",
+      "cases": [
+        ["complete", [511], "some 3"],
+        ["no_edges", [0], "some 0"],
+        ["all_share_one_right", [73], "some 1"],
+        ["first_row_empty", [264], "some 2"],
+        ["greedy_trap", [267], "some 3"],
+        ["negative_graph", [-1], "none"],
+        ["too_wide", [512], "none"]
+      ]
+    },
+    "canonical": {
+      "contract": "Return the lexicographically least maximum assignment under order right 0, 1, 2, then 3=unmatched. Return None for invalid graph encoding.",
+      "invariant": "Scan available rights in order, and take the earliest choice preserving the remaining maximum cardinality. Skipping a row is lexicographically last.",
+      "cases": [
+        ["complete", [511], "some 0 1 2"],
+        ["no_edges", [0], "some 3 3 3"],
+        ["all_share_one_right", [73], "some 0 3 3"],
+        ["first_row_empty", [264], "some 3 0 2"],
+        ["greedy_trap", [267], "some 1 0 2"],
+        ["late_row_unmatched", [19], "some 0 1 3"],
+        ["too_wide", [512], "none"]
+      ]
+    },
+    "perfect": {
+      "contract": "Return the exact number of perfect matchings; valid infeasible graphs return Some(0). Invalid graph encoding returns None.",
+      "invariant": "Sum only distinct assignments of all rows. A partial matching contributes nothing, even when maximum.",
+      "cases": [
+        ["complete", [511], "some 6"],
+        ["diagonal", [273], "some 1"],
+        ["trapped_but_feasible", [267], "some 1"],
+        ["many_edges_but_hall_deficit", [73], "some 0"],
+        ["no_edges", [0], "some 0"],
+        ["first_row_empty", [264], "some 0"],
+        ["too_wide", [512], "none"]
+      ]
+    },
+    "hall": {
+      "contract": "Return Ok(Some(left mask, right neighbor mask, positive deficit)) for maximum Hall deficiency. Among tied maximum deficits choose the lowest left mask. Return Ok(None) if a perfect matching exists, and Err(invalid) for malformed encoding.",
+      "invariant": "Deficit is the count of selected left vertices minus the count of distinct neighbors in their union, not degrees added with multiplicity.",
+      "cases": [
+        ["complete", [511], "adequate"],
+        ["no_edges", [0], "witness 7 0 3"],
+        ["all_share_one_right", [73], "witness 7 1 2"],
+        ["tie_between_positive_witnesses", [11], "witness 4 0 1"],
+        ["trapped_but_feasible", [267], "adequate"],
+        ["negative_graph", [-1], "error invalid"],
+        ["too_wide", [512], "error invalid"]
+      ]
+    }
+  }
+}

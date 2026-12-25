@@ -1,0 +1,62 @@
+// Slots 0..count are active. An active interval may be empty, never reversed.
+pure funcra sweep_valid(count: integer, starts: array<integer, 4>, ends: array<integer, 4>) -> boolean {
+    if count < 0 or count > 4 { return false; }
+    var slot = 0;
+    while slot < count {
+        if starts[slot] > ends[slot] { return false; }
+        slot += 1;
+    }
+    return true;
+}
+
+// Even codes end intervals; odd codes start them. End events precede starts
+// at equal coordinates, then input indices break ties in each kind.
+pure funcra sweep_time(code: integer, starts: array<integer, 4>, ends: array<integer, 4>) -> integer {
+    if code % 2 == 0 { return ends[code / 2]; }
+    return starts[code / 2];
+}
+
+pure funcra sweep_before(first: integer, second: integer, starts: array<integer, 4>, ends: array<integer, 4>) -> boolean {
+    bind left = sweep_time(first, starts, ends);
+    bind right = sweep_time(second, starts, ends);
+    if left != right { return left < right; }
+    if first % 2 != second % 2 { return first % 2 < second % 2; }
+    return first < second;
+}
+
+pure funcra sweep_events(count: integer, starts: array<integer, 4>, ends: array<integer, 4>) -> tuple<array<integer, 8>, integer> {
+    var codes = [array: 0,0,0,0,0,0,0,0];
+    var length = 0;
+    var code = 0;
+    while code < 2 * count {
+        bind slot = code / 2;
+        if starts[slot] < ends[slot] {
+            var index = length;
+            while index > 0 {
+                bind previous = codes[index - 1];
+                if not sweep_before(code, previous, starts, ends) { break; }
+                codes = array_set(codes, index, previous);
+                index -= 1;
+            }
+            codes = array_set(codes, index, code);
+            length += 1;
+        }
+        code += 1;
+    }
+    return (codes, length);
+}
+
+pure funcra sweep_delta(code: integer, packed: integer) -> integer {
+    bind weight = (packed >> (3 * (code / 2))) & 7;
+    if code % 2 == 0 { return -weight; }
+    return weight;
+}
+
+pure funcra sweep_add_measure(total: integer, begin: integer, finish: integer) -> option<integer> {
+    bind maximum = 9223372036854775807;
+    // Never subtract two coordinates when the exact length overflows.
+    if begin < 0 and finish > maximum + begin { return new option<integer>::None(); }
+    bind distance = finish - begin;
+    if distance > maximum - total { return new option<integer>::None(); }
+    return new option<integer>::Some(total + distance);
+}

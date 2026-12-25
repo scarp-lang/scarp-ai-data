@@ -1,0 +1,13 @@
+pure funcra gregorian_week(year: integer, month: integer, day: integer) -> option<tuple<integer, integer, integer>> {
+    if not valid_gregorian_date(year, month, day) {
+        return new option<tuple<integer, integer, integer>>::None();
+    }
+    bind serial = date_to_serial(year, month, day);
+    bind weekday = (serial - 1) % 7 + 1;
+    bind thursday = serial + 4 - weekday;
+    bind week_year = serial_to_date(thursday)[0];
+    bind january_four = before_year(week_year) + 4;
+    bind first_monday = january_four - (january_four - 1) % 7;
+    bind week = (serial - first_monday) / 7 + 1;
+    return new option<tuple<integer, integer, integer>>::Some((week_year, week, weekday));
+}

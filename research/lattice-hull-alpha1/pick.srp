@@ -1,0 +1,22 @@
+pure funcra geom_pick(mask: integer) -> option<tuple<integer, integer, integer>> {
+    if not mask_valid(mask) { return new option<tuple<integer, integer, integer>>::None(); }
+    bind polygon = hull(mask);
+    bind n = polygon[0];
+    bind points = polygon[1];
+    if n <= 1 { return new option<tuple<integer, integer, integer>>::Some((0, n, 0)); }
+    if n == 2 {
+        bind segment = lattice_gcd(px(points[0])-px(points[1]), py(points[0])-py(points[1]));
+        return new option<tuple<integer, integer, integer>>::Some((0, segment + 1, 0));
+    }
+    var area = 0;
+    var boundary = 0;
+    var i = 0;
+    while i < n {
+        bind a = points[i];
+        bind b = points[(i+1) % n];
+        area += px(a)*py(b) - py(a)*px(b);
+        boundary += lattice_gcd(px(b)-px(a), py(b)-py(a));
+        i += 1;
+    }
+    return new option<tuple<integer, integer, integer>>::Some((area, boundary, (area - boundary + 2) / 2));
+}

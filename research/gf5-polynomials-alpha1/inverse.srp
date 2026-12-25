@@ -1,0 +1,19 @@
+pure funcra gf5_inverse(a: integer, modulus: integer) -> option<integer> {
+    if not canonical(a) or not canonical(modulus) or modulus < 5 {
+        return new option<integer>::None();
+    }
+    var left = modulus;
+    var right = long_divide(a, modulus)[1];
+    var x = 0;
+    var y = 1;
+    while right != 0 {
+        bind division = long_divide(left, right);
+        bind next = add_scaled(x, mul_poly(division[0], y), -1);
+        left = right;
+        right = division[1];
+        x = y;
+        y = long_divide(next, modulus)[1];
+    }
+    if left < 1 or left > 4 { return new option<integer>::None(); }
+    return new option<integer>::Some(scale(x, inv_scalar(left)));
+}

@@ -1,0 +1,69 @@
+{
+  "format": "scarp-research-gregorian/v1",
+  "intended_use": "curated_training_candidate",
+  "validation": {"status": "pending"},
+  "license_status": "pending_review",
+  "compiler": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+  "syntax_references": [
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/docs/fixed-arrays.md",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/loops.srp",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs"
+  ],
+  "tasks": {
+    "ordinal": {
+      "contract": "Return the one-based serial day of a valid proleptic Gregorian date with year 1–9999; invalid date fields return None. Day 1 is 0001-01-01.",
+      "invariant": "Count leap days only in completed years, then count completed months of the current year and include the given day.",
+      "cases": [
+        ["origin", [1,1,1], "some 1"],
+        ["last_common_year_day", [1,12,31], "some 365"],
+        ["not_leap_century", [1900,2,29], "none"],
+        ["leap_century", [2000,2,29], "some 730179"],
+        ["first_march_1900", [1900,3,1], "some 693655"],
+        ["last_supported", [9999,12,31], "some 3652059"],
+        ["outside_year", [10000,1,1], "none"],
+        ["impossible_month_day", [2024,11,31], "none"]
+      ]
+    },
+    "date": {
+      "contract": "Invert a serial day in [1,3652059] to (year, month, day); reject every other integer.",
+      "invariant": "Find the last year start strictly before the ordinal in the zero-based year offset. Then skip only fully consumed months.",
+      "cases": [
+        ["first_day", [1], "some 1 1 1"],
+        ["last_january_day", [31], "some 1 1 31"],
+        ["last_year_day", [365], "some 1 12 31"],
+        ["year_change", [366], "some 2 1 1"],
+        ["leap_day", [730179], "some 2000 2 29"],
+        ["upper_day", [3652059], "some 9999 12 31"],
+        ["outside_lower", [0], "none"],
+        ["outside_upper", [3652060], "none"]
+      ]
+    },
+    "shift": {
+      "contract": "Add an arbitrary signed 64-bit day displacement to a valid date. Return None if the input date or shifted date is unsupported, including displacements that would overflow intermediate addition.",
+      "invariant": "Compute legal offset endpoints from the current ordinal and reject outside offsets before adding.",
+      "cases": [
+        ["backward_leap_day", [2000,3,1,-1], "some 2000 2 29"],
+        ["forward_common_year", [1900,2,28,1], "some 1900 3 1"],
+        ["forward_year_change", [2020,12,31,1], "some 2021 1 1"],
+        ["moves_to_origin", [1,1,2,-1], "some 1 1 1"],
+        ["moves_to_last", [1,1,1,3652058], "some 9999 12 31"],
+        ["positive_overflow", [9999,12,31,9223372036854775807], "none"],
+        ["negative_overflow", [1,1,1,-9223372036854775808], "none"],
+        ["invalid_original_date", [2023,2,29,0], "none"]
+      ]
+    },
+    "week": {
+      "contract": "Return (ISO week-year, week number, weekday) for a valid proleptic Gregorian date; Monday is 1 and Sunday is 7. Reject malformed dates.",
+      "invariant": "The week-year is the Gregorian year of the same week's Thursday, and week one is the week containing January 4.",
+      "cases": [
+        ["previous_week_year", [2021,1,1], "some 2020 53 5"],
+        ["next_week_year", [2018,12,31], "some 2019 1 1"],
+        ["sunday", [2005,1,2], "some 2004 53 7"],
+        ["ordinary_midweek", [2024,2,29], "some 2024 9 4"],
+        ["epoch_monday", [1,1,1], "some 1 1 1"],
+        ["upper_supported", [9999,12,31], "some 9999 52 5"],
+        ["invalid_non_leap", [1900,2,29], "none"]
+      ]
+    }
+  }
+}

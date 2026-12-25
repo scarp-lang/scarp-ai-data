@@ -1,0 +1,4 @@
+pure funcra binary_rref(matrix: integer) -> option<tuple<integer, integer>> {
+    if not valid_matrix(matrix) { return new option<tuple<integer, integer>>::None(); }
+    return new option<tuple<integer, integer>>::Some(eliminate(matrix, 3));
+}

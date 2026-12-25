@@ -1,0 +1,20 @@
+pure funcra decimal_cycle(n: integer, d: integer) -> option<tuple<integer, integer>> {
+    if not valid_fraction(n, d) { return new option<tuple<integer, integer>>::None(); }
+    var reduced = d / gcd(magnitude(n), d);
+    var twos = 0;
+    var fives = 0;
+    while reduced % 2 == 0 { reduced /= 2; twos += 1; }
+    while reduced % 5 == 0 { reduced /= 5; fives += 1; }
+    var transient = twos;
+    if fives > transient { transient = fives; }
+    var period = 0;
+    if reduced > 1 {
+        period = 1;
+        var remainder = 10 % reduced;
+        while remainder != 1 {
+            remainder = (remainder * 10) % reduced;
+            period += 1;
+        }
+    }
+    return new option<tuple<integer, integer>>::Some((transient, period));
+}

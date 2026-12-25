@@ -1,0 +1,10 @@
+pure funcra telemetry_order(old: integer, next: integer) -> option<string> {
+    if old < 0 or old > 255 or next < 0 or next > 255 {
+        return new option<string>::None();
+    }
+    bind advance = wrapping_sub(to_u8(next), to_u8(old));
+    if advance == to_u8(0) { return new option<string>::Some("equal"); }
+    if advance == to_u8(128) { return new option<string>::Some("ambiguous"); }
+    if advance < to_u8(128) { return new option<string>::Some("ahead"); }
+    return new option<string>::Some("behind");
+}

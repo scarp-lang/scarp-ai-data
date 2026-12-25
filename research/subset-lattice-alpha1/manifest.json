@@ -1,0 +1,62 @@
+{
+  "format": "scarp-research-subset-lattice/v1",
+  "intended_use": "curated_training_candidate",
+  "validation": {"status": "pending"},
+  "license_status": "pending_review",
+  "compiler": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+  "syntax_references": [
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/docs/fixed-arrays.md",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/loops.srp",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs"
+  ],
+  "tasks": {
+    "zeta": {
+      "contract": "For each mask, sum the coefficients of all its submasks, including itself and the empty set. Input values lie in [-1000000,1000000]. Invalid input returns None.",
+      "invariant": "Each feature-bit pass extends the accumulated lattice sum with terms that have that feature removed exactly once.",
+      "cases": [
+        ["zero", [[0,0,0,0,0,0,0,0]], "some 0 0 0 0 0 0 0 0"],
+        ["dense", [[1,1,1,1,1,1,1,1]], "some 1 2 2 4 2 4 4 8"],
+        ["one_feature", [[0,0,-5,0,0,0,0,0]], "some 0 0 -5 -5 0 0 -5 -5"],
+        ["signed", [[1,-2,3,-4,5,-6,7,-8]], "some 1 -1 4 -2 6 -2 16 -4"],
+        ["exact_upper", [[1000000,1000000,1000000,1000000,1000000,1000000,1000000,1000000]], "some 1000000 2000000 2000000 4000000 2000000 4000000 4000000 8000000"],
+        ["bad_input", [[0,0,0,0,0,0,0,-1000001]], "none"]
+      ]
+    },
+    "mobius": {
+      "contract": "Invert subset sums with signed inclusion-exclusion. Accept sum components in [-8000000,8000000]; reject an input outside that domain.",
+      "invariant": "Subtract the term without the current feature in each pass. A single feature inverse cancels that feature's forward inclusion.",
+      "cases": [
+        ["uniform", [[1,1,1,1,1,1,1,1]], "some 1 0 0 0 0 0 0 0"],
+        ["reverse_counting", [[1,2,2,4,2,4,4,8]], "some 1 1 1 1 1 1 1 1"],
+        ["signed", [[1,-2,3,-4,5,-6,7,-8]], "some 1 -3 2 -4 4 -8 0 0"],
+        ["reverses_signed_transform", [[1,-1,4,-2,6,-2,16,-4]], "some 1 -2 3 -4 5 -6 7 -8"],
+        ["lower_inputs", [[-8000000,-8000000,-8000000,-8000000,-8000000,-8000000,-8000000,-8000000]], "some -8000000 0 0 0 0 0 0 0"],
+        ["bad_input", [[8000001,0,0,0,0,0,0,0]], "none"]
+      ]
+    },
+    "disjoint": {
+      "contract": "For each union S, sum left[A]*right[B] over A and B disjoint with union S. Each input component is in [-1000000,1000000].",
+      "invariant": "A ranges over all submasks including the empty set; disjointness uniquely fixes B as the missing features in S.",
+      "cases": [
+        ["dense", [[1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1]], "some 1 2 2 4 2 4 4 8"],
+        ["left_identity", [[1,0,0,0,0,0,0,0],[1,-2,3,-4,5,-6,7,-8]], "some 1 -2 3 -4 5 -6 7 -8"],
+        ["overlap_is_excluded", [[0,3,0,0,0,0,0,0],[0,-2,0,0,0,0,0,0]], "some 0 0 0 0 0 0 0 0"],
+        ["distinct_singletons", [[0,3,0,0,0,0,0,0],[0,0,-2,0,0,0,0,0]], "some 0 0 0 -6 0 0 0 0"],
+        ["signed", [[1,-2,3,-4,5,-6,7,-8],[-2,1,0,-1,2,-3,4,1]], "some -2 5 -6 10 -8 10 -4 -6"],
+        ["bad_rhs", [[0,0,0,0,0,0,0,0],[1000001,0,0,0,0,0,0,0]], "none"]
+      ]
+    },
+    "union": {
+      "contract": "For each union S, sum left[A]*right[B] over A and B with union S. Overlap is allowed. Each input component is in [-1000000,1000000].",
+      "invariant": "A union is contained in M exactly when both factors are submasks of M, so multiplying their subset sums gives the transform of the exact union counts.",
+      "cases": [
+        ["dense", [[1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1]], "some 1 3 3 9 3 9 9 27"],
+        ["left_identity", [[1,0,0,0,0,0,0,0],[1,-2,3,-4,5,-6,7,-8]], "some 1 -2 3 -4 5 -6 7 -8"],
+        ["overlap_is_included", [[0,3,0,0,0,0,0,0],[0,-2,0,0,0,0,0,0]], "some 0 -6 0 0 0 0 0 0"],
+        ["distinct_singletons", [[0,3,0,0,0,0,0,0],[0,0,-2,0,0,0,0,0]], "some 0 0 0 -6 0 0 0 0"],
+        ["signed", [[1,-2,3,-4,5,-6,7,-8],[-2,1,0,-1,2,-3,4,1]], "some -2 3 -6 9 2 1 70 -85"],
+        ["bad_lhs", [[-1000001,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0]], "none"]
+      ]
+    }
+  }
+}

@@ -1,0 +1,13 @@
+pure funcra geom_vertices(mask: integer) -> option<tuple<integer, integer>> {
+    if not mask_valid(mask) { return new option<tuple<integer, integer>>::None(); }
+    bind polygon = hull(mask);
+    bind n = polygon[0];
+    bind points = polygon[1];
+    var i = 0;
+    var vertices = 0;
+    while i < n {
+        vertices |= 1 << points[i];
+        i += 1;
+    }
+    return new option<tuple<integer, integer>>::Some((n, vertices));
+}

@@ -1,0 +1,12 @@
+pure funcra permutation_compose(left: array<integer, 4>, right: array<integer, 4>) -> option<array<integer, 4>> {
+    if not valid_permutation(left) or not valid_permutation(right) {
+        return new option<array<integer, 4>>::None();
+    }
+    var answer = [array: 0, 0, 0, 0];
+    var source = 0;
+    while source < 4 {
+        answer = array_set(answer, source, left[right[source]]);
+        source += 1;
+    }
+    return new option<array<integer, 4>>::Some(answer);
+}

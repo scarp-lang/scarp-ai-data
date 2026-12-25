@@ -1,0 +1,257 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-exact-affine-floor-sum",
+  "title": "Sum the exact floors of an affine rational sequence",
+  "difficulty": "advanced",
+  "intended_use": "curated_training_candidate",
+  "contract": "Return the exact BigInt sum of floor((slope*i + offset)/modulus) for integers i in [0,count), including negative coefficients. Reject count<0 first with Err(\"count\"), then modulus outside 1..256 with Err(\"modulus\").",
+  "signature": "pure funcra exact_affine_floor_sum(count: integer, slope: integer, offset: integer, modulus: integer) -> result<bigint, string>",
+  "reference": "pure funcra exact_affine_floor_sum(count: integer, slope: integer, offset: integer, modulus: integer) -> result<bigint, string> {\n    if count < 0 { return new result<bigint, string>::Err(\"count\"); }\n    if modulus <= 0 or modulus > 256 {\n        return new result<bigint, string>::Err(\"modulus\");\n    }\n    bind zero = bigint_from_integer(0);\n    bind one = bigint_from_integer(1);\n    bind two = bigint_from_integer(2);\n    var n = bigint_from_integer(count);\n    var a = bigint_from_integer(slope);\n    var b = bigint_from_integer(offset);\n    var m = bigint_from_integer(modulus);\n    var answer = zero;\n    while true {\n        var qa = a / m;\n        var qb = b / m;\n        a = a % m;\n        b = b % m;\n        if a < zero {\n            a = a + m;\n            qa = qa - one;\n        }\n        if b < zero {\n            b = b + m;\n            qb = qb - one;\n        }\n        answer = answer + qa * (n * (n - one) / two) + qb * n;\n        bind height = a * n + b;\n        if height < m {\n            return new result<bigint, string>::Ok(answer);\n        }\n        n = height / m;\n        b = height % m;\n        bind old_m = m;\n        m = a;\n        a = old_m;\n    }\n    return new result<bigint, string>::Ok(answer);\n}\n",
+  "explanation": "Remove integral quotients using Euclidean remainders. Transpose the remaining lattice count to reduce the modulus; neither count nor intermediate triangular products need fixed-width arithmetic.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/bigint_arithmetic.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/persistent_list_updates.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs"
+    ],
+    "oracle": "tools/individual_exact_optimization.py:expected_output"
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "empty_range",
+      "arguments": {
+        "count": "0",
+        "slope": "5",
+        "offset": "7",
+        "modulus": "3"
+      },
+      "harness": "bind outcome = exact_affine_floor_sum(0, 5, 7, 3);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_slope",
+      "arguments": {
+        "count": "4",
+        "slope": "-2",
+        "offset": "0",
+        "modulus": "3"
+      },
+      "harness": "bind outcome = exact_affine_floor_sum(4, -2, 0, 3);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok -5\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_offset",
+      "arguments": {
+        "count": "4",
+        "slope": "0",
+        "offset": "-1",
+        "modulus": "5"
+      },
+      "harness": "bind outcome = exact_affine_floor_sum(4, 0, -1, 5);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok -4\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "signed_exact_division",
+      "arguments": {
+        "count": "4",
+        "slope": "-6",
+        "offset": "-12",
+        "modulus": "3"
+      },
+      "harness": "bind outcome = exact_affine_floor_sum(4, -6, -12, 3);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok -28\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_coefficients",
+      "arguments": {
+        "count": "9223372036854775807",
+        "slope": "0",
+        "offset": "0",
+        "modulus": "256"
+      },
+      "harness": "bind outcome = exact_affine_floor_sum(9223372036854775807, 0, 0, 256);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "increasing_quarter_residues",
+      "arguments": {
+        "count": "10",
+        "slope": "1",
+        "offset": "0",
+        "modulus": "4"
+      },
+      "harness": "bind outcome = exact_affine_floor_sum(10, 1, 0, 4);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 8\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "multiplicative_drift",
+      "arguments": {
+        "count": "31",
+        "slope": "18",
+        "offset": "17",
+        "modulus": "24"
+      },
+      "harness": "bind outcome = exact_affine_floor_sum(31, 18, 17, 24);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 353\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "wide_all_positive",
+      "arguments": {
+        "count": "9223372036854775807",
+        "slope": "9223372036854775807",
+        "offset": "9223372036854775807",
+        "modulus": "1"
+      },
+      "harness": "bind outcome = exact_affine_floor_sum(9223372036854775807, 9223372036854775807, 9223372036854775807, 1);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 392318858461667547654666247220244535145165249439487492096\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "wide_all_negative",
+      "arguments": {
+        "count": "9223372036854775807",
+        "slope": "-9223372036854775808",
+        "offset": "-9223372036854775808",
+        "modulus": "1"
+      },
+      "harness": "bind outcome = exact_affine_floor_sum(9223372036854775807, -9223372036854775808, -9223372036854775808, 1);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok -392318858461667547697201543085361843073475389350031130624\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "wide_mixed_shift",
+      "arguments": {
+        "count": "9223372036854775807",
+        "slope": "9223372036854775807",
+        "offset": "-9223372036854775808",
+        "modulus": "251"
+      },
+      "harness": "bind outcome = exact_affine_floor_sum(9223372036854775807, 9223372036854775807, -9223372036854775808, 251);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1563023340484731264878585911393527100749906602499285809\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_count_precedence",
+      "arguments": {
+        "count": "-1",
+        "slope": "0",
+        "offset": "0",
+        "modulus": "0"
+      },
+      "harness": "bind outcome = exact_affine_floor_sum(-1, 0, 0, 0);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error count\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_modulus_with_empty",
+      "arguments": {
+        "count": "0",
+        "slope": "1",
+        "offset": "0",
+        "modulus": "0"
+      },
+      "harness": "bind outcome = exact_affine_floor_sum(0, 1, 0, 0);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error modulus\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "oversized_modulus",
+      "arguments": {
+        "count": "20",
+        "slope": "3",
+        "offset": "7",
+        "modulus": "257"
+      },
+      "harness": "bind outcome = exact_affine_floor_sum(20, 3, 7, 257);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error modulus\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "positive_modulus_bound",
+      "arguments": {
+        "count": "17",
+        "slope": "-9223372036854775808",
+        "offset": "9223372036854775807",
+        "modulus": "256"
+      },
+      "harness": "bind outcome = exact_affine_floor_sum(17, -9223372036854775808, 9223372036854775807, 256);\nmatch on outcome { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok -4287426845256712209\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "bigint",
+      "loops",
+      "result"
+    ],
+    "invariant": "Accumulated quotient terms plus the current lattice count equal the original sum. The new positive modulus strictly decreases whenever transposition is needed.",
+    "approach": "Remove integral quotients using Euclidean remainders. Transpose the remaining lattice count to reduce the modulus; neither count nor intermediate triangular products need fixed-width arithmetic.",
+    "pitfalls": [
+      "Use truncating signed division as if it were floor.",
+      "Include the count endpoint or accumulate triangular terms in signed 64-bit integers."
+    ],
+    "boundary_reason": "Huge counts, signed coefficient extremes, empty interval and invalid modulus check sign, half-open bounds and input gate order.",
+    "usage": "Measure an exact transformation cost when inserting and deleting have different prices."
+  }
+}

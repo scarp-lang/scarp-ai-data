@@ -1,0 +1,24 @@
+pure funcra subset_partition(weights: integer) -> option<tuple<integer, integer, integer>> {
+    if not valid_pack(weights) { return new option<tuple<integer, integer, integer>>::None(); }
+    bind total = selected_sum(weights, 15);
+    var mask = 0;
+    var minimum = 29;
+    var count = 0;
+    var first = -1;
+    // To enumerate unlabeled partitions once, item zero is in the first group.
+    while mask < 16 {
+        if mask % 2 == 1 {
+            bind first_load = selected_sum(weights, mask);
+            var magnitude = 2 * first_load - total;
+            if magnitude < 0 { magnitude = 0 - magnitude; }
+            if magnitude < minimum {
+                minimum = magnitude;
+                count = 0;
+                first = mask;
+            }
+            if magnitude == minimum { count += 1; }
+        }
+        mask += 1;
+    }
+    return new option<tuple<integer, integer, integer>>::Some((minimum, count, first));
+}

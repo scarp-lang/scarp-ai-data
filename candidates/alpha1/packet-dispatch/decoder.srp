@@ -1,0 +1,38 @@
+pub record Reading {
+    samples: array<integer, 2>,
+    metadata: tuple<string, integer>
+}
+
+pub variant Packet {
+    Measured(record Reading),
+    Supplied(integer),
+    Skip
+}
+
+pub pure funcra measured(first: integer, second: integer, label: string, flag: integer) -> variant Packet {
+    return new Packet::Measured(new Reading { samples: [array: first, second], metadata: (label, flag) });
+}
+
+pub pure funcra supplied(amount: integer) -> variant Packet {
+    return new Packet::Supplied(amount);
+}
+
+pub pure funcra skipped() -> variant Packet {
+    return new Packet::Skip();
+}
+
+pub pure funcra reconcile(
+    packet: variant Packet,
+    offset: integer,
+    delta: integer = offset + 2,
+    multiplier: integer = delta - offset
+) -> tuple<string, integer> {
+    match on packet {
+        case Measured({samples: [first, second], metadata: (label, flag)}) {
+            if flag > 0 { return (label, (first + second + offset) * multiplier + delta); }
+            return (label, (first - second + offset) * multiplier + delta);
+        }
+        case Supplied(amount) { return ("supplied", amount * multiplier + delta); }
+        case Skip { return ("skipped", 0); }
+    }
+}

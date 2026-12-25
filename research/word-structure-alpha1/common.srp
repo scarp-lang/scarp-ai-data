@@ -1,0 +1,20 @@
+pure funcra power(base: integer, exponent: integer) -> integer {
+    var result = 1;
+    var i = 0;
+    while i < exponent { result *= base; i += 1; }
+    return result;
+}
+pure funcra valid(word: integer, length: integer) -> boolean {
+    return length >= 0 and length <= 5 and word >= 0 and word < power(3, length);
+}
+pure funcra digit(word: integer, position: integer) -> integer {
+    return (word / power(3, position)) % 3;
+}
+pure funcra pair_equal(a: integer, i: integer, b: integer, j: integer, length: integer) -> boolean {
+    var offset = 0;
+    while offset < length {
+        if digit(a, i + offset) != digit(b, j + offset) { return false; }
+        offset += 1;
+    }
+    return true;
+}

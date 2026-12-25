@@ -1,0 +1,98 @@
+{
+  "format": "scarp-research-permutation-family/v1",
+  "intended_use": "curated_training_candidate",
+  "license_status": "pending_review",
+  "validation": {"status": "pending"},
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "syntax_references": [
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/docs/fixed-arrays.md",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/loops.srp",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs"
+  ],
+  "tasks": {
+    "compose": {
+      "title": "Compose two four-symbol permutations in the declared order",
+      "contract": "Given left and right, return Some(left ∘ right), applying right first so that result[i]=left[right[i]]. Return None if either argument is not a permutation.",
+      "reference": "compose.srp",
+      "dependencies": ["validate.srp"],
+      "explanation": "After validating both arguments, use the output of the right permutation as the input index for the left permutation. The order generally matters.",
+      "cases": [
+        ["left_identity", [[0, 1, 2, 3], [1, 3, 0, 2]], "some 1 3 0 2"],
+        ["right_identity", [[1, 3, 0, 2], [0, 1, 2, 3]], "some 1 3 0 2"],
+        ["noncommutative", [[1, 0, 2, 3], [0, 2, 1, 3]], "some 1 2 0 3"],
+        ["reversed_order", [[0, 2, 1, 3], [1, 0, 2, 3]], "some 2 0 1 3"],
+        ["undo", [[0, 2, 3, 1], [0, 3, 1, 2]], "some 0 1 2 3"],
+        ["left_invalid", [[0, 1, 1, 3], [0, 1, 2, 3]], "none"],
+        ["right_invalid", [[0, 1, 2, 3], [0, 1, 2, 4]], "none"]
+      ]
+    },
+    "unrank": {
+      "title": "Recover a permutation from its zero-based rank",
+      "contract": "For rank 0 through 23, return Some of that lexicographic permutation; otherwise return None.",
+      "reference": "unrank.srp",
+      "dependencies": [],
+      "explanation": "Divide by the current factorial block, select that ordinal among unused symbols, and carry the remainder to the next position.",
+      "cases": [
+        ["first", 0, "some 0 1 2 3"],
+        ["length_two_suffix", 3, "some 0 2 3 1"],
+        ["block_transition", 6, "some 1 0 2 3"],
+        ["last_block", 19, "some 3 0 2 1"],
+        ["last", 23, "some 3 2 1 0"],
+        ["negative", -1, "none"],
+        ["upper_bound", 24, "none"]
+      ]
+    },
+    "next": {
+      "title": "Find the next permutation without listing all permutations",
+      "contract": "Return Err for invalid input. Return Ok(None) for the last valid permutation; otherwise return Ok(Some(immediate lexicographic successor)).",
+      "reference": "next.srp",
+      "dependencies": ["validate.srp"],
+      "explanation": "Raise the rightmost pivot by the smallest available larger suffix symbol, then reverse the descending suffix.",
+      "cases": [
+        ["adjacent", [0, 1, 2, 3], "next 0 1 3 2"],
+        ["long_suffix", [0, 3, 2, 1], "next 1 0 2 3"],
+        ["deep_pivot", [1, 2, 3, 0], "next 1 3 0 2"],
+        ["penultimate", [3, 2, 0, 1], "next 3 2 1 0"],
+        ["terminal", [3, 2, 1, 0], "last"],
+        ["duplicate", [3, 2, 1, 1], "error invalid_permutation"],
+        ["outside", [3, 2, 1, 4], "error invalid_permutation"]
+      ]
+    },
+    "inverse": {
+      "title": "Invert a validated four-symbol permutation",
+      "contract": "Return Some of b satisfying b[xs[i]]=i for all indices; reject invalid inputs as None.",
+      "reference": "inverse.srp",
+      "dependencies": ["validate.srp"],
+      "explanation": "Scatter positions to the indices selected by their symbols. Validation guarantees that all target indices exist and are written once.",
+      "cases": [
+        ["identity", [0, 1, 2, 3], "some 0 1 2 3"],
+        ["three_cycle", [0, 2, 3, 1], "some 0 3 1 2"],
+        ["asymmetric", [2, 0, 3, 1], "some 1 3 0 2"],
+        ["self_inverse", [3, 2, 1, 0], "some 3 2 1 0"],
+        ["duplicate", [2, 0, 2, 1], "none"],
+        ["outside", [2, 0, 4, 1], "none"]
+      ]
+    },
+    "cycles": {
+      "title": "Count disjoint cycles, including fixed points",
+      "contract": "Return Some of the number of cycles in i→xs[i], counting positions with xs[i]=i; reject invalid inputs as None.",
+      "reference": "cycles.srp",
+      "dependencies": ["validate.srp"],
+      "explanation": "A newly encountered starting index starts exactly one cycle. Follow outgoing edges while marking seen positions so each cycle is counted once.",
+      "cases": [
+        ["fixed_points_only", [0, 1, 2, 3], "some 4"],
+        ["one_swap", [0, 2, 1, 3], "some 3"],
+        ["two_swaps", [1, 0, 3, 2], "some 2"],
+        ["one_cycle_and_fixed_point", [0, 2, 3, 1], "some 2"],
+        ["one_cycle", [1, 2, 3, 0], "some 1"],
+        ["duplicate", [0, 2, 2, 1], "none"],
+        ["outside", [0, 2, 4, 1], "none"]
+      ]
+    }
+  }
+}

@@ -1,0 +1,77 @@
+pure funcra valid_heap(a: integer) -> boolean {
+    return a >= 0 and a <= 8;
+}
+pure funcra nim_losing(a: integer, b: integer, c: integer) -> boolean {
+    return (a ^ b ^ c) == 0;
+}
+pure funcra misere_losing(a: integer, b: integer, c: integer) -> boolean {
+    if a <= 1 and b <= 1 and c <= 1 { return (a + b + c) % 2 == 1; }
+    return nim_losing(a, b, c);
+}
+pure funcra subtraction_allowed(remove: integer) -> boolean {
+    return remove == 1 or remove == 3 or remove == 4;
+}
+// The base-4 table stores previously computed Grundy values; at most nine digits.
+pure funcra grundy(n: integer) -> integer {
+    var table = 0;
+    var place = 4;
+    var heap = 1;
+    while heap <= n {
+        var visited = 0;
+        var previous = place / 4;
+        var remove = 1;
+        while remove <= 4 and remove <= heap {
+            if subtraction_allowed(remove) { visited |= 1 << ((table / previous) % 4); }
+            previous /= 4;
+            remove += 1;
+        }
+        var mex = 0;
+        while (visited & (1 << mex)) != 0 { mex += 1; }
+        table += place * mex;
+        place *= 4;
+        heap += 1;
+    }
+    return (table / (place / 4)) % 4;
+}
+pure funcra subtraction_losing(a: integer, b: integer, c: integer) -> boolean {
+    return (grundy(a) ^ grundy(b) ^ grundy(c)) == 0;
+}
+
+pure funcra losing_under(rule: integer, a: integer, b: integer, c: integer) -> boolean {
+    if rule == 1 { return misere_losing(a, b, c); }
+    if rule == 2 { return subtraction_losing(a, b, c); }
+    return nim_losing(a, b, c);
+}
+// Return count and the earliest winning move (heap index, amount remaining).
+pure funcra winning_moves(rule: integer, a: integer, b: integer, c: integer) -> option<tuple<integer, integer, integer>> {
+    if not valid_heap(a) or not valid_heap(b) or not valid_heap(c) {
+        return new option<tuple<integer, integer, integer>>::None();
+    }
+    var count = 0;
+    var first_heap = -1;
+    var first_size = -1;
+    var heap = 0;
+    while heap < 3 {
+        var size = a;
+        if heap == 1 { size = b; }
+        if heap == 2 { size = c; }
+        var next = 0;
+        while next < size {
+            if rule != 2 or subtraction_allowed(size - next) {
+                var loses = losing_under(rule, next, b, c);
+                if heap == 1 { loses = losing_under(rule, a, next, c); }
+                if heap == 2 { loses = losing_under(rule, a, b, next); }
+                if loses {
+                    if count == 0 {
+                        first_heap = heap;
+                        first_size = next;
+                    }
+                    count += 1;
+                }
+            }
+            next += 1;
+        }
+        heap += 1;
+    }
+    return new option<tuple<integer, integer, integer>>::Some((count, first_heap, first_size));
+}

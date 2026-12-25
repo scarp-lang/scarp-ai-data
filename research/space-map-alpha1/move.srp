@@ -1,0 +1,28 @@
+pure funcra space_move(cells: array<integer, 8>, owner: integer, source: integer, destination: integer, width: integer) -> result<array<integer, 8>, string> {
+    if not valid_space(cells) or owner < 1 or owner > 3 or
+        not valid_span(source, width) or not valid_span(destination, width) {
+        return new result<array<integer, 8>, string>::Err("invalid");
+    }
+    if not owns_span(cells, owner, source, width) {
+        return new result<array<integer, 8>, string>::Err("source_conflict");
+    }
+    var index = destination;
+    while index < destination + width {
+        if (index < source or index >= source + width) and cells[index] != 0 {
+            return new result<array<integer, 8>, string>::Err("destination_conflict");
+        }
+        index += 1;
+    }
+    var updated = cells;
+    index = source;
+    while index < source + width {
+        updated = array_set(updated, index, 0);
+        index += 1;
+    }
+    index = destination;
+    while index < destination + width {
+        updated = array_set(updated, index, owner);
+        index += 1;
+    }
+    return new result<array<integer, 8>, string>::Ok(updated);
+}

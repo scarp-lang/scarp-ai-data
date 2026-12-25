@@ -1,0 +1,69 @@
+{
+  "format": "scarp-research-telemetry-word/v1",
+  "intended_use": "curated_training_candidate",
+  "validation": {"status": "pending"},
+  "license_status": "pending_review",
+  "compiler": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+  "syntax_references": [
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/docs/fixed-width-integers.md",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/docs/fixed-arrays.md",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs"
+  ],
+  "tasks": {
+    "pack": {
+      "goal": "Encode the canonical unsigned 32-bit telemetry word from four semantic fields.",
+      "invariant": "The 10, 2, 12 and 8 bit fields do not overlap. Encode the signed delta as a 12-bit two's-complement field; invalid integer arguments return None before casting.",
+      "cases": [
+        ["all_zero", [0, 0, 0, 0], "some 0"],
+        ["all_bits", [1023, 3, -1, 255], "some 4294967295"],
+        ["signed_lower", [512, 2, -2048, 17], "some 2150105105"],
+        ["signed_upper", [511, 1, 2047, 128], "some 2144862080"],
+        ["mixed", [683, 2, -137, 90], "some 2867820378"],
+        ["invalid_channel", [1024, 2, 0, 0], "none"],
+        ["invalid_quality", [1, 4, 0, 0], "none"],
+        ["invalid_delta", [1, 0, -2049, 0], "none"],
+        ["invalid_sequence", [1, 0, 0, -1], "none"]
+      ]
+    },
+    "unpack": {
+      "goal": "Decode a validated word into channel, quality, signed delta, and sequence.",
+      "invariant": "A word never exceeds the unsigned 32-bit limit. The isolated 12-bit delta is signed, irrespective of the other fields or the original word's top bit.",
+      "cases": [
+        ["all_zero", [0], "some 0 0 0 0"],
+        ["all_bits", [4294967295], "some 1023 3 -1 255"],
+        ["signed_lower", [2150105105], "some 512 2 -2048 17"],
+        ["unsigned_boundary", [2144862080], "some 511 1 2047 128"],
+        ["mixed", [2867820378], "some 683 2 -137 90"],
+        ["negative_carrier", [-1], "none"],
+        ["above_carrier", [4294967296], "none"]
+      ]
+    },
+    "edit": {
+      "goal": "Replace the signed delta in an existing telemetry word.",
+      "invariant": "Clear only the previous delta bits, then encode the replacement into the exact field. The channel, quality and sequence are preserved.",
+      "cases": [
+        ["erases_ones", [4294967295, 0], "some 4293918975"],
+        ["replaces_with_positive", [2867820378, 2047], "some 2867330906"],
+        ["replaces_with_negative", [2867820378, -2048], "some 2867331162"],
+        ["unchanged", [2867820378, -137], "some 2867820378"],
+        ["zero_to_negative", [0, -2048], "some 524288"],
+        ["invalid_carrier", [-1, 0], "none"],
+        ["invalid_delta", [0, 2048], "none"]
+      ]
+    },
+    "order": {
+      "goal": "Compare two unsigned 8-bit sequence values in a circular stream.",
+      "invariant": "A forward distance of zero is equal, distances 1–127 are ahead, distance 128 is ambiguous, and 129–255 are behind.",
+      "cases": [
+        ["wraps_forward", [255, 0], "some ahead"],
+        ["wraps_backward", [0, 255], "some behind"],
+        ["identical", [210, 210], "some equal"],
+        ["last_ahead", [200, 71], "some ahead"],
+        ["half_turn", [200, 72], "some ambiguous"],
+        ["first_behind", [200, 73], "some behind"],
+        ["bad_previous", [-1, 0], "none"],
+        ["bad_current", [0, 256], "none"]
+      ]
+    }
+  }
+}

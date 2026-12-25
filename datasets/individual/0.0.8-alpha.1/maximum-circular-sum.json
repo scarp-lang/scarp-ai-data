@@ -1,0 +1,267 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-maximum-circular-sum",
+  "title": "Find an exact best nonempty circular sum",
+  "difficulty": "intermediate",
+  "intended_use": "curated_training_candidate",
+  "contract": "Given a list of at most 64 signed 64-bit readings arranged on a ring, return None for an empty list. Otherwise return Some of the maximum sum of a nonempty contiguous walk that uses each position at most once. A walk may cross the end-to-start boundary but cannot exceed the list length. Use bigint for all sums and do not modify the list.",
+  "signature": "funcra max_circular_sum(xs: list<integer>) -> option<bigint>",
+  "reference": "funcra max_circular_sum(xs: list<integer>) -> option<bigint> {\n    if list_len(xs) == 0 {\n        return new option<bigint>::None();\n    }\n    bind zero = bigint_from_integer(0);\n    bind first = bigint_from_integer(xs[0]);\n    var total = first;\n    var high = first;\n    var low = first;\n    var best = first;\n    var least = first;\n    var i = 1;\n    while i < list_len(xs) {\n        bind x = bigint_from_integer(xs[i]);\n        total = total + x;\n\n        // Keep both extrema for subarrays ending at this reading.\n        if high + x > x {\n            high = high + x;\n        } else {\n            high = x;\n        }\n        if low + x < x {\n            low = low + x;\n        } else {\n            low = x;\n        }\n        if high > best { best = high; }\n        if low < least { least = low; }\n        i += 1;\n    }\n    // When every reading is negative, omitting the whole ring would\n    // produce zero, which is not the score of any admissible walk.\n    if best < zero {\n        return new option<bigint>::Some(best);\n    }\n    bind across_cut = total - least;\n    if across_cut > best {\n        return new option<bigint>::Some(across_cut);\n    }\n    return new option<bigint>::Some(best);\n}\n",
+  "explanation": "Track the highest and lowest nonempty sums ending at each position, plus their global extrema. A wrapping candidate is the total minus the least omitted ordinary span; a whole-ring walk is already an ordinary candidate. If omitting the whole ring yields zero and the best nonempty score is also zero, returning the ordinary score still satisfies the contract. Otherwise a wholly negative ring must return its best ordinary nonempty sum.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "oracle": "tools/check_individual_batch.py:expected_output",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/bigint_arithmetic.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/persistent_list_updates.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs"
+    ]
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "empty",
+      "arguments": {
+        "xs": []
+      },
+      "harness": "bind original = [list: <integer>];\nbind answer: option<bigint> = max_circular_sum(original);\nassert(original == [list: <integer>]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "single_negative",
+      "arguments": {
+        "xs": [
+          "-7"
+        ]
+      },
+      "harness": "bind original = [list: -7];\nbind answer: option<bigint> = max_circular_sum(original);\nassert(original == [list: -7]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some -7\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "single_positive",
+      "arguments": {
+        "xs": [
+          "9"
+        ]
+      },
+      "harness": "bind original = [list: 9];\nbind answer: option<bigint> = max_circular_sum(original);\nassert(original == [list: 9]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 9\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "single_minimum",
+      "arguments": {
+        "xs": [
+          "-9223372036854775808"
+        ]
+      },
+      "harness": "bind original = [list: -9223372036854775808];\nbind answer: option<bigint> = max_circular_sum(original);\nassert(original == [list: -9223372036854775808]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some -9223372036854775808\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "all_negative",
+      "arguments": {
+        "xs": [
+          "-8",
+          "-3",
+          "-5"
+        ]
+      },
+      "harness": "bind original = [list: -8, -3, -5];\nbind answer: option<bigint> = max_circular_sum(original);\nassert(original == [list: -8, -3, -5]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some -3\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "all_zero",
+      "arguments": {
+        "xs": [
+          "0",
+          "0",
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: 0, 0, 0];\nbind answer: option<bigint> = max_circular_sum(original);\nassert(original == [list: 0, 0, 0]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "wrap_wins",
+      "arguments": {
+        "xs": [
+          "8",
+          "-9",
+          "7"
+        ]
+      },
+      "harness": "bind original = [list: 8, -9, 7];\nbind answer: option<bigint> = max_circular_sum(original);\nassert(original == [list: 8, -9, 7]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 15\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "interior_wins",
+      "arguments": {
+        "xs": [
+          "-100",
+          "2",
+          "4",
+          "-100"
+        ]
+      },
+      "harness": "bind original = [list: -100, 2, 4, -100];\nbind answer: option<bigint> = max_circular_sum(original);\nassert(original == [list: -100, 2, 4, -100]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 6\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "whole_ring_wins",
+      "arguments": {
+        "xs": [
+          "2",
+          "5",
+          "9"
+        ]
+      },
+      "harness": "bind original = [list: 2, 5, 9];\nbind answer: option<bigint> = max_circular_sum(original);\nassert(original == [list: 2, 5, 9]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 16\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_is_valid",
+      "arguments": {
+        "xs": [
+          "-8",
+          "0",
+          "-6"
+        ]
+      },
+      "harness": "bind original = [list: -8, 0, -6];\nbind answer: option<bigint> = max_circular_sum(original);\nassert(original == [list: -8, 0, -6]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "repeated_minimum",
+      "arguments": {
+        "xs": [
+          "-9223372036854775808",
+          "-9223372036854775808"
+        ]
+      },
+      "harness": "bind original = [list: -9223372036854775808, -9223372036854775808];\nbind answer: option<bigint> = max_circular_sum(original);\nassert(original == [list: -9223372036854775808, -9223372036854775808]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some -9223372036854775808\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "beyond_integer_sum",
+      "arguments": {
+        "xs": [
+          "9223372036854775807",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind original = [list: 9223372036854775807, 9223372036854775807];\nbind answer: option<bigint> = max_circular_sum(original);\nassert(original == [list: 9223372036854775807, 9223372036854775807]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 18446744073709551614\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "extreme_wrap",
+      "arguments": {
+        "xs": [
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind original = [list: 9223372036854775807, -9223372036854775808, 9223372036854775807];\nbind answer: option<bigint> = max_circular_sum(original);\nassert(original == [list: 9223372036854775807, -9223372036854775808, 9223372036854775807]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 18446744073709551614\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "cancel_then_extend",
+      "arguments": {
+        "xs": [
+          "-9223372036854775808",
+          "9223372036854775807",
+          "0",
+          "-1",
+          "3",
+          "1"
+        ]
+      },
+      "harness": "bind original = [list: -9223372036854775808, 9223372036854775807, 0, -1, 3, 1];\nbind answer: option<bigint> = max_circular_sum(original);\nassert(original == [list: -9223372036854775808, 9223372036854775807, 0, -1, 3, 1]);\nmatch on answer { case Some(v) { print(\"some\", v); } case None { print(\"none\"); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 9223372036854775810\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "bigint",
+      "loops",
+      "option",
+      "linear_scan",
+      "circular_sequences"
+    ],
+    "invariant": "After index i, high and low are the extrema among nonempty ordinary spans ending at i, while best and least are extrema among all spans seen so far.",
+    "approach": "Scan once to compute both extrema and the exact total. Compare the best ordinary span with the complement of the worst span only when zero cannot beat every nonempty score.",
+    "pitfalls": [
+      "Return an empty walk of score zero on all-negative input.",
+      "Ignore a walk that crosses the cut.",
+      "Perform addition in the input integer type before widening.",
+      "Allow more than one lap of the ring."
+    ],
+    "boundary_reason": "Empty, singleton, zero-only, all-negative, nonwrapping, wrapping, and full-range signed input show different failure modes.",
+    "usage": "Public curated candidate with pending review; not a held-out evaluation benchmark."
+  }
+}

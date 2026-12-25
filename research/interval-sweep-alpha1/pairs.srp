@@ -1,0 +1,35 @@
+pure funcra sweep_pairs(count: integer, starts: array<integer, 4>, ends: array<integer, 4>) -> option<tuple<integer, integer, integer>> {
+    if not sweep_valid(count, starts, ends) { return new option<tuple<integer, integer, integer>>::None(); }
+    bind schedule = sweep_events(count, starts, ends);
+    bind codes = schedule[0];
+    bind length = schedule[1];
+    var position = 0;
+    var open = 0;
+    var pair_count = 0;
+    var first_left = -1;
+    var first_right = -1;
+    while position < length {
+        bind code = codes[position];
+        bind slot = code / 2;
+        if code % 2 == 0 {
+            open &= ~(1 << slot);
+        } else {
+            var other = 0;
+            while other < count {
+                if (open & (1 << other)) != 0 {
+                    bind left = if slot < other { slot } else { other };
+                    bind right = if slot < other { other } else { slot };
+                    pair_count += 1;
+                    if first_left < 0 or left < first_left or (left == first_left and right < first_right) {
+                        first_left = left;
+                        first_right = right;
+                    }
+                }
+                other += 1;
+            }
+            open |= 1 << slot;
+        }
+        position += 1;
+    }
+    return new option<tuple<integer, integer, integer>>::Some((pair_count, first_left, first_right));
+}

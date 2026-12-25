@@ -1,0 +1,30 @@
+pure funcra valid_fraction(n: integer, d: integer) -> boolean {
+    return n >= -512 and n <= 512 and d > 0 and d <= 64;
+}
+pure funcra valid_precision(p: integer) -> boolean {
+    return p >= 0 and p <= 8;
+}
+pure funcra magnitude(n: integer) -> integer {
+    if n < 0 { return 0 - n; }
+    return n;
+}
+pure funcra signed(original: integer, mag: integer) -> integer {
+    if original < 0 { return 0 - mag; }
+    return mag;
+}
+pure funcra scale(p: integer) -> integer {
+    var result = 1;
+    var place = 0;
+    while place < p { result *= 10; place += 1; }
+    return result;
+}
+pure funcra gcd(a: integer, b: integer) -> integer {
+    var u = a;
+    var v = b;
+    while v != 0 {
+        bind next = u % v;
+        u = v;
+        v = next;
+    }
+    return u;
+}

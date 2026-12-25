@@ -1,0 +1,37 @@
+record Failure { phase: string, code: integer }
+
+funcra admission(amount: integer, accept: boolean) -> result<integer, record Failure> {
+    print("admission", amount);
+    if accept { return new result<integer, record Failure>::Ok(amount + 2); }
+    return new result<integer, record Failure>::Err(new Failure {code: amount, phase: "admission"});
+}
+
+funcra pricing(value: integer, accept: boolean) -> result<integer, record Failure> {
+    print("pricing", value);
+    if accept { return new result<integer, record Failure>::Ok(value * 3); }
+    return new result<integer, record Failure>::Err(new Failure {code: value, phase: "pricing"});
+}
+
+pure funcra accepts_return(value: result<string, record Failure>, gate: integer) -> boolean {
+    match on value {
+        case Ok(_) { return gate != 1; }
+        case Err(_) { return gate != 2; }
+    }
+}
+
+funcra settle(amount: integer, accept_first: boolean, accept_second: boolean, gate: integer)
+    -> result<string, record Failure>
+    ensures accepts_return(result, gate);
+{
+    bind first = admission(amount, accept_first)?;
+    bind price = pricing(first, accept_second)?;
+    print("completed", price);
+    return new result<string, record Failure>::Ok(integer_to_text(price));
+}
+
+funcra present(value: result<string, record Failure>) -> unit {
+    match on value {
+        case Ok(text) { print("settled", text); }
+        case Err({phase: phase, code: code}) { print("rejected", phase, code); }
+    }
+}

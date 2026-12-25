@@ -1,0 +1,66 @@
+{
+  "format": "scarp-research-prefix-code/v1",
+  "intended_use": "curated_training_candidate",
+  "validation": {"status": "pending"},
+  "license_status": "pending_review",
+  "compiler": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+  "syntax_references": [
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/docs/fixed-arrays.md",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/loops.srp",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs"
+  ],
+  "tasks": {
+    "lengths": {
+      "contract": "Build optimal Huffman code lengths for symbols 0–3 from weights in [0,1000000]. Include zero weights and break equal-weight priority by the minimum leaf symbol of each component. Invalid weights return None.",
+      "invariant": "An internal merge contributes exactly one depth increment to every leaf it joins; the two children are disjoint.",
+      "cases": [
+        ["all_zero_weights", [[0,0,0,0]], "some 3 3 2 1"],
+        ["uniform", [[1,1,1,1]], "some 2 2 2 2"],
+        ["equal_leaf_and_internal", [[1,1,1,4]], "some 3 3 2 1"],
+        ["reverse_shape", [[4,3,2,1]], "some 1 2 3 3"],
+        ["boundary_weights", [[1,1000000,1000000,1000000]], "some 2 2 2 2"],
+        ["invalid_negative", [[1,1,-1,2]], "none"],
+        ["invalid_large", [[1000001,0,0,0]], "none"]
+      ]
+    },
+    "book": {
+      "contract": "Return canonical symbol codes under a complete prefix code. Accept width 1–3 only when the Kraft sum is one. Sort symbols by width then symbol index; express each code as a nonnegative integer together with its supplied width.",
+      "invariant": "Within each length, codes increase with symbol index; codewords of different lengths never share a whole codeword prefix.",
+      "cases": [
+        ["uniform", [[2,2,2,2]], "some 0 1 2 3"],
+        ["reverse_length_order", [[3,3,2,1]], "some 6 7 2 0"],
+        ["mixed_length_order", [[3,1,2,3]], "some 6 0 2 7"],
+        ["min_to_max", [[1,2,3,3]], "some 0 2 6 7"],
+        ["too_few_leaves", [[3,3,3,3]], "none"],
+        ["too_many_leaves", [[1,1,2,2]], "none"],
+        ["zero_width", [[0,2,3,3]], "none"]
+      ]
+    },
+    "encode": {
+      "contract": "Encode four symbols into Some((width,bits)), using MSB-first canonical codewords and retaining the full bit count even when the word begins in zero. Reject malformed codebooks or symbols.",
+      "invariant": "Appending a code shifts previous bits by its exact width. No code length or leading zero is discarded.",
+      "cases": [
+        ["uniform", [[2,2,2,2],[0,1,2,3]], "some 8 27"],
+        ["unequal", [[3,3,2,1],[3,2,0,1]], "some 9 183"],
+        ["all_zero_bits", [[3,3,2,1],[3,3,3,3]], "some 4 0"],
+        ["full_width", [[3,3,2,1],[1,1,1,1]], "some 12 4095"],
+        ["bad_symbol", [[2,2,2,2],[0,1,2,4]], "none"],
+        ["bad_codebook", [[3,3,3,3],[0,1,2,3]], "none"]
+      ]
+    },
+    "decode": {
+      "contract": "Decode exactly four complete canonical symbols from a nonnegative bit word with explicit width no more than 12. Reject truncated, surplus, width-inconsistent or invalid-codebook input.",
+      "invariant": "Consume bits left to right and reset the current prefix only when a code matches. Success consumes the whole declared width and emits exactly four symbols.",
+      "cases": [
+        ["uniform", [[2,2,2,2],8,27], "some 0 1 2 3"],
+        ["unequal", [[3,3,2,1],9,183], "some 3 2 0 1"],
+        ["zero_bits", [[3,3,2,1],4,0], "some 3 3 3 3"],
+        ["truncated_symbol", [[3,3,2,1],8,91], "none"],
+        ["truncated_after_match", [[3,3,2,1],1,0], "none"],
+        ["surplus_complete_symbol", [[3,3,2,1],10,366], "none"],
+        ["payload_out_of_width", [[3,3,2,1],4,16], "none"],
+        ["bad_codebook", [[3,3,3,3],4,0], "none"]
+      ]
+    }
+  }
+}

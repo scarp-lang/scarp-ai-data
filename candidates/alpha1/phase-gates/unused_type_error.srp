@@ -1,0 +1,7 @@
+pub pure funcra healthy() -> integer {
+    return 7;
+}
+
+pure funcra dormant() -> integer {
+    return true;
+}

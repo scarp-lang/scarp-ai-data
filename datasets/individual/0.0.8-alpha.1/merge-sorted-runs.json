@@ -1,0 +1,554 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-merge-sorted-runs",
+  "title": "Stably merge two sorted key/payload lists",
+  "difficulty": "intermediate",
+  "intended_use": "curated_training_candidate",
+  "contract": "Assume both input lists are in nondecreasing signed integer key order. Interleave their key/payload tuples in order, retaining every tuple, including duplicates. Ties keep input order within each list; left tuples come before right tuples of the same key. Inputs are unchanged.",
+  "signature": "pure funcra merge_sorted(left: list<tuple<integer, string>>, right: list<tuple<integer, string>>) -> list<tuple<integer, string>>",
+  "reference": "pure funcra merge_sorted(left: list<tuple<integer, string>>, right: list<tuple<integer, string>>) -> list<tuple<integer, string>> {\n    var merged = [list: <tuple<integer, string>>];\n    var i = 0;\n    var j = 0;\n    while i < list_len(left) and j < list_len(right) {\n        if left[i][0] <= right[j][0] {\n            merged = list_push(merged, left[i]);\n            i += 1;\n        } else {\n            merged = list_push(merged, right[j]);\n            j += 1;\n        }\n    }\n    while i < list_len(left) {\n        merged = list_push(merged, left[i]);\n        i += 1;\n    }\n    while j < list_len(right) {\n        merged = list_push(merged, right[j]);\n        j += 1;\n    }\n    return merged;\n}\n",
+  "explanation": "Keep a cursor for each remaining suffix. Append the smaller key and advance only that cursor. Select the left item on an equal key to preserve stable concatenation order. Append the unconsumed suffix after either side ends.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/booleans.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/persistent_list_updates.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/tuples.srp"
+    ],
+    "oracle": "tools/check_individual_batch.py:expected_output"
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "both_empty",
+      "arguments": {
+        "left": [],
+        "right": []
+      },
+      "harness": "bind left = [list: <tuple<integer, string>>];\nbind right = [list: <tuple<integer, string>>];\nbind merged = merge_sorted(left, right);\nassert(left == [list: <tuple<integer, string>>]);\nassert(right == [list: <tuple<integer, string>>]);\nprint(list_len(merged));\nvar index = 0;\nwhile index < list_len(merged) {\n    bind entry = merged[index];\n    print(entry[0], entry[1]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "0\n"
+      }
+    },
+    {
+      "id": "left_only",
+      "arguments": {
+        "left": [
+          [
+            "2",
+            "a"
+          ],
+          [
+            "2",
+            "b"
+          ]
+        ],
+        "right": []
+      },
+      "harness": "bind left = [list: (2, \"a\"), (2, \"b\")];\nbind right = [list: <tuple<integer, string>>];\nbind merged = merge_sorted(left, right);\nassert(left == [list: (2, \"a\"), (2, \"b\")]);\nassert(right == [list: <tuple<integer, string>>]);\nprint(list_len(merged));\nvar index = 0;\nwhile index < list_len(merged) {\n    bind entry = merged[index];\n    print(entry[0], entry[1]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "2\n2 a\n2 b\n"
+      }
+    },
+    {
+      "id": "right_only",
+      "arguments": {
+        "left": [],
+        "right": [
+          [
+            "-1",
+            "नमस्ते"
+          ]
+        ]
+      },
+      "harness": "bind left = [list: <tuple<integer, string>>];\nbind right = [list: (-1, \"नमस्ते\")];\nbind merged = merge_sorted(left, right);\nassert(left == [list: <tuple<integer, string>>]);\nassert(right == [list: (-1, \"नमस्ते\")]);\nprint(list_len(merged));\nvar index = 0;\nwhile index < list_len(merged) {\n    bind entry = merged[index];\n    print(entry[0], entry[1]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "1\n-1 नमस्ते\n"
+      }
+    },
+    {
+      "id": "cross_list_ties",
+      "arguments": {
+        "left": [
+          [
+            "1",
+            "left a"
+          ],
+          [
+            "1",
+            "left b"
+          ]
+        ],
+        "right": [
+          [
+            "1",
+            "right a"
+          ],
+          [
+            "1",
+            "right b"
+          ]
+        ]
+      },
+      "harness": "bind left = [list: (1, \"left a\"), (1, \"left b\")];\nbind right = [list: (1, \"right a\"), (1, \"right b\")];\nbind merged = merge_sorted(left, right);\nassert(left == [list: (1, \"left a\"), (1, \"left b\")]);\nassert(right == [list: (1, \"right a\"), (1, \"right b\")]);\nprint(list_len(merged));\nvar index = 0;\nwhile index < list_len(merged) {\n    bind entry = merged[index];\n    print(entry[0], entry[1]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "4\n1 left a\n1 left b\n1 right a\n1 right b\n"
+      }
+    },
+    {
+      "id": "right_tail",
+      "arguments": {
+        "left": [
+          [
+            "-2",
+            "L"
+          ]
+        ],
+        "right": [
+          [
+            "-1",
+            "R1"
+          ],
+          [
+            "7",
+            "R2"
+          ]
+        ]
+      },
+      "harness": "bind left = [list: (-2, \"L\")];\nbind right = [list: (-1, \"R1\"), (7, \"R2\")];\nbind merged = merge_sorted(left, right);\nassert(left == [list: (-2, \"L\")]);\nassert(right == [list: (-1, \"R1\"), (7, \"R2\")]);\nprint(list_len(merged));\nvar index = 0;\nwhile index < list_len(merged) {\n    bind entry = merged[index];\n    print(entry[0], entry[1]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n-2 L\n-1 R1\n7 R2\n"
+      }
+    },
+    {
+      "id": "left_tail",
+      "arguments": {
+        "left": [
+          [
+            "1",
+            "L1"
+          ],
+          [
+            "3",
+            "L2"
+          ]
+        ],
+        "right": [
+          [
+            "-3",
+            "R"
+          ]
+        ]
+      },
+      "harness": "bind left = [list: (1, \"L1\"), (3, \"L2\")];\nbind right = [list: (-3, \"R\")];\nbind merged = merge_sorted(left, right);\nassert(left == [list: (1, \"L1\"), (3, \"L2\")]);\nassert(right == [list: (-3, \"R\")]);\nprint(list_len(merged));\nvar index = 0;\nwhile index < list_len(merged) {\n    bind entry = merged[index];\n    print(entry[0], entry[1]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n-3 R\n1 L1\n3 L2\n"
+      }
+    },
+    {
+      "id": "interleaved",
+      "arguments": {
+        "left": [
+          [
+            "-4",
+            "a"
+          ],
+          [
+            "0",
+            "b"
+          ],
+          [
+            "8",
+            "c"
+          ]
+        ],
+        "right": [
+          [
+            "-2",
+            "d"
+          ],
+          [
+            "6",
+            "e"
+          ],
+          [
+            "9",
+            "f"
+          ]
+        ]
+      },
+      "harness": "bind left = [list: (-4, \"a\"), (0, \"b\"), (8, \"c\")];\nbind right = [list: (-2, \"d\"), (6, \"e\"), (9, \"f\")];\nbind merged = merge_sorted(left, right);\nassert(left == [list: (-4, \"a\"), (0, \"b\"), (8, \"c\")]);\nassert(right == [list: (-2, \"d\"), (6, \"e\"), (9, \"f\")]);\nprint(list_len(merged));\nvar index = 0;\nwhile index < list_len(merged) {\n    bind entry = merged[index];\n    print(entry[0], entry[1]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "6\n-4 a\n-2 d\n0 b\n6 e\n8 c\n9 f\n"
+      }
+    },
+    {
+      "id": "signed_extremes",
+      "arguments": {
+        "left": [
+          [
+            "-9223372036854775808",
+            "lowL"
+          ],
+          [
+            "9223372036854775807",
+            "highL"
+          ]
+        ],
+        "right": [
+          [
+            "-9223372036854775808",
+            "lowR"
+          ],
+          [
+            "9223372036854775807",
+            "highR"
+          ]
+        ]
+      },
+      "harness": "bind left = [list: (-9223372036854775808, \"lowL\"), (9223372036854775807, \"highL\")];\nbind right = [list: (-9223372036854775808, \"lowR\"), (9223372036854775807, \"highR\")];\nbind merged = merge_sorted(left, right);\nassert(left == [list: (-9223372036854775808, \"lowL\"), (9223372036854775807, \"highL\")]);\nassert(right == [list: (-9223372036854775808, \"lowR\"), (9223372036854775807, \"highR\")]);\nprint(list_len(merged));\nvar index = 0;\nwhile index < list_len(merged) {\n    bind entry = merged[index];\n    print(entry[0], entry[1]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "4\n-9223372036854775808 lowL\n-9223372036854775808 lowR\n9223372036854775807 highL\n9223372036854775807 highR\n"
+      }
+    },
+    {
+      "id": "empty_escaped_payloads",
+      "arguments": {
+        "left": [
+          [
+            "0",
+            ""
+          ],
+          [
+            "1",
+            "quote \" and slash \\"
+          ]
+        ],
+        "right": [
+          [
+            "0",
+            "दायाँ"
+          ]
+        ]
+      },
+      "harness": "bind left = [list: (0, \"\"), (1, \"quote \\\" and slash \\\\\")];\nbind right = [list: (0, \"दायाँ\")];\nbind merged = merge_sorted(left, right);\nassert(left == [list: (0, \"\"), (1, \"quote \\\" and slash \\\\\")]);\nassert(right == [list: (0, \"दायाँ\")]);\nprint(list_len(merged));\nvar index = 0;\nwhile index < list_len(merged) {\n    bind entry = merged[index];\n    print(entry[0], entry[1]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "3\n0 \n0 दायाँ\n1 quote \" and slash \\\n"
+      }
+    },
+    {
+      "id": "capacity_with_ties",
+      "arguments": {
+        "left": [
+          [
+            "2",
+            "L0"
+          ],
+          [
+            "2",
+            "L1"
+          ],
+          [
+            "2",
+            "L2"
+          ],
+          [
+            "2",
+            "L3"
+          ],
+          [
+            "2",
+            "L4"
+          ],
+          [
+            "2",
+            "L5"
+          ],
+          [
+            "2",
+            "L6"
+          ],
+          [
+            "2",
+            "L7"
+          ],
+          [
+            "2",
+            "L8"
+          ],
+          [
+            "2",
+            "L9"
+          ],
+          [
+            "2",
+            "L10"
+          ],
+          [
+            "2",
+            "L11"
+          ],
+          [
+            "2",
+            "L12"
+          ],
+          [
+            "2",
+            "L13"
+          ],
+          [
+            "2",
+            "L14"
+          ],
+          [
+            "2",
+            "L15"
+          ],
+          [
+            "2",
+            "L16"
+          ],
+          [
+            "2",
+            "L17"
+          ],
+          [
+            "2",
+            "L18"
+          ],
+          [
+            "2",
+            "L19"
+          ],
+          [
+            "2",
+            "L20"
+          ],
+          [
+            "2",
+            "L21"
+          ],
+          [
+            "2",
+            "L22"
+          ],
+          [
+            "2",
+            "L23"
+          ],
+          [
+            "2",
+            "L24"
+          ],
+          [
+            "2",
+            "L25"
+          ],
+          [
+            "2",
+            "L26"
+          ],
+          [
+            "2",
+            "L27"
+          ],
+          [
+            "2",
+            "L28"
+          ],
+          [
+            "2",
+            "L29"
+          ],
+          [
+            "2",
+            "L30"
+          ],
+          [
+            "2",
+            "L31"
+          ]
+        ],
+        "right": [
+          [
+            "2",
+            "R0"
+          ],
+          [
+            "2",
+            "R1"
+          ],
+          [
+            "2",
+            "R2"
+          ],
+          [
+            "2",
+            "R3"
+          ],
+          [
+            "2",
+            "R4"
+          ],
+          [
+            "2",
+            "R5"
+          ],
+          [
+            "2",
+            "R6"
+          ],
+          [
+            "2",
+            "R7"
+          ],
+          [
+            "2",
+            "R8"
+          ],
+          [
+            "2",
+            "R9"
+          ],
+          [
+            "2",
+            "R10"
+          ],
+          [
+            "2",
+            "R11"
+          ],
+          [
+            "2",
+            "R12"
+          ],
+          [
+            "2",
+            "R13"
+          ],
+          [
+            "2",
+            "R14"
+          ],
+          [
+            "2",
+            "R15"
+          ],
+          [
+            "2",
+            "R16"
+          ],
+          [
+            "2",
+            "R17"
+          ],
+          [
+            "2",
+            "R18"
+          ],
+          [
+            "2",
+            "R19"
+          ],
+          [
+            "2",
+            "R20"
+          ],
+          [
+            "2",
+            "R21"
+          ],
+          [
+            "2",
+            "R22"
+          ],
+          [
+            "2",
+            "R23"
+          ],
+          [
+            "2",
+            "R24"
+          ],
+          [
+            "2",
+            "R25"
+          ],
+          [
+            "2",
+            "R26"
+          ],
+          [
+            "2",
+            "R27"
+          ],
+          [
+            "2",
+            "R28"
+          ],
+          [
+            "2",
+            "R29"
+          ],
+          [
+            "2",
+            "R30"
+          ],
+          [
+            "2",
+            "R31"
+          ]
+        ]
+      },
+      "harness": "bind left = [list: (2, \"L0\"), (2, \"L1\"), (2, \"L2\"), (2, \"L3\"), (2, \"L4\"), (2, \"L5\"), (2, \"L6\"), (2, \"L7\"), (2, \"L8\"), (2, \"L9\"), (2, \"L10\"), (2, \"L11\"), (2, \"L12\"), (2, \"L13\"), (2, \"L14\"), (2, \"L15\"), (2, \"L16\"), (2, \"L17\"), (2, \"L18\"), (2, \"L19\"), (2, \"L20\"), (2, \"L21\"), (2, \"L22\"), (2, \"L23\"), (2, \"L24\"), (2, \"L25\"), (2, \"L26\"), (2, \"L27\"), (2, \"L28\"), (2, \"L29\"), (2, \"L30\"), (2, \"L31\")];\nbind right = [list: (2, \"R0\"), (2, \"R1\"), (2, \"R2\"), (2, \"R3\"), (2, \"R4\"), (2, \"R5\"), (2, \"R6\"), (2, \"R7\"), (2, \"R8\"), (2, \"R9\"), (2, \"R10\"), (2, \"R11\"), (2, \"R12\"), (2, \"R13\"), (2, \"R14\"), (2, \"R15\"), (2, \"R16\"), (2, \"R17\"), (2, \"R18\"), (2, \"R19\"), (2, \"R20\"), (2, \"R21\"), (2, \"R22\"), (2, \"R23\"), (2, \"R24\"), (2, \"R25\"), (2, \"R26\"), (2, \"R27\"), (2, \"R28\"), (2, \"R29\"), (2, \"R30\"), (2, \"R31\")];\nbind merged = merge_sorted(left, right);\nassert(left == [list: (2, \"L0\"), (2, \"L1\"), (2, \"L2\"), (2, \"L3\"), (2, \"L4\"), (2, \"L5\"), (2, \"L6\"), (2, \"L7\"), (2, \"L8\"), (2, \"L9\"), (2, \"L10\"), (2, \"L11\"), (2, \"L12\"), (2, \"L13\"), (2, \"L14\"), (2, \"L15\"), (2, \"L16\"), (2, \"L17\"), (2, \"L18\"), (2, \"L19\"), (2, \"L20\"), (2, \"L21\"), (2, \"L22\"), (2, \"L23\"), (2, \"L24\"), (2, \"L25\"), (2, \"L26\"), (2, \"L27\"), (2, \"L28\"), (2, \"L29\"), (2, \"L30\"), (2, \"L31\")]);\nassert(right == [list: (2, \"R0\"), (2, \"R1\"), (2, \"R2\"), (2, \"R3\"), (2, \"R4\"), (2, \"R5\"), (2, \"R6\"), (2, \"R7\"), (2, \"R8\"), (2, \"R9\"), (2, \"R10\"), (2, \"R11\"), (2, \"R12\"), (2, \"R13\"), (2, \"R14\"), (2, \"R15\"), (2, \"R16\"), (2, \"R17\"), (2, \"R18\"), (2, \"R19\"), (2, \"R20\"), (2, \"R21\"), (2, \"R22\"), (2, \"R23\"), (2, \"R24\"), (2, \"R25\"), (2, \"R26\"), (2, \"R27\"), (2, \"R28\"), (2, \"R29\"), (2, \"R30\"), (2, \"R31\")]);\nprint(list_len(merged));\nvar index = 0;\nwhile index < list_len(merged) {\n    bind entry = merged[index];\n    print(entry[0], entry[1]);\n    index += 1;\n}\n",
+      "expected": {
+        "exit_code": 0,
+        "stderr": "",
+        "stdout": "64\n2 L0\n2 L1\n2 L2\n2 L3\n2 L4\n2 L5\n2 L6\n2 L7\n2 L8\n2 L9\n2 L10\n2 L11\n2 L12\n2 L13\n2 L14\n2 L15\n2 L16\n2 L17\n2 L18\n2 L19\n2 L20\n2 L21\n2 L22\n2 L23\n2 L24\n2 L25\n2 L26\n2 L27\n2 L28\n2 L29\n2 L30\n2 L31\n2 R0\n2 R1\n2 R2\n2 R3\n2 R4\n2 R5\n2 R6\n2 R7\n2 R8\n2 R9\n2 R10\n2 R11\n2 R12\n2 R13\n2 R14\n2 R15\n2 R16\n2 R17\n2 R18\n2 R19\n2 R20\n2 R21\n2 R22\n2 R23\n2 R24\n2 R25\n2 R26\n2 R27\n2 R28\n2 R29\n2 R30\n2 R31\n"
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "stable merge",
+      "persistent key/payload list",
+      "signed sorting",
+      "two cursors"
+    ],
+    "invariant": "The output prefix is the stable ordered merge of tuples consumed by both cursors.",
+    "approach": "Compare the leading keys, move one cursor, then drain the remaining suffix without modifying input.",
+    "pitfalls": [
+      "Using a strict comparison reverses left-versus-right tie priority.",
+      "Stopping when either list ends discards the other suffix."
+    ],
+    "boundary_reason": "Test empty sides, equal keys with distinguishable payloads, extrema, alternating inputs, and both lists at the candidate cap.",
+    "usage": "Call merge_sorted with pre-sorted list<tuple<integer, string>> values; the domain limits each input to 32 rows."
+  }
+}

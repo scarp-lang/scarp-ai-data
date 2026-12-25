@@ -1,0 +1,35 @@
+pure funcra matching_hall(graph: integer) -> result<option<tuple<integer, integer, integer>>, string> {
+    if not encoded_graph_ok(graph) {
+        return new result<option<tuple<integer, integer, integer>>, string>::Err("invalid");
+    }
+    var mask = 1;
+    var winner = 0;
+    var neighbors = 0;
+    var maximum_deficit = 0;
+    while mask < 8 {
+        var left = 0;
+        var adjacent = 0;
+        while left < 3 {
+            if (mask & (1 << left)) != 0 {
+                var right = 0;
+                while right < 3 {
+                    if has_edge(graph, left, right) { adjacent |= 1 << right; }
+                    right += 1;
+                }
+            }
+            left += 1;
+        }
+        bind deficit = bits_count_ones(mask) - bits_count_ones(adjacent);
+        if deficit > maximum_deficit {
+            winner = mask;
+            neighbors = adjacent;
+            maximum_deficit = deficit;
+        }
+        mask += 1;
+    }
+    if winner == 0 {
+        return new result<option<tuple<integer, integer, integer>>, string>::Ok(new option<tuple<integer, integer, integer>>::None());
+    }
+    bind witness = new option<tuple<integer, integer, integer>>::Some((winner, neighbors, maximum_deficit));
+    return new result<option<tuple<integer, integer, integer>>, string>::Ok(witness);
+}

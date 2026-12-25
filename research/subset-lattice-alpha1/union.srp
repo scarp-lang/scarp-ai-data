@@ -1,0 +1,14 @@
+pure funcra lattice_union(left: array<integer, 8>, right: array<integer, 8>) -> option<array<integer, 8>> {
+    if not fits_lattice(left, 1000000) or not fits_lattice(right, 1000000) {
+        return new option<array<integer, 8>>::None();
+    }
+    bind left_sums = subset_butterfly(left, false);
+    bind right_sums = subset_butterfly(right, false);
+    var products = [array: 0,0,0,0,0,0,0,0];
+    var mask = 0;
+    while mask < 8 {
+        products = array_set(products, mask, left_sums[mask] * right_sums[mask]);
+        mask += 1;
+    }
+    return new option<array<integer, 8>>::Some(subset_butterfly(products, true));
+}

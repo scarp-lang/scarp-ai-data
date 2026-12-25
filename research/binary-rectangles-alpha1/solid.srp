@@ -1,0 +1,26 @@
+// Intersect row masks for each vertical span. A horizontal run contributes
+// one interval per suffix ending at the current cell.
+pure funcra rect_solid(mask: integer) -> option<integer> {
+    if not rect_valid(mask) { return new option<integer>::None(); }
+    var count = 0;
+    var top = 0;
+    while top < 4 {
+        var bottom = top;
+        var band = 15;
+        while bottom < 4 {
+            band &= rect_row(mask,bottom);
+            var c = 0;
+            var run = 0;
+            while c < 4 {
+                if (band & (1 << c)) != 0 {
+                    run += 1;
+                    count += run;
+                } else { run = 0; }
+                c += 1;
+            }
+            bottom += 1;
+        }
+        top += 1;
+    }
+    return new option<integer>::Some(count);
+}

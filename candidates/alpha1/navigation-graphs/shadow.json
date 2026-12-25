@@ -1,0 +1,25 @@
+{
+  "id": "shadowed-binding-and-shared-export",
+  "entry": "main.srp",
+  "files": {
+    "main.srp": [
+      "import [[r:import:meter|\"nav/meter.srp\"]] as [[d:import_alias:tool:main:nav/meter.srp|tool]];",
+      "import [[r:import:meter|\"nav/meter.srp\"]] as [[d:import_alias:same:main:nav/meter.srp|same]];",
+      "var [[d:binding:outer:main:mutable|amount]] = 2;",
+      "[[r:write:outer|amount]] = [[r:namespace:tool|tool]].[[r:call:step|step]]([[r:read:outer|amount]]);",
+      "{",
+      "    bind [[d:binding:inner:main|amount]] = [[r:namespace:same|same]].[[r:call:step|step]](9);",
+      "    print(\"é🙂\", [[r:read:inner|amount]]);",
+      "}",
+      "print([[r:read:outer|amount]]);"
+    ],
+    "nav/meter.srp": [
+      "pure funcra [[d:function:private:meter|private_step]]([[d:parameter:private_x:private|x]]: integer) -> integer { return [[r:read:private_x|x]] + 1; }",
+      "pub pure funcra [[d:function:step:meter:public|step]]([[d:parameter:step_x:step|x]]: integer) -> integer { return [[r:call:private|private_step]]([[r:read:step_x|x]]); }"
+    ]
+  },
+  "modules": {
+    "main": "main.srp",
+    "meter": "nav/meter.srp"
+  }
+}

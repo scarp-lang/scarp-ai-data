@@ -1,0 +1,29 @@
+pure funcra canonical_codebook(lengths: array<integer, 4>) -> option<array<integer, 4>> {
+    var leaves = 0;
+    var symbol = 0;
+    while symbol < 4 {
+        bind width = lengths[symbol];
+        if width < 1 or width > 3 { return new option<array<integer, 4>>::None(); }
+        leaves += 1 << (3 - width);
+        symbol += 1;
+    }
+    if leaves != 8 { return new option<array<integer, 4>>::None(); }
+    var codes = [array: 0, 0, 0, 0];
+    var width = 1;
+    var previous = 0;
+    var cursor = 0;
+    while width <= 3 {
+        symbol = 0;
+        while symbol < 4 {
+            if lengths[symbol] == width {
+                cursor = cursor << (width - previous);
+                codes = array_set(codes, symbol, cursor);
+                cursor += 1;
+                previous = width;
+            }
+            symbol += 1;
+        }
+        width += 1;
+    }
+    return new option<array<integer, 4>>::Some(codes);
+}

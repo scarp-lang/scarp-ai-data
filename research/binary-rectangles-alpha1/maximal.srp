@@ -1,0 +1,30 @@
+// An inclusion-maximal solid rectangle cannot extend by one row or column;
+// any strictly containing solid rectangle would permit such an extension.
+pure funcra rect_maximal(mask: integer) -> option<integer> {
+    if not rect_valid(mask) { return new option<integer>::None(); }
+    var count = 0;
+    var top = 0;
+    while top < 4 {
+        var bottom = top;
+        var band = 15;
+        while bottom < 4 {
+            band &= rect_row(mask,bottom);
+            var left = 0;
+            while left < 4 {
+                if not rect_has(band,1 << left) { left += 1; }
+                else {
+                    var end = left + 1;
+                    while end < 4 and rect_has(band,1 << end) { end += 1; }
+                    bind needed = rect_columns(left,end-1);
+                    bind grows_up = top > 0 and rect_has(rect_row(mask,top-1),needed);
+                    bind grows_down = bottom < 3 and rect_has(rect_row(mask,bottom+1),needed);
+                    if not grows_up and not grows_down { count += 1; }
+                    left = end;
+                }
+            }
+            bottom += 1;
+        }
+        top += 1;
+    }
+    return new option<integer>::Some(count);
+}

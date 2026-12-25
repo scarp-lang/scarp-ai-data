@@ -1,0 +1,20 @@
+pure funcra subset_pareto(weights: integer, values: integer) -> option<integer> {
+    if not valid_pack(weights) or not valid_pack(values) { return new option<integer>::None(); }
+    var candidate = 0;
+    var result = 0;
+    while candidate < 16 {
+        bind wc = selected_sum(weights, candidate);
+        bind vc = selected_sum(values, candidate);
+        var alternative = 0;
+        var dominated = false;
+        while alternative < 16 and not dominated {
+            bind wa = selected_sum(weights, alternative);
+            bind va = selected_sum(values, alternative);
+            if wa <= wc and va >= vc and (wa < wc or va > vc) { dominated = true; }
+            alternative += 1;
+        }
+        if not dominated { result |= 1 << candidate; }
+        candidate += 1;
+    }
+    return new option<integer>::Some(result);
+}

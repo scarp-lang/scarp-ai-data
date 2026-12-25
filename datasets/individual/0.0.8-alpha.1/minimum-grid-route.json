@@ -1,0 +1,355 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-minimum-grid-route",
+  "title": "Find the minimum-cost right/down route through a signed grid",
+  "difficulty": "intermediate",
+  "intended_use": "curated_training_candidate",
+  "contract": "Given a nonempty grid with 1 to 6 rows and columns, represented by a row-major list of integer costs from -1000000 to 1000000, return the minimum total cost from the top-left to the bottom-right moving only right or down. Count both endpoint cells once and do not modify the input.",
+  "signature": "funcra min_route_cost(cells: list<integer>, height: integer, width: integer) -> integer",
+  "reference": "funcra min_route_cost(cells: list<integer>, height: integer, width: integer) -> integer {\n    var best: list<integer> = [list: <integer>];\n    best = list_push(best, cells[0]);\n    var i = 1;\n    while i < height * width {\n        bind col = i % width;\n        if i < width {\n            best = list_push(best, best[i - 1] + cells[i]);\n        } else {\n            bind above = best[i - width];\n            if col == 0 {\n                best = list_push(best, above + cells[i]);\n            } else {\n                bind from_left = best[i - 1];\n                if above < from_left {\n                    best = list_push(best, above + cells[i]);\n                } else {\n                    best = list_push(best, from_left + cells[i]);\n                }\n            }\n        }\n        i += 1;\n    }\n    return best[i - 1];\n}\n",
+  "explanation": "Visit cells in row-major order. A route enters each interior cell from above or from the left, so its optimal cost is the cheaper predecessor plus this cell's value. On borders only one predecessor exists.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "oracle": "tools/check_individual_batch.py:expected_output",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/booleans.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/persistent_list_updates.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/tuples.srp"
+    ]
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "single_cell",
+      "arguments": {
+        "height": 1,
+        "width": 1,
+        "cells": [
+          -17
+        ]
+      },
+      "harness": "bind original = [list: -17];\nbind best = min_route_cost(original, 1, 1);\nassert(original == [list: -17]);\nprint(best);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "-17\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "single_row",
+      "arguments": {
+        "height": 1,
+        "width": 4,
+        "cells": [
+          4,
+          -6,
+          3,
+          8
+        ]
+      },
+      "harness": "bind original = [list: 4, -6, 3, 8];\nbind best = min_route_cost(original, 1, 4);\nassert(original == [list: 4, -6, 3, 8]);\nprint(best);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "9\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "single_column",
+      "arguments": {
+        "height": 4,
+        "width": 1,
+        "cells": [
+          -2,
+          4,
+          3,
+          -8
+        ]
+      },
+      "harness": "bind original = [list: -2, 4, 3, -8];\nbind best = min_route_cost(original, 4, 1);\nassert(original == [list: -2, 4, 3, -8]);\nprint(best);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "-3\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "choose_cheaper_branch",
+      "arguments": {
+        "height": 2,
+        "width": 2,
+        "cells": [
+          1,
+          9,
+          2,
+          3
+        ]
+      },
+      "harness": "bind original = [list: 1, 9, 2, 3];\nbind best = min_route_cost(original, 2, 2);\nassert(original == [list: 1, 9, 2, 3]);\nprint(best);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "6\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "prefer_upper",
+      "arguments": {
+        "height": 2,
+        "width": 2,
+        "cells": [
+          4,
+          -6,
+          10,
+          2
+        ]
+      },
+      "harness": "bind original = [list: 4, -6, 10, 2];\nbind best = min_route_cost(original, 2, 2);\nassert(original == [list: 4, -6, 10, 2]);\nprint(best);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "non_greedy",
+      "arguments": {
+        "height": 3,
+        "width": 3,
+        "cells": [
+          0,
+          1,
+          100,
+          2,
+          20,
+          100,
+          2,
+          -50,
+          0
+        ]
+      },
+      "harness": "bind original = [list: 0, 1, 100, 2, 20, 100, 2, -50, 0];\nbind best = min_route_cost(original, 3, 3);\nassert(original == [list: 0, 1, 100, 2, 20, 100, 2, -50, 0]);\nprint(best);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "-46\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "ties",
+      "arguments": {
+        "height": 2,
+        "width": 3,
+        "cells": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "harness": "bind original = [list: 1, 1, 1, 1, 1, 1];\nbind best = min_route_cost(original, 2, 3);\nassert(original == [list: 1, 1, 1, 1, 1, 1]);\nprint(best);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "4\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_endpoints",
+      "arguments": {
+        "height": 3,
+        "width": 2,
+        "cells": [
+          -3,
+          1,
+          2,
+          -3,
+          5,
+          -2
+        ]
+      },
+      "harness": "bind original = [list: -3, 1, 2, -3, 5, -2];\nbind best = min_route_cost(original, 3, 2);\nassert(original == [list: -3, 1, 2, -3, 5, -2]);\nprint(best);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "-7\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "wide_rectangle",
+      "arguments": {
+        "height": 2,
+        "width": 4,
+        "cells": [
+          5,
+          1,
+          8,
+          -9,
+          9,
+          0,
+          -4,
+          3
+        ]
+      },
+      "harness": "bind original = [list: 5, 1, 8, -9, 9, 0, -4, 3];\nbind best = min_route_cost(original, 2, 4);\nassert(original == [list: 5, 1, 8, -9, 9, 0, -4, 3]);\nprint(best);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "5\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "tall_rectangle",
+      "arguments": {
+        "height": 4,
+        "width": 2,
+        "cells": [
+          5,
+          1,
+          8,
+          -9,
+          9,
+          0,
+          -4,
+          3
+        ]
+      },
+      "harness": "bind original = [list: 5, 1, 8, -9, 9, 0, -4, 3];\nbind best = min_route_cost(original, 4, 2);\nassert(original == [list: 5, 1, 8, -9, 9, 0, -4, 3]);\nprint(best);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "max_cost",
+      "arguments": {
+        "height": 6,
+        "width": 6,
+        "cells": [
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000,
+          1000000
+        ]
+      },
+      "harness": "bind original = [list: 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000];\nbind best = min_route_cost(original, 6, 6);\nassert(original == [list: 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000]);\nprint(best);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "11000000\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "min_cost",
+      "arguments": {
+        "height": 6,
+        "width": 6,
+        "cells": [
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000,
+          -1000000
+        ]
+      },
+      "harness": "bind original = [list: -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000];\nbind best = min_route_cost(original, 6, 6);\nassert(original == [list: -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000, -1000000]);\nprint(best);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "-11000000\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "dynamic programming",
+      "row-major indexing",
+      "directed acyclic paths",
+      "signed accumulation"
+    ],
+    "invariant": "After computing index i, every prefix cost through i is the exact optimum for its endpoint.",
+    "approach": "Start with the origin cost. Propagate one available predecessor on boundaries; for interior cells compare both completed predecessor costs before adding this cell.",
+    "pitfalls": [
+      "Do not skip the origin or the destination fee.",
+      "Negative costs are valid; do not initialize inaccessible predecessors to zero.",
+      "The above entry is width cells back, even in a non-square grid."
+    ],
+    "boundary_reason": "A 1x1 route counts its single cell once. Thin grids force a single path, while signed interior costs defeat greedy local choices. With at most eleven visited cells, magnitude is bounded by 11000000.",
+    "usage": "For rows [1, 9] and [2, 3], going down then right costs 6 versus 13 going right then down."
+  }
+}

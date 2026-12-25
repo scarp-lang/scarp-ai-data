@@ -1,0 +1,312 @@
+{
+  "format": "scarp-research-word-structure/v1",
+  "intended_use": "curated_training_candidate",
+  "validation": {
+    "status": "pending"
+  },
+  "license_status": "pending_review",
+  "compiler": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+  "syntax_references": [
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/source_option_result.rs",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/loops.srp",
+    "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/docs/fixed-arrays.md"
+  ],
+  "tasks": {
+    "borders": {
+      "contract": "Return a bit set of positive proper border lengths.",
+      "invariant": "A border is simultaneously a prefix and a suffix; the full word does not qualify.",
+      "cases": [
+        [
+          "single",
+          [
+            1,
+            1
+          ],
+          "some 0"
+        ],
+        [
+          "proper_border",
+          [
+            3,
+            3
+          ],
+          "some 2"
+        ],
+        [
+          "constant",
+          [
+            0,
+            5
+          ],
+          "some 30"
+        ],
+        [
+          "invalid",
+          [
+            0,
+            6
+          ],
+          "none"
+        ],
+        [
+          "zero_length",
+          [
+            0,
+            0
+          ],
+          "some 0"
+        ],
+        [
+          "leading_zero",
+          [
+            8,
+            5
+          ],
+          "some 0"
+        ],
+        [
+          "no_border",
+          [
+            21,
+            3
+          ],
+          "some 0"
+        ],
+        [
+          "several",
+          [
+            0,
+            4
+          ],
+          "some 14"
+        ]
+      ]
+    },
+    "occurrences": {
+      "contract": "Return a bit set of all exact occurrence positions, including overlaps.",
+      "invariant": "The empty pattern matches every boundary, including the terminal boundary.",
+      "cases": [
+        [
+          "final_only",
+          [
+            9,
+            3,
+            1,
+            1
+          ],
+          "some 4"
+        ],
+        [
+          "overlapping",
+          [
+            0,
+            4,
+            0,
+            2
+          ],
+          "some 7"
+        ],
+        [
+          "empty_pattern",
+          [
+            17,
+            4,
+            0,
+            0
+          ],
+          "some 31"
+        ],
+        [
+          "oversized_pattern",
+          [
+            0,
+            1,
+            0,
+            4
+          ],
+          "some 0"
+        ],
+        [
+          "empty_both",
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          "some 1"
+        ],
+        [
+          "bad_target",
+          [
+            16,
+            2,
+            1,
+            1
+          ],
+          "none"
+        ],
+        [
+          "bad_pattern",
+          [
+            0,
+            3,
+            6,
+            1
+          ],
+          "none"
+        ],
+        [
+          "all_different",
+          [
+            21,
+            3,
+            0,
+            1
+          ],
+          "some 1"
+        ]
+      ]
+    },
+    "period": {
+      "contract": "Return the least offset that is a period, with zero for the empty word.",
+      "invariant": "Every coordinate separated by the period agrees; no divisibility promise.",
+      "cases": [
+        [
+          "incomplete_period",
+          [
+            3,
+            3
+          ],
+          "some 2"
+        ],
+        [
+          "constant",
+          [
+            0,
+            5
+          ],
+          "some 1"
+        ],
+        [
+          "without_repeat",
+          [
+            21,
+            3
+          ],
+          "some 3"
+        ],
+        [
+          "empty",
+          [
+            0,
+            0
+          ],
+          "some 0"
+        ],
+        [
+          "singleton",
+          [
+            2,
+            1
+          ],
+          "some 1"
+        ],
+        [
+          "invalid",
+          [
+            2,
+            0
+          ],
+          "none"
+        ],
+        [
+          "complete_blocks",
+          [
+            30,
+            4
+          ],
+          "some 2"
+        ],
+        [
+          "repeats_zero_prefix",
+          [
+            10,
+            5
+          ],
+          "some 5"
+        ]
+      ]
+    },
+    "rotation": {
+      "contract": "Return earliest minimal rotation offset and packed rotated word.",
+      "invariant": "Compare rotations lexicographically in symbol order and break ties by smaller offset.",
+      "cases": [
+        [
+          "earliest_tie",
+          [
+            10,
+            4
+          ],
+          "some 1 30"
+        ],
+        [
+          "not_original",
+          [
+            2,
+            3
+          ],
+          "some 1 18"
+        ],
+        [
+          "already_minimal",
+          [
+            18,
+            3
+          ],
+          "some 0 18"
+        ],
+        [
+          "empty",
+          [
+            0,
+            0
+          ],
+          "some 0 0"
+        ],
+        [
+          "constant",
+          [
+            0,
+            5
+          ],
+          "some 0 0"
+        ],
+        [
+          "invalid",
+          [
+            243,
+            5
+          ],
+          "none"
+        ],
+        [
+          "all_different",
+          [
+            7,
+            3
+          ],
+          "some 2 21"
+        ],
+        [
+          "single",
+          [
+            2,
+            1
+          ],
+          "some 0 2"
+        ]
+      ]
+    }
+  }
+}

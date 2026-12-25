@@ -1,0 +1,26 @@
+pure funcra rotated_less(word: integer, length: integer, challenger: integer, incumbent: integer) -> boolean {
+    var column = 0;
+    while column < length {
+        bind a = digit(word, (challenger + column) % length);
+        bind b = digit(word, (incumbent + column) % length);
+        if a != b { return a < b; }
+        column += 1;
+    }
+    return false;
+}
+pure funcra word_rotation(word: integer, length: integer) -> option<tuple<integer, integer>> {
+    if not valid(word, length) { return new option<tuple<integer, integer>>::None(); }
+    var best = 0;
+    var index = 1;
+    while index < length {
+        if rotated_less(word, length, index, best) { best = index; }
+        index += 1;
+    }
+    var packed = 0;
+    var column = 0;
+    while column < length {
+        packed += digit(word, (best + column) % length) * power(3, column);
+        column += 1;
+    }
+    return new option<tuple<integer, integer>>::Some((best, packed));
+}

@@ -1,0 +1,32 @@
+pure funcra legal_chain(word: integer) -> boolean {
+    return word >= 0 and word < 1024;
+}
+pure funcra dim(word: integer, index: integer) -> integer {
+    return ((word >> (2 * index)) & 3) + 1;
+}
+pure funcra matrix_plans(word: integer) -> array<integer, 5> {
+    bind a = dim(word, 0);
+    bind b = dim(word, 1);
+    bind c = dim(word, 2);
+    bind d = dim(word, 3);
+    bind e = dim(word, 4);
+    return [array: a*b*c + a*c*d + a*d*e,
+                   b*c*d + a*b*d + a*d*e,
+                   a*b*c + c*d*e + a*c*e,
+                   b*c*d + b*d*e + a*b*e,
+                   c*d*e + b*c*e + a*b*e];
+}
+pure funcra minimum_cost(costs: array<integer, 5>) -> integer {
+    var best = costs[0];
+    var i = 1;
+    while i < 5 {
+        if costs[i] < best { best = costs[i]; }
+        i += 1;
+    }
+    return best;
+}
+pure funcra top_split(index: integer) -> integer {
+    if index < 2 { return 3; }
+    if index == 2 { return 2; }
+    return 1;
+}

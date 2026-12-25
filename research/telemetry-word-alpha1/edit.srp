@@ -1,0 +1,7 @@
+pure funcra telemetry_edit(raw: integer, replacement: integer) -> option<u32> {
+    if not word_ok(raw) or not delta_ok(replacement) {
+        return new option<u32>::None();
+    }
+    bind preserved = to_u32(raw) & to_u32(4293918975);
+    return new option<u32>::Some(preserved | (delta_word(replacement) << 8));
+}
