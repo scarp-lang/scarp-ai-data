@@ -1,0 +1,741 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-arithmetic-run-summary",
+  "title": "Summarize the longest exact contiguous arithmetic runs",
+  "difficulty": "intermediate",
+  "intended_use": "curated_training_candidate",
+  "contract": "Given at most 64 signed integer values, an arithmetic run is a contiguous interval whose adjacent differences are equal as mathematical integers. Return Ok((length, earliest_start, number_of_starts)) for the globally greatest length, using zero-based starts and counting overlapping ties independently. For an empty list return Ok((0, 0, 1)); for more than 64 values return Err(length). A singleton and every adjacent pair are arithmetic.",
+  "signature": "pure funcra arithmetic_run_summary(values: list<integer>) -> result<tuple<integer, integer, integer>, string>",
+  "reference": "pure funcra arithmetic_run_summary(values: list<integer>) -> result<tuple<integer, integer, integer>, string> {\n    bind n = list_len(values);\n    if n > 64 {\n        return new result<tuple<integer, integer, integer>, string>::Err(\"length\");\n    }\n    if n == 0 {\n        return new result<tuple<integer, integer, integer>, string>::Ok((0, 0, 1));\n    }\n    if n == 1 {\n        return new result<tuple<integer, integer, integer>, string>::Ok((1, 0, 1));\n    }\n    var previous = bigint_from_integer(values[0]);\n    var prior_delta = bigint_from_integer(0);\n    var run_start = 0;\n    var best_length = 1;\n    var best_start = 0;\n    var ties = 0;\n    repeat n - 1 as step {\n        bind i = step + 1;\n        bind current = bigint_from_integer(values[i]);\n        bind delta = current - previous;\n        if i > 1 and delta != prior_delta {\n            run_start = i - 1;\n        }\n        bind length = i - run_start + 1;\n        if length > best_length {\n            best_length = length;\n            best_start = run_start;\n            ties = 1;\n        } else {\n            if length == best_length {\n                ties += 1;\n            }\n        }\n        previous = current;\n        prior_delta = delta;\n    }\n    return new result<tuple<integer, integer, integer>, string>::Ok((best_length, best_start, ties));\n}\n",
+  "explanation": "Compare successive differences after widening the operands to BigInt. A difference change breaks the old streak but the two elements defining the new edge still form a run. At every endpoint the current run is the longest arithmetic suffix; no shorter suffix can be globally optimal unless that longest suffix also has the same length. A strictly longer suffix establishes a new earliest start and resets the tie count. An equal suffix has a later start and increases the count. The checker searches full intervals widest first and identifies collinearity by multiplying endpoint and interior offsets.",
+  "compiler": {
+    "version": "0.0.8-alpha.2",
+    "commit": "65dd873ef80347ca31b29b2e0e7b3d798337a568",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.2/scarp-0.0.8-alpha.2-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "0eb7f04b2589792e0cf10490b0d01f2286599f6e0099d647b5fc0b4943c23d71"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "oracle": "tools/check_arithmetic_run_summary.py:optimum",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/65dd873ef80347ca31b29b2e0e7b3d798337a568/docs/reference/values.md",
+      "https://github.com/scarp-lang/scarp/blob/65dd873ef80347ca31b29b2e0e7b3d798337a568/examples/loops.srp"
+    ]
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "empty",
+      "arguments": {
+        "values": []
+      },
+      "harness": "bind answer = arithmetic_run_summary([list: <integer>]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "only_min",
+      "arguments": {
+        "values": [
+          "-9223372036854775808"
+        ]
+      },
+      "harness": "bind answer = arithmetic_run_summary([list: (-9223372036854775807 - 1)]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "only_max",
+      "arguments": {
+        "values": [
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind answer = arithmetic_run_summary([list: 9223372036854775807]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "constant_pair",
+      "arguments": {
+        "values": [
+          "2",
+          "2"
+        ]
+      },
+      "harness": "bind answer = arithmetic_run_summary([list: 2, 2]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "extreme_pair",
+      "arguments": {
+        "values": [
+          "-9223372036854775808",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind answer = arithmetic_run_summary([list: (-9223372036854775807 - 1), 9223372036854775807]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "flat_four",
+      "arguments": {
+        "values": [
+          "7",
+          "7",
+          "7",
+          "7"
+        ]
+      },
+      "harness": "bind answer = arithmetic_run_summary([list: 7, 7, 7, 7]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 4 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "rising_five",
+      "arguments": {
+        "values": [
+          "0",
+          "3",
+          "6",
+          "9",
+          "12"
+        ]
+      },
+      "harness": "bind answer = arithmetic_run_summary([list: 0, 3, 6, 9, 12]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 5 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "falling_four",
+      "arguments": {
+        "values": [
+          "11",
+          "8",
+          "5",
+          "2"
+        ]
+      },
+      "harness": "bind answer = arithmetic_run_summary([list: 11, 8, 5, 2]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 4 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "monotone_not_arithmetic",
+      "arguments": {
+        "values": [
+          "0",
+          "1",
+          "3",
+          "6"
+        ]
+      },
+      "harness": "bind answer = arithmetic_run_summary([list: 0, 1, 3, 6]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 0 3\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "overlap_bridge",
+      "arguments": {
+        "values": [
+          "0",
+          "8",
+          "9",
+          "10"
+        ]
+      },
+      "harness": "bind answer = arithmetic_run_summary([list: 0, 8, 9, 10]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 3 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "two_equal_maxima",
+      "arguments": {
+        "values": [
+          "0",
+          "2",
+          "4",
+          "100",
+          "110",
+          "120"
+        ]
+      },
+      "harness": "bind answer = arithmetic_run_summary([list: 0, 2, 4, 100, 110, 120]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 3 0 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "three_equal_maxima",
+      "arguments": {
+        "values": [
+          "0",
+          "1",
+          "2",
+          "4",
+          "6",
+          "9",
+          "12"
+        ]
+      },
+      "harness": "bind answer = arithmetic_run_summary([list: 0, 1, 2, 4, 6, 9, 12]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 3 0 3\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "erase_old_ties",
+      "arguments": {
+        "values": [
+          "0",
+          "8",
+          "1",
+          "2",
+          "3"
+        ]
+      },
+      "harness": "bind answer = arithmetic_run_summary([list: 0, 8, 1, 2, 3]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 3 2 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "three_distinct_pairs",
+      "arguments": {
+        "values": [
+          "0",
+          "2",
+          "1",
+          "5"
+        ]
+      },
+      "harness": "bind answer = arithmetic_run_summary([list: 0, 2, 1, 5]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 0 3\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "constant_tail",
+      "arguments": {
+        "values": [
+          "0",
+          "5",
+          "10",
+          "12",
+          "12",
+          "12",
+          "12"
+        ]
+      },
+      "harness": "bind answer = arithmetic_run_summary([list: 0, 5, 10, 12, 12, 12, 12]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 4 3 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "constant_head",
+      "arguments": {
+        "values": [
+          "5",
+          "5",
+          "5",
+          "5",
+          "10",
+          "15"
+        ]
+      },
+      "harness": "bind answer = arithmetic_run_summary([list: 5, 5, 5, 5, 10, 15]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 4 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "crossing_zero",
+      "arguments": {
+        "values": [
+          "-12",
+          "-6",
+          "0",
+          "6",
+          "12"
+        ]
+      },
+      "harness": "bind answer = arithmetic_run_summary([list: -12, -6, 0, 6, 12]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 5 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "false_join_if_truncated",
+      "arguments": {
+        "values": [
+          "-4294967296",
+          "0",
+          "0"
+        ]
+      },
+      "harness": "bind answer = arithmetic_run_summary([list: -4294967296, 0, 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 0 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "false_join_if_i64_wrapped",
+      "arguments": {
+        "values": [
+          "-9223372036854775808",
+          "0",
+          "-9223372036854775808"
+        ]
+      },
+      "harness": "bind answer = arithmetic_run_summary([list: (-9223372036854775807 - 1), 0, (-9223372036854775807 - 1)]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 0 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "extreme_fall",
+      "arguments": {
+        "values": [
+          "9223372036854775807",
+          "0",
+          "-9223372036854775807"
+        ]
+      },
+      "harness": "bind answer = arithmetic_run_summary([list: 9223372036854775807, 0, -9223372036854775807]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 3 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "wide_exact_rise",
+      "arguments": {
+        "values": [
+          "-9223372036854775808",
+          "-1",
+          "9223372036854775806"
+        ]
+      },
+      "harness": "bind answer = arithmetic_run_summary([list: (-9223372036854775807 - 1), -1, 9223372036854775806]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 3 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "wide_exact_fall",
+      "arguments": {
+        "values": [
+          "9223372036854775806",
+          "-1",
+          "-9223372036854775808"
+        ]
+      },
+      "harness": "bind answer = arithmetic_run_summary([list: 9223372036854775806, -1, (-9223372036854775807 - 1)]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 3 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "near_min_increasing",
+      "arguments": {
+        "values": [
+          "-9223372036854775808",
+          "-9223372036854775806",
+          "-9223372036854775804",
+          "-9223372036854775802"
+        ]
+      },
+      "harness": "bind answer = arithmetic_run_summary([list: (-9223372036854775807 - 1), -9223372036854775806, -9223372036854775804, -9223372036854775802]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 4 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "near_max_decreasing",
+      "arguments": {
+        "values": [
+          "9223372036854775807",
+          "9223372036854775805",
+          "9223372036854775803",
+          "9223372036854775801"
+        ]
+      },
+      "harness": "bind answer = arithmetic_run_summary([list: 9223372036854775807, 9223372036854775805, 9223372036854775803, 9223372036854775801]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 4 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "later_winner_disjoint",
+      "arguments": {
+        "values": [
+          "0",
+          "2",
+          "4",
+          "30",
+          "50",
+          "70",
+          "90"
+        ]
+      },
+      "harness": "bind answer = arithmetic_run_summary([list: 0, 2, 4, 30, 50, 70, 90]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 4 3 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "excluded_noncontiguous",
+      "arguments": {
+        "values": [
+          "0",
+          "100",
+          "1",
+          "500",
+          "2",
+          "7",
+          "3"
+        ]
+      },
+      "harness": "bind answer = arithmetic_run_summary([list: 0, 100, 1, 500, 2, 7, 3]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 0 6\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "join_at_shared_endpoint",
+      "arguments": {
+        "values": [
+          "0",
+          "10",
+          "20",
+          "21",
+          "22",
+          "23"
+        ]
+      },
+      "harness": "bind answer = arithmetic_run_summary([list: 0, 10, 20, 21, 22, 23]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 4 2 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "length_64_constant",
+      "arguments": {
+        "values": [
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4",
+          "4"
+        ]
+      },
+      "harness": "bind answer = arithmetic_run_summary([list: 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 64 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "length_64_alternating",
+      "arguments": {
+        "values": [
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807",
+          "-9223372036854775808",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind answer = arithmetic_run_summary([list: (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807, (-9223372036854775807 - 1), 9223372036854775807]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 0 63\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "length_65_constant",
+      "arguments": {
+        "values": [
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5",
+          "5"
+        ]
+      },
+      "harness": "bind answer = arithmetic_run_summary([list: 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error length\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "contiguous intervals",
+      "exact signed differences",
+      "longest suffix invariant",
+      "ties and witnesses"
+    ],
+    "invariant": "After each endpoint, run_start starts its longest arithmetic suffix, and the best tuple summarizes all completed endpoints.",
+    "approach": "Widen before subtracting, start a new suffix on a changed edge, and update the best length, start, and multiplicity together.",
+    "pitfalls": [
+      "subtracting before widening",
+      "mistaking a subsequence for a contiguous interval",
+      "dropping the shared endpoint",
+      "retaining ties from a shorter run"
+    ],
+    "boundary_reason": "The 64-value limit is checked first; the empty convention avoids reading a missing first value; an extreme signed pair can differ by 2^64-1.",
+    "usage": "Locate longest exactly steady-step telemetry segments, including constant stretches and tied locations."
+  }
+}

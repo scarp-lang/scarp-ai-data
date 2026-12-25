@@ -1,0 +1,764 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-retained-water-profile",
+  "title": "Compute exact retained water and deepest wet column",
+  "difficulty": "intermediate",
+  "intended_use": "curated_training_candidate",
+  "contract": "Given at most 64 nonnegative signed 64-bit heights, treat the first and last columns as open ends. At position i the depth is max(0, min(max(heights[0..i]), max(heights[i..last])) - heights[i]). Return Ok((exact_BigInt_total_depth, earliest_deepest_wet_index, number_of_positive_depth_positions)); the zero-based index is -1 if all depths are zero, including empty input. More than 64 entries returns Err(length) before any negative height; otherwise any negative returns Err(negative). Do not mutate the list.",
+  "signature": "pure funcra retained_water_profile(heights: list<integer>) -> result<tuple<bigint, integer, integer>, string>",
+  "reference": "pure funcra retained_water_profile(heights: list<integer>) -> result<tuple<bigint, integer, integer>, string> {\n    bind n = list_len(heights);\n    if n > 64 {\n        return new result<tuple<bigint, integer, integer>, string>::Err(\"length\");\n    }\n    repeat n as j {\n        if heights[j] < 0 {\n            return new result<tuple<bigint, integer, integer>, string>::Err(\"negative\");\n        }\n    }\n    var left = 0;\n    var right = n - 1;\n    var left_peak = 0;\n    var right_peak = 0;\n    var total = bigint_from_integer(0);\n    var deepest = 0;\n    var earliest = -1;\n    var wet = 0;\n    repeat n as step {\n        var pos = left;\n        var depth = 0;\n        if left_peak <= right_peak {\n            bind next = heights[left];\n            if next > left_peak {\n                left_peak = next;\n            }\n            depth = left_peak - next;\n            left += 1;\n        } else {\n            pos = right;\n            bind next = heights[right];\n            if next > right_peak {\n                right_peak = next;\n            }\n            depth = right_peak - next;\n            right -= 1;\n        }\n        if depth > 0 {\n            total += bigint_from_integer(depth);\n            wet += 1;\n            if depth > deepest or (depth == deepest and pos < earliest) {\n                deepest = depth;\n                earliest = pos;\n            }\n        }\n    }\n    return new result<tuple<bigint, integer, integer>, string>::Ok((total, earliest, wet));\n}\n",
+  "explanation": "Exact volume is the sum of unit-width column depths. Visit the side whose already-seen peak is lower. When its new column is under that peak, the other side has a wall at least as high and the computed depth is final. A new wall at or above the peak is itself dry. Widen each nonnegative depth before adding it; although individual depths fit in signed 64 bits, their sum need not. Since the traversal does not visit all columns in increasing index order, explicitly break equal positive-depth ties by the earlier index. The verifier integrates enclosed runs over horizontal height bands instead of using this pointer invariant.",
+  "compiler": {
+    "version": "0.0.8-alpha.2",
+    "commit": "65dd873ef80347ca31b29b2e0e7b3d798337a568",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.2/scarp-0.0.8-alpha.2-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "0eb7f04b2589792e0cf10490b0d01f2286599f6e0099d647b5fc0b4943c23d71"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "oracle": "tools/check_retained_water_profile.py:optimum",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/65dd873ef80347ca31b29b2e0e7b3d798337a568/docs/reference/values.md",
+      "https://github.com/scarp-lang/scarp/blob/65dd873ef80347ca31b29b2e0e7b3d798337a568/examples/loops.srp"
+    ]
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "empty",
+      "arguments": {
+        "heights": []
+      },
+      "harness": "bind original = [list: <integer>];\nbind answer = retained_water_profile(original);\nassert(original == [list: <integer>]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 -1 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "single_zero",
+      "arguments": {
+        "heights": [
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: 0];\nbind answer = retained_water_profile(original);\nassert(original == [list: 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 -1 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "single_max",
+      "arguments": {
+        "heights": [
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind original = [list: 9223372036854775807];\nbind answer = retained_water_profile(original);\nassert(original == [list: 9223372036854775807]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 -1 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "one_basin",
+      "arguments": {
+        "heights": [
+          "4",
+          "1",
+          "4"
+        ]
+      },
+      "harness": "bind original = [list: 4, 1, 4];\nbind answer = retained_water_profile(original);\nassert(original == [list: 4, 1, 4]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 3 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_floor",
+      "arguments": {
+        "heights": [
+          "2",
+          "0",
+          "2"
+        ]
+      },
+      "harness": "bind original = [list: 2, 0, 2];\nbind answer = retained_water_profile(original);\nassert(original == [list: 2, 0, 2]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "rising",
+      "arguments": {
+        "heights": [
+          "0",
+          "1",
+          "2",
+          "3"
+        ]
+      },
+      "harness": "bind original = [list: 0, 1, 2, 3];\nbind answer = retained_water_profile(original);\nassert(original == [list: 0, 1, 2, 3]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 -1 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "falling",
+      "arguments": {
+        "heights": [
+          "3",
+          "2",
+          "1",
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: 3, 2, 1, 0];\nbind answer = retained_water_profile(original);\nassert(original == [list: 3, 2, 1, 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 -1 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "flat",
+      "arguments": {
+        "heights": [
+          "4",
+          "4",
+          "4",
+          "4"
+        ]
+      },
+      "harness": "bind original = [list: 4, 4, 4, 4];\nbind answer = retained_water_profile(original);\nassert(original == [list: 4, 4, 4, 4]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 -1 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "right_wall_smaller",
+      "arguments": {
+        "heights": [
+          "5",
+          "0",
+          "1",
+          "3"
+        ]
+      },
+      "harness": "bind original = [list: 5, 0, 1, 3];\nbind answer = retained_water_profile(original);\nassert(original == [list: 5, 0, 1, 3]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 5 1 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "left_wall_smaller",
+      "arguments": {
+        "heights": [
+          "3",
+          "1",
+          "0",
+          "5"
+        ]
+      },
+      "harness": "bind original = [list: 3, 1, 0, 5];\nbind answer = retained_water_profile(original);\nassert(original == [list: 3, 1, 0, 5]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 5 2 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "split_equal_depth",
+      "arguments": {
+        "heights": [
+          "5",
+          "1",
+          "5",
+          "1",
+          "5"
+        ]
+      },
+      "harness": "bind original = [list: 5, 1, 5, 1, 5];\nbind answer = retained_water_profile(original);\nassert(original == [list: 5, 1, 5, 1, 5]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 8 1 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "late_left_witness",
+      "arguments": {
+        "heights": [
+          "5",
+          "2",
+          "4",
+          "1",
+          "4"
+        ]
+      },
+      "harness": "bind original = [list: 5, 2, 4, 1, 4];\nbind answer = retained_water_profile(original);\nassert(original == [list: 5, 2, 4, 1, 4]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 5 3 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "wide_floor",
+      "arguments": {
+        "heights": [
+          "4",
+          "0",
+          "0",
+          "0",
+          "4"
+        ]
+      },
+      "harness": "bind original = [list: 4, 0, 0, 0, 4];\nbind answer = retained_water_profile(original);\nassert(original == [list: 4, 0, 0, 0, 4]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 12 1 3\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "stepped_floor",
+      "arguments": {
+        "heights": [
+          "8",
+          "0",
+          "2",
+          "4",
+          "3",
+          "1",
+          "7"
+        ]
+      },
+      "harness": "bind original = [list: 8, 0, 2, 4, 3, 1, 7];\nbind answer = retained_water_profile(original);\nassert(original == [list: 8, 0, 2, 4, 3, 1, 7]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 25 1 5\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "big_volume",
+      "arguments": {
+        "heights": [
+          "9223372036854775807",
+          "0",
+          "0",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind original = [list: 9223372036854775807, 0, 0, 9223372036854775807];\nbind answer = retained_water_profile(original);\nassert(original == [list: 9223372036854775807, 0, 0, 9223372036854775807]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 18446744073709551614 1 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "one_full_depth",
+      "arguments": {
+        "heights": [
+          "9223372036854775807",
+          "0",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind original = [list: 9223372036854775807, 0, 9223372036854775807];\nbind answer = retained_water_profile(original);\nassert(original == [list: 9223372036854775807, 0, 9223372036854775807]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 9223372036854775807 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "near_max_gap",
+      "arguments": {
+        "heights": [
+          "9223372036854775807",
+          "9223372036854775806",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind original = [list: 9223372036854775807, 9223372036854775806, 9223372036854775807];\nbind answer = retained_water_profile(original);\nassert(original == [list: 9223372036854775807, 9223372036854775806, 9223372036854775807]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "peak_variation",
+      "arguments": {
+        "heights": [
+          "0",
+          "4",
+          "1",
+          "3",
+          "2",
+          "5",
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: 0, 4, 1, 3, 2, 5, 0];\nbind answer = retained_water_profile(original);\nassert(original == [list: 0, 4, 1, 3, 2, 5, 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 6 2 3\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "end_open",
+      "arguments": {
+        "heights": [
+          "0",
+          "9",
+          "1",
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: 0, 9, 1, 0];\nbind answer = retained_water_profile(original);\nassert(original == [list: 0, 9, 1, 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 -1 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_single",
+      "arguments": {
+        "heights": [
+          "-1"
+        ]
+      },
+      "harness": "bind original = [list: -1];\nbind answer = retained_water_profile(original);\nassert(original == [list: -1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error negative\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_minimum",
+      "arguments": {
+        "heights": [
+          "-9223372036854775808",
+          "0",
+          "3"
+        ]
+      },
+      "harness": "bind original = [list: (-9223372036854775807 - 1), 0, 3];\nbind answer = retained_water_profile(original);\nassert(original == [list: (-9223372036854775807 - 1), 0, 3]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error negative\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_after_water",
+      "arguments": {
+        "heights": [
+          "7",
+          "0",
+          "7",
+          "-2"
+        ]
+      },
+      "harness": "bind original = [list: 7, 0, 7, -2];\nbind answer = retained_water_profile(original);\nassert(original == [list: 7, 0, 7, -2]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error negative\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "cap_64",
+      "arguments": {
+        "heights": [
+          "9223372036854775807",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind original = [list: 9223372036854775807, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9223372036854775807];\nbind answer = retained_water_profile(original);\nassert(original == [list: 9223372036854775807, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9223372036854775807]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 571849066284996100034 1 62\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "cap_65",
+      "arguments": {
+        "heights": [
+          "4",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "4"
+        ]
+      },
+      "harness": "bind original = [list: 4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 4];\nbind answer = retained_water_profile(original);\nassert(original == [list: 4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 4]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error length\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "cap_before_negative",
+      "arguments": {
+        "heights": [
+          "-1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];\nbind answer = retained_water_profile(original);\nassert(original == [list: -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error length\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_last_at_cap",
+      "arguments": {
+        "heights": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-1"
+        ]
+      },
+      "harness": "bind original = [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1];\nbind answer = retained_water_profile(original);\nassert(original == [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error negative\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "repeated_hills",
+      "arguments": {
+        "heights": [
+          "7",
+          "1",
+          "4",
+          "2",
+          "7",
+          "0",
+          "1",
+          "7"
+        ]
+      },
+      "harness": "bind original = [list: 7, 1, 4, 2, 7, 0, 1, 7];\nbind answer = retained_water_profile(original);\nassert(original == [list: 7, 1, 4, 2, 7, 0, 1, 7]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 27 5 5\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "edge_valleys",
+      "arguments": {
+        "heights": [
+          "5",
+          "0",
+          "4",
+          "0",
+          "6",
+          "1",
+          "6"
+        ]
+      },
+      "harness": "bind original = [list: 5, 0, 4, 0, 6, 1, 6];\nbind answer = retained_water_profile(original);\nassert(original == [list: 5, 0, 4, 0, 6, 1, 6]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 16 1 4\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "two-pointer scanning",
+      "boundary maxima",
+      "exact BigInt accumulation",
+      "index tie-breaking"
+    ],
+    "invariant": "Each processed column has its final depth. When an unprocessed column lies below the chosen side's peak, the known opposite peak is at least as tall.",
+    "approach": "Choose the side with the smaller known peak, update it, then add the settled depth and explicitly compare tied indices.",
+    "pitfalls": [
+      "accumulating depths in signed 64 bits",
+      "counting dry columns",
+      "choosing the latest deepest index",
+      "checking negative heights before the size cap"
+    ],
+    "boundary_reason": "The 64-item cap precedes validation; an empty or dry profile has no witness; a guaranteed nonnegative depth cannot overflow an integer but all depths combined can.",
+    "usage": "Summarize exact one-dimensional terrain pockets, including depressions with unequal boundary heights."
+  }
+}

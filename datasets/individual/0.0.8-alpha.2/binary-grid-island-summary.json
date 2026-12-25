@@ -1,0 +1,992 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-binary-grid-island-summary",
+  "title": "Summarize the four-connected islands and exposed edges in a binary grid",
+  "difficulty": "intermediate",
+  "intended_use": "curated_training_candidate",
+  "contract": "Given a row-major list cells and a width, accept widths 1 through 8, list length at most 64 divisible by width, and height at most 8, including zero. Otherwise return Err(shape) before reading cell values. On valid dimensions, a cell other than 0 or 1 returns Err(cell). A 1 is land; only shared sides join land cells. Return Ok(component count, total exposed unit sides, largest area, earliest seed index). An edge is exposed if its neighbor is water or outside the grid, so holes contribute. Use the smallest flat row-major index in each component as its seed and prefer the smaller seed on equal largest area. With no land return Ok(0, 0, 0, -1). Neither input value changes. No row wrapping.",
+  "signature": "pure funcra summarize_islands(cells: list<integer>, width: integer) -> result<tuple<integer, integer, integer, integer>, string>",
+  "reference": "pure funcra summarize_islands(cells: list<integer>, width: integer) -> result<tuple<integer, integer, integer, integer>, string> {\n    bind n = list_len(cells);\n    if width < 1 or width > 8 or n > 64 {\n        return new result<tuple<integer, integer, integer, integer>, string>::Err(\"shape\");\n    }\n    if n % width != 0 or n / width > 8 {\n        return new result<tuple<integer, integer, integer, integer>, string>::Err(\"shape\");\n    }\n    var seen = [list: <boolean>];\n    repeat n as i {\n        if cells[i] != 0 and cells[i] != 1 {\n            return new result<tuple<integer, integer, integer, integer>, string>::Err(\"cell\");\n        }\n        seen = list_push(seen, false);\n    }\n    var islands = 0;\n    var perimeter = 0;\n    var best_area = 0;\n    var best_seed = -1;\n    repeat n as seed {\n        if cells[seed] == 1 and not seen[seed] {\n            islands += 1;\n            var queue = [list: seed];\n            seen = list_set(seen, seed, true);\n            var read = 0;\n            var area = 0;\n            while read < list_len(queue) {\n                bind index = queue[read];\n                read += 1;\n                area += 1;\n                bind column = index % width;\n                var left = -1;\n                var right = -1;\n                if column > 0 { left = index - 1; }\n                if column + 1 < width { right = index + 1; }\n                bind neighbors = [list: index - width, index + width, left, right];\n                repeat 4 as direction {\n                    bind next = neighbors[direction];\n                    if next < 0 or next >= n {\n                        perimeter += 1;\n                    } else {\n                        if cells[next] == 0 {\n                            perimeter += 1;\n                        } elif not seen[next] {\n                            seen = list_set(seen, next, true);\n                            queue = list_push(queue, next);\n                        }\n                    }\n                }\n            }\n            if area > best_area {\n                best_area = area;\n                best_seed = seed;\n            }\n        }\n    }\n    return new result<tuple<integer, integer, integer, integer>, string>::Ok((islands, perimeter, best_area, best_seed));\n}\n",
+  "explanation": "Validate dimensions before constructing neighbors. Scan row-major, beginning one breadth-first search at each unvisited land cell, which is that component's smallest index. Mark land visited when enqueued. Count one unit for each inspected side that reaches water or the exterior. The queue visits every land cell exactly once, and every visited cell inspects all four sides. Change the winning seed only when a strictly larger component appears. The Python oracle uses disjoint sets and counts exposed edges globally as four per land cell minus two per shared side; it neither uses the visit order nor repeats the reference's neighbor guards.",
+  "compiler": {
+    "version": "0.0.8-alpha.2",
+    "commit": "65dd873ef80347ca31b29b2e0e7b3d798337a568",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.2/scarp-0.0.8-alpha.2-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "0eb7f04b2589792e0cf10490b0d01f2286599f6e0099d647b5fc0b4943c23d71"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "oracle": "tools/check_island_summary.py:summary",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/65dd873ef80347ca31b29b2e0e7b3d798337a568/docs/reference/values.md",
+      "https://github.com/scarp-lang/scarp/blob/65dd873ef80347ca31b29b2e0e7b3d798337a568/examples/persistent_list_updates.srp"
+    ]
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "learning": {
+    "concepts": [
+      "breadth-first search",
+      "connected components",
+      "row-major indexing",
+      "deterministic tie-breaking"
+    ],
+    "invariant": "A queued land cell is already marked; every newly discovered shared-side land neighbor is enqueued exactly once.",
+    "approach": "Scan unvisited land in index order, explore only side-adjacent cells, and add exposed sides exactly once from the land side.",
+    "pitfalls": [
+      "Joining diagonals",
+      "Wrapping the last column to the next row",
+      "Ignoring hole boundaries",
+      "Overwriting an earlier best component on tied area"
+    ],
+    "boundary_reason": "Bounded validated dimensions avoid division by zero and cap persistent list work. Empty grids have no seed.",
+    "usage": "Summarize small occupancy masks, including separated islands and holes, reproducibly."
+  },
+  "cases": [
+    {
+      "id": "empty",
+      "arguments": {
+        "cells": [],
+        "width": "1"
+      },
+      "harness": "bind input = [list: <integer>];\nbind answer = summarize_islands(input, 1);\nassert(input == [list: <integer>]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 0 0 -1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "empty_max_width",
+      "arguments": {
+        "cells": [],
+        "width": "8"
+      },
+      "harness": "bind input = [list: <integer>];\nbind answer = summarize_islands(input, 8);\nassert(input == [list: <integer>]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 0 0 -1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "water",
+      "arguments": {
+        "cells": [
+          "0"
+        ],
+        "width": "1"
+      },
+      "harness": "bind input = [list: 0];\nbind answer = summarize_islands(input, 1);\nassert(input == [list: 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 0 0 -1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "land",
+      "arguments": {
+        "cells": [
+          "1"
+        ],
+        "width": "1"
+      },
+      "harness": "bind input = [list: 1];\nbind answer = summarize_islands(input, 1);\nassert(input == [list: 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 4 1 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "diagonal",
+      "arguments": {
+        "cells": [
+          "1",
+          "0",
+          "0",
+          "1"
+        ],
+        "width": "2"
+      },
+      "harness": "bind input = [list: 1, 0, 0, 1];\nbind answer = summarize_islands(input, 2);\nassert(input == [list: 1, 0, 0, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 8 1 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "no_row_wrap",
+      "arguments": {
+        "cells": [
+          "0",
+          "1",
+          "1",
+          "0"
+        ],
+        "width": "2"
+      },
+      "harness": "bind input = [list: 0, 1, 1, 0];\nbind answer = summarize_islands(input, 2);\nassert(input == [list: 0, 1, 1, 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 8 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "horizontal",
+      "arguments": {
+        "cells": [
+          "1",
+          "1"
+        ],
+        "width": "2"
+      },
+      "harness": "bind input = [list: 1, 1];\nbind answer = summarize_islands(input, 2);\nassert(input == [list: 1, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 6 2 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "vertical",
+      "arguments": {
+        "cells": [
+          "1",
+          "1"
+        ],
+        "width": "1"
+      },
+      "harness": "bind input = [list: 1, 1];\nbind answer = summarize_islands(input, 1);\nassert(input == [list: 1, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 6 2 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "ring",
+      "arguments": {
+        "cells": [
+          "1",
+          "1",
+          "1",
+          "1",
+          "0",
+          "1",
+          "1",
+          "1",
+          "1"
+        ],
+        "width": "3"
+      },
+      "harness": "bind input = [list: 1, 1, 1, 1, 0, 1, 1, 1, 1];\nbind answer = summarize_islands(input, 3);\nassert(input == [list: 1, 1, 1, 1, 0, 1, 1, 1, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 16 8 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "solid_cap",
+      "arguments": {
+        "cells": [
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1"
+        ],
+        "width": "8"
+      },
+      "harness": "bind input = [list: 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];\nbind answer = summarize_islands(input, 8);\nassert(input == [list: 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 32 64 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "water_cap",
+      "arguments": {
+        "cells": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "width": "8"
+      },
+      "harness": "bind input = [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];\nbind answer = summarize_islands(input, 8);\nassert(input == [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 0 0 -1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "even_checker",
+      "arguments": {
+        "cells": [
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1"
+        ],
+        "width": "8"
+      },
+      "harness": "bind input = [list: 1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1];\nbind answer = summarize_islands(input, 8);\nassert(input == [list: 1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 32 128 1 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "odd_checker",
+      "arguments": {
+        "cells": [
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0"
+        ],
+        "width": "8"
+      },
+      "harness": "bind input = [list: 0, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0];\nbind answer = summarize_islands(input, 8);\nassert(input == [list: 0, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 32 128 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "tie_two",
+      "arguments": {
+        "cells": [
+          "1",
+          "1",
+          "0",
+          "1",
+          "1"
+        ],
+        "width": "5"
+      },
+      "harness": "bind input = [list: 1, 1, 0, 1, 1];\nbind answer = summarize_islands(input, 5);\nassert(input == [list: 1, 1, 0, 1, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 12 2 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "largest_later",
+      "arguments": {
+        "cells": [
+          "1",
+          "0",
+          "0",
+          "1",
+          "1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "width": "5"
+      },
+      "harness": "bind input = [list: 1, 0, 0, 1, 1, 0, 0, 0, 0, 1];\nbind answer = summarize_islands(input, 5);\nassert(input == [list: 1, 0, 0, 1, 1, 0, 0, 0, 0, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 12 3 3\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "bent_component",
+      "arguments": {
+        "cells": [
+          "0",
+          "1",
+          "0",
+          "0",
+          "1",
+          "1"
+        ],
+        "width": "3"
+      },
+      "harness": "bind input = [list: 0, 1, 0, 0, 1, 1];\nbind answer = summarize_islands(input, 3);\nassert(input == [list: 0, 1, 0, 0, 1, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 8 3 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "bridge_merge",
+      "arguments": {
+        "cells": [
+          "1",
+          "0",
+          "1",
+          "1",
+          "1",
+          "1"
+        ],
+        "width": "3"
+      },
+      "harness": "bind input = [list: 1, 0, 1, 1, 1, 1];\nbind answer = summarize_islands(input, 3);\nassert(input == [list: 1, 0, 1, 1, 1, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 12 5 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "inner_island",
+      "arguments": {
+        "cells": [
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "0",
+          "0",
+          "0",
+          "1",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "1",
+          "0",
+          "0",
+          "0",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1"
+        ],
+        "width": "5"
+      },
+      "harness": "bind input = [list: 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1];\nbind answer = summarize_islands(input, 5);\nassert(input == [list: 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 36 16 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "four_corners",
+      "arguments": {
+        "cells": [
+          "1",
+          "0",
+          "1",
+          "0",
+          "0",
+          "0",
+          "1",
+          "0",
+          "1"
+        ],
+        "width": "3"
+      },
+      "harness": "bind input = [list: 1, 0, 1, 0, 0, 0, 1, 0, 1];\nbind answer = summarize_islands(input, 3);\nassert(input == [list: 1, 0, 1, 0, 0, 0, 1, 0, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 4 16 1 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "last_row",
+      "arguments": {
+        "cells": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+        ],
+        "width": "3"
+      },
+      "harness": "bind input = [list: 0, 0, 0, 0, 0, 1];\nbind answer = summarize_islands(input, 3);\nassert(input == [list: 0, 0, 0, 0, 0, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 4 1 5\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "thin_row_cap",
+      "arguments": {
+        "cells": [
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1"
+        ],
+        "width": "8"
+      },
+      "harness": "bind input = [list: 1, 1, 1, 1, 1, 1, 1, 1];\nbind answer = summarize_islands(input, 8);\nassert(input == [list: 1, 1, 1, 1, 1, 1, 1, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 18 8 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "thin_column_cap",
+      "arguments": {
+        "cells": [
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1"
+        ],
+        "width": "1"
+      },
+      "harness": "bind input = [list: 1, 1, 1, 1, 1, 1, 1, 1];\nbind answer = summarize_islands(input, 1);\nassert(input == [list: 1, 1, 1, 1, 1, 1, 1, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 18 8 0\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "zero_width",
+      "arguments": {
+        "cells": [],
+        "width": "0"
+      },
+      "harness": "bind input = [list: <integer>];\nbind answer = summarize_islands(input, 0);\nassert(input == [list: <integer>]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error shape\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "negative_width",
+      "arguments": {
+        "cells": [],
+        "width": "-1"
+      },
+      "harness": "bind input = [list: <integer>];\nbind answer = summarize_islands(input, -1);\nassert(input == [list: <integer>]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error shape\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "wide_grid",
+      "arguments": {
+        "cells": [
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1"
+        ],
+        "width": "9"
+      },
+      "harness": "bind input = [list: 1, 1, 1, 1, 1, 1, 1, 1, 1];\nbind answer = summarize_islands(input, 9);\nassert(input == [list: 1, 1, 1, 1, 1, 1, 1, 1, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error shape\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "row_limit",
+      "arguments": {
+        "cells": [
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1"
+        ],
+        "width": "1"
+      },
+      "harness": "bind input = [list: 1, 1, 1, 1, 1, 1, 1, 1, 1];\nbind answer = summarize_islands(input, 1);\nassert(input == [list: 1, 1, 1, 1, 1, 1, 1, 1, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error shape\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "length_cap_plus_one",
+      "arguments": {
+        "cells": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "2"
+        ],
+        "width": "8"
+      },
+      "harness": "bind input = [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2];\nbind answer = summarize_islands(input, 8);\nassert(input == [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error shape\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "ragged_bad_cell",
+      "arguments": {
+        "cells": [
+          "0",
+          "1",
+          "2"
+        ],
+        "width": "2"
+      },
+      "harness": "bind input = [list: 0, 1, 2];\nbind answer = summarize_islands(input, 2);\nassert(input == [list: 0, 1, 2]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error shape\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "ragged",
+      "arguments": {
+        "cells": [
+          "0",
+          "1",
+          "0"
+        ],
+        "width": "2"
+      },
+      "harness": "bind input = [list: 0, 1, 0];\nbind answer = summarize_islands(input, 2);\nassert(input == [list: 0, 1, 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error shape\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "invalid_low",
+      "arguments": {
+        "cells": [
+          "-1"
+        ],
+        "width": "1"
+      },
+      "harness": "bind input = [list: -1];\nbind answer = summarize_islands(input, 1);\nassert(input == [list: -1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error cell\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "invalid_high",
+      "arguments": {
+        "cells": [
+          "2"
+        ],
+        "width": "1"
+      },
+      "harness": "bind input = [list: 2];\nbind answer = summarize_islands(input, 1);\nassert(input == [list: 2]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error cell\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "invalid_minimum",
+      "arguments": {
+        "cells": [
+          "-9223372036854775808"
+        ],
+        "width": "1"
+      },
+      "harness": "bind input = [list: (-9223372036854775807 - 1)];\nbind answer = summarize_islands(input, 1);\nassert(input == [list: (-9223372036854775807 - 1)]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error cell\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "invalid_maximum",
+      "arguments": {
+        "cells": [
+          "9223372036854775807"
+        ],
+        "width": "1"
+      },
+      "harness": "bind input = [list: 9223372036854775807];\nbind answer = summarize_islands(input, 1);\nassert(input == [list: 9223372036854775807]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error cell\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "width_minimum",
+      "arguments": {
+        "cells": [
+          "2"
+        ],
+        "width": "-9223372036854775808"
+      },
+      "harness": "bind input = [list: 2];\nbind answer = summarize_islands(input, (-9223372036854775807 - 1));\nassert(input == [list: 2]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error shape\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "width_maximum",
+      "arguments": {
+        "cells": [
+          "2"
+        ],
+        "width": "9223372036854775807"
+      },
+      "harness": "bind input = [list: 2];\nbind answer = summarize_islands(input, 9223372036854775807);\nassert(input == [list: 2]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error shape\n",
+        "stderr": ""
+      }
+    }
+  ]
+}

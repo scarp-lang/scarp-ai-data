@@ -1,0 +1,991 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-edit-alignment-adjacent-swap",
+  "title": "Compute optimal adjacent-swap token alignment cost and exact path count",
+  "difficulty": "advanced",
+  "intended_use": "curated_training_candidate",
+  "contract": "Given two ordered lists of signed integer tokens with at most 32 entries each, align the lists by consuming prefixes. An insertion consumes the next right token at cost one; deletion consumes the next left token at cost one; a match consumes one token on each side at cost zero for equality, while substitution of unequal tokens costs one. An adjacent swap consumes two tokens from each list at cost one when the two distinct left tokens equal the right pair in reverse order. Return the minimum total cost and exact BigInt count of distinct optimal graph paths. The empty-to-empty path is counted once. This restricted prefix model cannot edit a consumed token again and is not unrestricted Damerau–Levenshtein distance. Either oversized input returns Err(length); inputs are unchanged.",
+  "signature": "pure funcra edit_alignment(left: list<integer>, right: list<integer>) -> result<tuple<integer, bigint>, string>",
+  "reference": "pure funcra alignment_best(first: tuple<integer, bigint>, second: tuple<integer, bigint>) -> tuple<integer, bigint> {\n    if first[0] < second[0] {\n        return first;\n    }\n    if second[0] < first[0] {\n        return second;\n    }\n    return (first[0], first[1] + second[1]);\n}\n\npure funcra edit_alignment(left: list<integer>, right: list<integer>) -> result<tuple<integer, bigint>, string> {\n    bind rows = list_len(left);\n    bind cols = list_len(right);\n    if rows > 32 or cols > 32 {\n        return new result<tuple<integer, bigint>, string>::Err(\"length\");\n    }\n    bind one = bigint_from_integer(1);\n    var previous = [list: <tuple<integer, bigint>>];\n    var j = 0;\n    while j <= cols {\n        previous = list_push(previous, (j, one));\n        j += 1;\n    }\n    var two_back = previous;\n    var i = 1;\n    while i <= rows {\n        var current = [list: (i, one)];\n        j = 1;\n        while j <= cols {\n            bind up = previous[j];\n            bind beside = current[j - 1];\n            bind diagonal = previous[j - 1];\n            var change = 1;\n            if left[i - 1] == right[j - 1] {\n                change = 0;\n            }\n            var state = alignment_best((up[0] + 1, up[1]), (beside[0] + 1, beside[1]));\n            state = alignment_best(state, (diagonal[0] + change, diagonal[1]));\n            if i >= 2 and j >= 2 {\n                bind a = left[i - 2];\n                bind b = left[i - 1];\n                if a != b and a == right[j - 1] and b == right[j - 2] {\n                    bind swap = two_back[j - 2];\n                    state = alignment_best(state, (swap[0] + 1, swap[1]));\n                }\n            }\n            current = list_push(current, state);\n            j += 1;\n        }\n        two_back = previous;\n        previous = current;\n        i += 1;\n    }\n    return new result<tuple<integer, bigint>, string>::Ok(previous[cols]);\n}\n",
+  "explanation": "Fill the prefix table row by row, retaining two predecessor rows and the current row. Deletion, insertion and diagonal edges come from adjacent prefixes; an eligible swap also looks two positions back on each axis. Every edge enters from a smaller prefix, and distinct final edges partition all paths. Keep the smallest cost and add exact counts only on ties; the base axes each have one forced path. The independent verifier propagates costs and counts forward across the alignment graph rather than filling destination cells from their predecessors.",
+  "compiler": {
+    "version": "0.0.8-alpha.2",
+    "commit": "65dd873ef80347ca31b29b2e0e7b3d798337a568",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.2/scarp-0.0.8-alpha.2-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "0eb7f04b2589792e0cf10490b0d01f2286599f6e0099d647b5fc0b4943c23d71"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "oracle": "tools/check_edit_alignment.py:optimum",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/65dd873ef80347ca31b29b2e0e7b3d798337a568/docs/reference/values.md",
+      "https://github.com/scarp-lang/scarp/blob/65dd873ef80347ca31b29b2e0e7b3d798337a568/examples/persistent_list_updates.srp"
+    ]
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "learning": {
+    "concepts": [
+      "dynamic programming on a DAG",
+      "optimal substructure",
+      "exact BigInt path counting",
+      "adjacent transposition"
+    ],
+    "invariant": "At each prefix pair, the cell stores the smallest cost and the number of alignment paths with that cost. Incoming operations end disjoint classes of paths.",
+    "approach": "Initialize the empty prefixes and combine the four eligible predecessor types with a minimum-cost and tied-count operation.",
+    "pitfalls": [
+      "Confusing distinct lattice paths with distinct resulting strings",
+      "Counting equal-token substitutions separately from matches",
+      "Allowing a swap when the tokens are equal",
+      "Permitting a consumed token to be edited again"
+    ],
+    "boundary_reason": "Empty axes have exactly one path; the 32-token cap bounds the quadratic recurrence and persistent-row allocations. Adjacent transposition can change the optimum even where the ordinary edit distance does not.",
+    "usage": "Compare small tokenized command or event sequences when adjacent entries can be reversed and multiple minimum-cost alignments should remain visible."
+  },
+  "cases": [
+    {
+      "id": "empty_both",
+      "arguments": {
+        "left": [],
+        "right": []
+      },
+      "harness": "bind left_input = [list: <integer>];\nbind right_input = [list: <integer>];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: <integer>]);\nassert(right_input == [list: <integer>]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "insert_only",
+      "arguments": {
+        "left": [],
+        "right": [
+          "4"
+        ]
+      },
+      "harness": "bind left_input = [list: <integer>];\nbind right_input = [list: 4];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: <integer>]);\nassert(right_input == [list: 4]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "delete_only",
+      "arguments": {
+        "left": [
+          "4"
+        ],
+        "right": []
+      },
+      "harness": "bind left_input = [list: 4];\nbind right_input = [list: <integer>];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: 4]);\nassert(right_input == [list: <integer>]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "identity",
+      "arguments": {
+        "left": [
+          "3",
+          "-9",
+          "1"
+        ],
+        "right": [
+          "3",
+          "-9",
+          "1"
+        ]
+      },
+      "harness": "bind left_input = [list: 3, -9, 1];\nbind right_input = [list: 3, -9, 1];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: 3, -9, 1]);\nassert(right_input == [list: 3, -9, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "replace",
+      "arguments": {
+        "left": [
+          "3"
+        ],
+        "right": [
+          "5"
+        ]
+      },
+      "harness": "bind left_input = [list: 3];\nbind right_input = [list: 5];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: 3]);\nassert(right_input == [list: 5]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "single_swap",
+      "arguments": {
+        "left": [
+          "1",
+          "2"
+        ],
+        "right": [
+          "2",
+          "1"
+        ]
+      },
+      "harness": "bind left_input = [list: 1, 2];\nbind right_input = [list: 2, 1];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: 1, 2]);\nassert(right_input == [list: 2, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "repeat_drop",
+      "arguments": {
+        "left": [
+          "1",
+          "1",
+          "1"
+        ],
+        "right": [
+          "1",
+          "1"
+        ]
+      },
+      "harness": "bind left_input = [list: 1, 1, 1];\nbind right_input = [list: 1, 1];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: 1, 1, 1]);\nassert(right_input == [list: 1, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 3\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "repeat_insert",
+      "arguments": {
+        "left": [
+          "1"
+        ],
+        "right": [
+          "1",
+          "1",
+          "1"
+        ]
+      },
+      "harness": "bind left_input = [list: 1];\nbind right_input = [list: 1, 1, 1];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: 1]);\nassert(right_input == [list: 1, 1, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 3\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "no_cost_swap_equal",
+      "arguments": {
+        "left": [
+          "1",
+          "1"
+        ],
+        "right": [
+          "1",
+          "1"
+        ]
+      },
+      "harness": "bind left_input = [list: 1, 1];\nbind right_input = [list: 1, 1];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: 1, 1]);\nassert(right_input == [list: 1, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "swap_tie",
+      "arguments": {
+        "left": [
+          "0",
+          "0",
+          "1"
+        ],
+        "right": [
+          "1",
+          "1",
+          "1",
+          "0"
+        ]
+      },
+      "harness": "bind left_input = [list: 0, 0, 1];\nbind right_input = [list: 1, 1, 1, 0];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: 0, 0, 1]);\nassert(right_input == [list: 1, 1, 1, 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 3 3\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "insert_middle",
+      "arguments": {
+        "left": [
+          "1",
+          "3"
+        ],
+        "right": [
+          "1",
+          "2",
+          "3"
+        ]
+      },
+      "harness": "bind left_input = [list: 1, 3];\nbind right_input = [list: 1, 2, 3];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: 1, 3]);\nassert(right_input == [list: 1, 2, 3]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "delete_middle",
+      "arguments": {
+        "left": [
+          "1",
+          "2",
+          "3"
+        ],
+        "right": [
+          "1",
+          "3"
+        ]
+      },
+      "harness": "bind left_input = [list: 1, 2, 3];\nbind right_input = [list: 1, 3];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: 1, 2, 3]);\nassert(right_input == [list: 1, 3]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "osa_not_unrestricted",
+      "arguments": {
+        "left": [
+          "3",
+          "1"
+        ],
+        "right": [
+          "1",
+          "2",
+          "3"
+        ]
+      },
+      "harness": "bind left_input = [list: 3, 1];\nbind right_input = [list: 1, 2, 3];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: 3, 1]);\nassert(right_input == [list: 1, 2, 3]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 3 5\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "osa_reverse",
+      "arguments": {
+        "left": [
+          "1",
+          "2",
+          "3"
+        ],
+        "right": [
+          "3",
+          "1"
+        ]
+      },
+      "harness": "bind left_input = [list: 1, 2, 3];\nbind right_input = [list: 3, 1];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: 1, 2, 3]);\nassert(right_input == [list: 3, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 3 5\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "two_disjoint_swaps",
+      "arguments": {
+        "left": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "right": [
+          "2",
+          "1",
+          "4",
+          "3"
+        ]
+      },
+      "harness": "bind left_input = [list: 1, 2, 3, 4];\nbind right_input = [list: 2, 1, 4, 3];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: 1, 2, 3, 4]);\nassert(right_input == [list: 2, 1, 4, 3]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "three_token_rotate",
+      "arguments": {
+        "left": [
+          "1",
+          "2",
+          "3"
+        ],
+        "right": [
+          "3",
+          "1",
+          "2"
+        ]
+      },
+      "harness": "bind left_input = [list: 1, 2, 3];\nbind right_input = [list: 3, 1, 2];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: 1, 2, 3]);\nassert(right_input == [list: 3, 1, 2]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "nested_rotation",
+      "arguments": {
+        "left": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "right": [
+          "3",
+          "4",
+          "1",
+          "2"
+        ]
+      },
+      "harness": "bind left_input = [list: 1, 2, 3, 4];\nbind right_input = [list: 3, 4, 1, 2];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: 1, 2, 3, 4]);\nassert(right_input == [list: 3, 4, 1, 2]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 4 3\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "leading_gap_with_swap",
+      "arguments": {
+        "left": [
+          "1",
+          "2"
+        ],
+        "right": [
+          "9",
+          "2",
+          "1"
+        ]
+      },
+      "harness": "bind left_input = [list: 1, 2];\nbind right_input = [list: 9, 2, 1];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: 1, 2]);\nassert(right_input == [list: 9, 2, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "trailing_gap_with_swap",
+      "arguments": {
+        "left": [
+          "1",
+          "2"
+        ],
+        "right": [
+          "2",
+          "1",
+          "9"
+        ]
+      },
+      "harness": "bind left_input = [list: 1, 2];\nbind right_input = [list: 2, 1, 9];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: 1, 2]);\nassert(right_input == [list: 2, 1, 9]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "swap_and_replacement",
+      "arguments": {
+        "left": [
+          "1",
+          "2",
+          "3"
+        ],
+        "right": [
+          "2",
+          "1",
+          "9"
+        ]
+      },
+      "harness": "bind left_input = [list: 1, 2, 3];\nbind right_input = [list: 2, 1, 9];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: 1, 2, 3]);\nassert(right_input == [list: 2, 1, 9]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "extreme_swap",
+      "arguments": {
+        "left": [
+          "-9223372036854775808",
+          "9223372036854775807"
+        ],
+        "right": [
+          "9223372036854775807",
+          "-9223372036854775808"
+        ]
+      },
+      "harness": "bind left_input = [list: (-9223372036854775807 - 1), 9223372036854775807];\nbind right_input = [list: 9223372036854775807, (-9223372036854775807 - 1)];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: (-9223372036854775807 - 1), 9223372036854775807]);\nassert(right_input == [list: 9223372036854775807, (-9223372036854775807 - 1)]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "extremes_replace",
+      "arguments": {
+        "left": [
+          "-9223372036854775808",
+          "9223372036854775807"
+        ],
+        "right": [
+          "-9223372036854775808",
+          "-9223372036854775808"
+        ]
+      },
+      "harness": "bind left_input = [list: (-9223372036854775807 - 1), 9223372036854775807];\nbind right_input = [list: (-9223372036854775807 - 1), (-9223372036854775807 - 1)];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: (-9223372036854775807 - 1), 9223372036854775807]);\nassert(right_input == [list: (-9223372036854775807 - 1), (-9223372036854775807 - 1)]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "cross_sign",
+      "arguments": {
+        "left": [
+          "-2",
+          "0",
+          "3",
+          "0"
+        ],
+        "right": [
+          "0",
+          "-2",
+          "0",
+          "3"
+        ]
+      },
+      "harness": "bind left_input = [list: -2, 0, 3, 0];\nbind right_input = [list: 0, -2, 0, 3];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: -2, 0, 3, 0]);\nassert(right_input == [list: 0, -2, 0, 3]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "different_lengths",
+      "arguments": {
+        "left": [
+          "4",
+          "3",
+          "3",
+          "2",
+          "1"
+        ],
+        "right": [
+          "3",
+          "4",
+          "3",
+          "1"
+        ]
+      },
+      "harness": "bind left_input = [list: 4, 3, 3, 2, 1];\nbind right_input = [list: 3, 4, 3, 1];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: 4, 3, 3, 2, 1]);\nassert(right_input == [list: 3, 4, 3, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 2 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "identity_signed_repeats",
+      "arguments": {
+        "left": [
+          "-1",
+          "0",
+          "-1",
+          "0"
+        ],
+        "right": [
+          "-1",
+          "0",
+          "-1",
+          "0"
+        ]
+      },
+      "harness": "bind left_input = [list: -1, 0, -1, 0];\nbind right_input = [list: -1, 0, -1, 0];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: -1, 0, -1, 0]);\nassert(right_input == [list: -1, 0, -1, 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "cap_identity",
+      "arguments": {
+        "left": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20",
+          "21",
+          "22",
+          "23",
+          "24",
+          "25",
+          "26",
+          "27",
+          "28",
+          "29",
+          "30",
+          "31"
+        ],
+        "right": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20",
+          "21",
+          "22",
+          "23",
+          "24",
+          "25",
+          "26",
+          "27",
+          "28",
+          "29",
+          "30",
+          "31"
+        ]
+      },
+      "harness": "bind left_input = [list: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31];\nbind right_input = [list: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]);\nassert(right_input == [list: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "cap_one_sided",
+      "arguments": {
+        "left": [],
+        "right": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20",
+          "21",
+          "22",
+          "23",
+          "24",
+          "25",
+          "26",
+          "27",
+          "28",
+          "29",
+          "30",
+          "31"
+        ]
+      },
+      "harness": "bind left_input = [list: <integer>];\nbind right_input = [list: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: <integer>]);\nassert(right_input == [list: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 32 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "cap_count_binomial",
+      "arguments": {
+        "left": [
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7"
+        ],
+        "right": [
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7",
+          "7"
+        ]
+      },
+      "harness": "bind left_input = [list: 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7];\nbind right_input = [list: 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7]);\nassert(right_input == [list: 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 16 601080390\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "cap_tiled_swaps",
+      "arguments": {
+        "left": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19",
+          "20",
+          "21",
+          "22",
+          "23",
+          "24",
+          "25",
+          "26",
+          "27",
+          "28",
+          "29",
+          "30",
+          "31"
+        ],
+        "right": [
+          "1",
+          "0",
+          "3",
+          "2",
+          "5",
+          "4",
+          "7",
+          "6",
+          "9",
+          "8",
+          "11",
+          "10",
+          "13",
+          "12",
+          "15",
+          "14",
+          "17",
+          "16",
+          "19",
+          "18",
+          "21",
+          "20",
+          "23",
+          "22",
+          "25",
+          "24",
+          "27",
+          "26",
+          "29",
+          "28",
+          "31",
+          "30"
+        ]
+      },
+      "harness": "bind left_input = [list: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31];\nbind right_input = [list: 1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 11, 10, 13, 12, 15, 14, 17, 16, 19, 18, 21, 20, 23, 22, 25, 24, 27, 26, 29, 28, 31, 30];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]);\nassert(right_input == [list: 1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 11, 10, 13, 12, 15, 14, 17, 16, 19, 18, 21, 20, 23, 22, 25, 24, 27, 26, 29, 28, 31, 30]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 16 1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "left_too_long",
+      "arguments": {
+        "left": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "right": [
+          "0"
+        ]
+      },
+      "harness": "bind left_input = [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];\nbind right_input = [list: 0];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);\nassert(right_input == [list: 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error length\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "right_too_long",
+      "arguments": {
+        "left": [
+          "0"
+        ],
+        "right": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ]
+      },
+      "harness": "bind left_input = [list: 0];\nbind right_input = [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: 0]);\nassert(right_input == [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error length\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "both_too_long",
+      "arguments": {
+        "left": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "right": [
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1"
+        ]
+      },
+      "harness": "bind left_input = [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];\nbind right_input = [list: 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];\nbind answer = edit_alignment(left_input, right_input);\nassert(left_input == [list: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);\nassert(right_input == [list: 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error length\n",
+        "stderr": ""
+      }
+    }
+  ]
+}

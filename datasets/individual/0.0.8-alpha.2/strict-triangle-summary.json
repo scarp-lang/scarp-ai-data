@@ -1,0 +1,694 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-strict-triangle-summary",
+  "title": "Count strict triangle triples and find their first index witness",
+  "difficulty": "intermediate",
+  "intended_use": "curated_training_candidate",
+  "contract": "For at most 32 strictly positive signed 64-bit side lengths, return Ok((count, i, j, k)), counting all indexed triples i < j < k whose lengths make a triangle of nonzero area. Report the lexicographically first matching zero-based index triple or (-1,-1,-1) if none. Equal side values at distinct indices are not collapsed. More than 32 entries returns Err(length) before checking any side; otherwise any side at or below zero returns Err(nonpositive), even if the list has fewer than three entries. Do not mutate the input.",
+  "signature": "pure funcra strict_triangle_summary(sides: list<integer>) -> result<tuple<integer, integer, integer, integer>, string>",
+  "reference": "pure funcra strict_triangle_summary(sides: list<integer>) -> result<tuple<integer, integer, integer, integer>, string> {\n    bind n = list_len(sides);\n    if n > 32 {\n        return new result<tuple<integer, integer, integer, integer>, string>::Err(\"length\");\n    }\n    repeat n as lane {\n        if sides[lane] <= 0 {\n            return new result<tuple<integer, integer, integer, integer>, string>::Err(\"nonpositive\");\n        }\n    }\n    var count = 0;\n    var first_i = -1;\n    var first_j = -1;\n    var first_k = -1;\n    if n >= 3 {\n        repeat n - 2 as i {\n            bind a = sides[i];\n            repeat n - i - 2 as dj {\n                bind j = i + 1 + dj;\n                bind b = sides[j];\n                var smaller = a;\n                var larger = b;\n                if a > b {\n                    smaller = b;\n                    larger = a;\n                }\n                repeat n - j - 1 as dk {\n                    bind k = j + 1 + dk;\n                    bind c = sides[k];\n                    var gap = larger - smaller;\n                    var remaining = c;\n                    if c >= larger {\n                        gap = c - larger;\n                        remaining = smaller;\n                    }\n                    if gap < remaining {\n                        if count == 0 {\n                            first_i = i;\n                            first_j = j;\n                            first_k = k;\n                        }\n                        count += 1;\n                    }\n                }\n            }\n        }\n    }\n    return new result<tuple<integer, integer, integer, integer>, string>::Ok((count, first_i, first_j, first_k));\n}\n",
+  "explanation": "Visit increasing index triples, so the first accepted one is canonical without sorting the original list. Find the largest side, subtract one of the other sides from it, and compare that nonnegative gap with the remaining side. The comparison is equivalent to the strict triangle inequality, and the subtraction fits signed 64-bit integers even when adding two sides would overflow. Degenerate equality is excluded. At most 4,960 triples are visited. The external verifier counts on a sorted copy with two pointers and uses the sign of exact Heron area squared for the original-order witness.",
+  "compiler": {
+    "version": "0.0.8-alpha.2",
+    "commit": "65dd873ef80347ca31b29b2e0e7b3d798337a568",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.2/scarp-0.0.8-alpha.2-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "0eb7f04b2589792e0cf10490b0d01f2286599f6e0099d647b5fc0b4943c23d71"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "oracle": "tools/check_strict_triangle_summary.py:optimum",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/65dd873ef80347ca31b29b2e0e7b3d798337a568/docs/reference/values.md",
+      "https://github.com/scarp-lang/scarp/blob/65dd873ef80347ca31b29b2e0e7b3d798337a568/examples/loops.srp"
+    ]
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "empty",
+      "arguments": {
+        "sides": []
+      },
+      "harness": "bind original = [list: <integer>];\nbind answer = strict_triangle_summary(original);\nassert(original == [list: <integer>]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 -1 -1 -1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "single_positive",
+      "arguments": {
+        "sides": [
+          "1"
+        ]
+      },
+      "harness": "bind original = [list: 1];\nbind answer = strict_triangle_summary(original);\nassert(original == [list: 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 -1 -1 -1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "two_maximum",
+      "arguments": {
+        "sides": [
+          "9223372036854775807",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind original = [list: 9223372036854775807, 9223372036854775807];\nbind answer = strict_triangle_summary(original);\nassert(original == [list: 9223372036854775807, 9223372036854775807]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 -1 -1 -1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "degenerate",
+      "arguments": {
+        "sides": [
+          "1",
+          "2",
+          "3"
+        ]
+      },
+      "harness": "bind original = [list: 1, 2, 3];\nbind answer = strict_triangle_summary(original);\nassert(original == [list: 1, 2, 3]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 -1 -1 -1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "degenerate_reversed",
+      "arguments": {
+        "sides": [
+          "3",
+          "2",
+          "1"
+        ]
+      },
+      "harness": "bind original = [list: 3, 2, 1];\nbind answer = strict_triangle_summary(original);\nassert(original == [list: 3, 2, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 -1 -1 -1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "strict_boundary",
+      "arguments": {
+        "sides": [
+          "2",
+          "3",
+          "4"
+        ]
+      },
+      "harness": "bind original = [list: 2, 3, 4];\nbind answer = strict_triangle_summary(original);\nassert(original == [list: 2, 3, 4]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 0 1 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "all_equal",
+      "arguments": {
+        "sides": [
+          "8",
+          "8",
+          "8",
+          "8"
+        ]
+      },
+      "harness": "bind original = [list: 8, 8, 8, 8];\nbind answer = strict_triangle_summary(original);\nassert(original == [list: 8, 8, 8, 8]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 4 0 1 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "mixed_order",
+      "arguments": {
+        "sides": [
+          "10",
+          "6",
+          "3",
+          "5",
+          "6",
+          "13"
+        ]
+      },
+      "harness": "bind original = [list: 10, 6, 3, 5, 6, 13];\nbind answer = strict_triangle_summary(original);\nassert(original == [list: 10, 6, 3, 5, 6, 13]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 10 0 1 3\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "multiple_distinct_witnesses",
+      "arguments": {
+        "sides": [
+          "1",
+          "4",
+          "2",
+          "5",
+          "5",
+          "7"
+        ]
+      },
+      "harness": "bind original = [list: 1, 4, 2, 5, 5, 7];\nbind answer = strict_triangle_summary(original);\nassert(original == [list: 1, 4, 2, 5, 5, 7]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 8 0 3 4\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "first_witness_after_index_zero",
+      "arguments": {
+        "sides": [
+          "1",
+          "3",
+          "4",
+          "6"
+        ]
+      },
+      "harness": "bind original = [list: 1, 3, 4, 6];\nbind answer = strict_triangle_summary(original);\nassert(original == [list: 1, 3, 4, 6]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 1 2 3\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "late_witness",
+      "arguments": {
+        "sides": [
+          "1",
+          "3",
+          "8",
+          "21",
+          "55",
+          "57",
+          "58"
+        ]
+      },
+      "harness": "bind original = [list: 1, 3, 8, 21, 55, 57, 58];\nbind answer = strict_triangle_summary(original);\nassert(original == [list: 1, 3, 8, 21, 55, 57, 58]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 9 1 4 5\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "no_triangle",
+      "arguments": {
+        "sides": [
+          "1",
+          "2",
+          "4",
+          "8",
+          "16"
+        ]
+      },
+      "harness": "bind original = [list: 1, 2, 4, 8, 16];\nbind answer = strict_triangle_summary(original);\nassert(original == [list: 1, 2, 4, 8, 16]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 -1 -1 -1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "max_three",
+      "arguments": {
+        "sides": [
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind original = [list: 9223372036854775807, 9223372036854775807, 9223372036854775807];\nbind answer = strict_triangle_summary(original);\nassert(original == [list: 9223372036854775807, 9223372036854775807, 9223372036854775807]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 0 1 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "overflow_pair",
+      "arguments": {
+        "sides": [
+          "9223372036854775807",
+          "9223372036854775806",
+          "2"
+        ]
+      },
+      "harness": "bind original = [list: 9223372036854775807, 9223372036854775806, 2];\nbind answer = strict_triangle_summary(original);\nassert(original == [list: 9223372036854775807, 9223372036854775806, 2]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 0 1 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "near_max_degenerate",
+      "arguments": {
+        "sides": [
+          "9223372036854775807",
+          "9223372036854775806",
+          "1"
+        ]
+      },
+      "harness": "bind original = [list: 9223372036854775807, 9223372036854775806, 1];\nbind answer = strict_triangle_summary(original);\nassert(original == [list: 9223372036854775807, 9223372036854775806, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 0 -1 -1 -1\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "near_max_nondegenerate",
+      "arguments": {
+        "sides": [
+          "9223372036854775807",
+          "9223372036854775805",
+          "3"
+        ]
+      },
+      "harness": "bind original = [list: 9223372036854775807, 9223372036854775805, 3];\nbind answer = strict_triangle_summary(original);\nassert(original == [list: 9223372036854775807, 9223372036854775805, 3]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 0 1 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "two_max_one_unit",
+      "arguments": {
+        "sides": [
+          "9223372036854775807",
+          "1",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind original = [list: 9223372036854775807, 1, 9223372036854775807];\nbind answer = strict_triangle_summary(original);\nassert(original == [list: 9223372036854775807, 1, 9223372036854775807]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 0 1 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "nonpositive_zero",
+      "arguments": {
+        "sides": [
+          "0",
+          "3",
+          "3"
+        ]
+      },
+      "harness": "bind original = [list: 0, 3, 3];\nbind answer = strict_triangle_summary(original);\nassert(original == [list: 0, 3, 3]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error nonpositive\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "nonpositive_minimum",
+      "arguments": {
+        "sides": [
+          "1",
+          "-9223372036854775808",
+          "1"
+        ]
+      },
+      "harness": "bind original = [list: 1, (-9223372036854775807 - 1), 1];\nbind answer = strict_triangle_summary(original);\nassert(original == [list: 1, (-9223372036854775807 - 1), 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error nonpositive\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "nonpositive_short",
+      "arguments": {
+        "sides": [
+          "-1"
+        ]
+      },
+      "harness": "bind original = [list: -1];\nbind answer = strict_triangle_summary(original);\nassert(original == [list: -1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error nonpositive\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "nonpositive_last",
+      "arguments": {
+        "sides": [
+          "1",
+          "1",
+          "1",
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: 1, 1, 1, 0];\nbind answer = strict_triangle_summary(original);\nassert(original == [list: 1, 1, 1, 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error nonpositive\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "length_precedes_negative",
+      "arguments": {
+        "sides": [
+          "-9223372036854775808",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3"
+        ]
+      },
+      "harness": "bind original = [list: (-9223372036854775807 - 1), 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3];\nbind answer = strict_triangle_summary(original);\nassert(original == [list: (-9223372036854775807 - 1), 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error length\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "length_precedes_zero",
+      "arguments": {
+        "sides": [
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0];\nbind answer = strict_triangle_summary(original);\nassert(original == [list: 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 0]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error length\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "too_many_valid",
+      "arguments": {
+        "sides": [
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3",
+          "3"
+        ]
+      },
+      "harness": "bind original = [list: 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3];\nbind answer = strict_triangle_summary(original);\nassert(original == [list: 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error length\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "max_valid_identical",
+      "arguments": {
+        "sides": [
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind original = [list: 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807];\nbind answer = strict_triangle_summary(original);\nassert(original == [list: 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807, 9223372036854775807]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 4960 0 1 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "max_valid_alternating",
+      "arguments": {
+        "sides": [
+          "9223372036854775807",
+          "1",
+          "9223372036854775807",
+          "1",
+          "9223372036854775807",
+          "1",
+          "9223372036854775807",
+          "1",
+          "9223372036854775807",
+          "1",
+          "9223372036854775807",
+          "1",
+          "9223372036854775807",
+          "1",
+          "9223372036854775807",
+          "1",
+          "9223372036854775807",
+          "1",
+          "9223372036854775807",
+          "1",
+          "9223372036854775807",
+          "1",
+          "9223372036854775807",
+          "1",
+          "9223372036854775807",
+          "1",
+          "9223372036854775807",
+          "1",
+          "9223372036854775807",
+          "1",
+          "9223372036854775807",
+          "1"
+        ]
+      },
+      "harness": "bind original = [list: 9223372036854775807, 1, 9223372036854775807, 1, 9223372036854775807, 1, 9223372036854775807, 1, 9223372036854775807, 1, 9223372036854775807, 1, 9223372036854775807, 1, 9223372036854775807, 1, 9223372036854775807, 1, 9223372036854775807, 1, 9223372036854775807, 1, 9223372036854775807, 1, 9223372036854775807, 1, 9223372036854775807, 1, 9223372036854775807, 1, 9223372036854775807, 1];\nbind answer = strict_triangle_summary(original);\nassert(original == [list: 9223372036854775807, 1, 9223372036854775807, 1, 9223372036854775807, 1, 9223372036854775807, 1, 9223372036854775807, 1, 9223372036854775807, 1, 9223372036854775807, 1, 9223372036854775807, 1, 9223372036854775807, 1, 9223372036854775807, 1, 9223372036854775807, 1, 9223372036854775807, 1, 9223372036854775807, 1, 9223372036854775807, 1, 9223372036854775807, 1, 9223372036854775807, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 3040 0 1 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "max_valid_negative",
+      "arguments": {
+        "sides": [
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "1",
+          "-9223372036854775808"
+        ]
+      },
+      "harness": "bind original = [list: 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, (-9223372036854775807 - 1)];\nbind answer = strict_triangle_summary(original);\nassert(original == [list: 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, (-9223372036854775807 - 1)]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "error nonpositive\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "isosceles_1_3_3",
+      "arguments": {
+        "sides": [
+          "1",
+          "3",
+          "3"
+        ]
+      },
+      "harness": "bind original = [list: 1, 3, 3];\nbind answer = strict_triangle_summary(original);\nassert(original == [list: 1, 3, 3]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 0 1 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "isosceles_3_1_3",
+      "arguments": {
+        "sides": [
+          "3",
+          "1",
+          "3"
+        ]
+      },
+      "harness": "bind original = [list: 3, 1, 3];\nbind answer = strict_triangle_summary(original);\nassert(original == [list: 3, 1, 3]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 0 1 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "isosceles_3_3_1",
+      "arguments": {
+        "sides": [
+          "3",
+          "3",
+          "1"
+        ]
+      },
+      "harness": "bind original = [list: 3, 3, 1];\nbind answer = strict_triangle_summary(original);\nassert(original == [list: 3, 3, 1]);\nmatch on answer { case Err(e) { print(\"error\", e); } case Ok(v) { print(\"ok\", v[0], v[1], v[2], v[3]); } }\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "ok 1 0 1 2\n",
+        "stderr": ""
+      }
+    }
+  ]
+}
