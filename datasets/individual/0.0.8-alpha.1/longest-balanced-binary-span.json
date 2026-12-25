@@ -1,0 +1,305 @@
+{
+  "format": "scarp-individual-task/v1",
+  "id": "scarp-task-longest-balanced-binary-span",
+  "title": "Longest balanced binary span with deterministic ties",
+  "difficulty": "intermediate",
+  "intended_use": "curated_training_candidate",
+  "contract": "Return Some([start, end]) for a longest nonempty half-open contiguous span containing equally many zeros and ones. When multiple longest spans exist, choose the smallest start index. Return None if the input contains a non-binary value anywhere, or if no such span exists. Leave the input unchanged.",
+  "signature": "pure funcra longest_balanced_binary_span(xs: list<integer>) -> option<list<integer>>",
+  "reference": "pure funcra longest_balanced_binary_span(xs: list<integer>) -> option<list<integer>> {\n    bind n = list_len(xs);\n    var i = 0;\n    while i < n {\n        if xs[i] != 0 {\n            if xs[i] != 1 { return new option<list<integer>>::None(); }\n        }\n        i += 1;\n    }\n    var best_start = 0;\n    var best_length = 0;\n    var start = 0;\n    while start < n {\n        var end = start;\n        var balance = 0;\n        while end < n {\n            if xs[end] == 0 { balance -= 1; } else { balance += 1; }\n            end += 1;\n            if balance == 0 {\n                if end - start > best_length {\n                    best_start = start;\n                    best_length = end - start;\n                }\n            }\n        }\n        start += 1;\n    }\n    if best_length == 0 { return new option<list<integer>>::None(); }\n    return new option<list<integer>>::Some([list: best_start, best_start + best_length]);\n}\n",
+  "explanation": "Validate the full input first. Starting at each position in increasing order, keep a signed balance while extending the right endpoint. Zero balance identifies a balanced span. Strictly increasing the recorded length keeps the earliest start on ties. The reference uses O(n^2) time and O(1) working storage, excluding the two-index result.",
+  "compiler": {
+    "version": "0.0.8-alpha.1",
+    "commit": "1fb543716cdac3ecf99d271a071c3129cfc6ab86",
+    "archive_url": "https://github.com/scarp-lang/scarp/releases/download/v0.0.8-alpha.1/scarp-0.0.8-alpha.1-x86_64-unknown-linux-gnu.tar.gz",
+    "archive_sha256": "9d13fa9c2393d477d8d0dc6093ef9ecc6255402f74486a201ebf3b87f3b16661"
+  },
+  "provenance": {
+    "kind": "original_generated",
+    "syntax_references": [
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/examples/arithmetic.srp",
+      "https://github.com/scarp-lang/scarp/blob/1fb543716cdac3ecf99d271a071c3129cfc6ab86/tests/generic_functions.rs"
+    ],
+    "oracle": "tools/check_balanced_binary_span.py:oracle"
+  },
+  "license_status": "pending_review",
+  "validation": {
+    "status": "pending"
+  },
+  "cases": [
+    {
+      "id": "empty",
+      "arguments": {
+        "xs": []
+      },
+      "harness": "bind original = [list: <integer>];\nbind answer: option<list<integer>> = longest_balanced_binary_span(original);\nmatch on answer { case Some(v) { print(\"some\", v[0], v[1]); } case None { print(\"none\"); } }\nassert(original == [list: <integer>]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "sole_zero",
+      "arguments": {
+        "xs": [
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: 0];\nbind answer: option<list<integer>> = longest_balanced_binary_span(original);\nmatch on answer { case Some(v) { print(\"some\", v[0], v[1]); } case None { print(\"none\"); } }\nassert(original == [list: 0]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "sole_one",
+      "arguments": {
+        "xs": [
+          "1"
+        ]
+      },
+      "harness": "bind original = [list: 1];\nbind answer: option<list<integer>> = longest_balanced_binary_span(original);\nmatch on answer { case Some(v) { print(\"some\", v[0], v[1]); } case None { print(\"none\"); } }\nassert(original == [list: 1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "all_zero",
+      "arguments": {
+        "xs": [
+          "0",
+          "0",
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: 0, 0, 0];\nbind answer: option<list<integer>> = longest_balanced_binary_span(original);\nmatch on answer { case Some(v) { print(\"some\", v[0], v[1]); } case None { print(\"none\"); } }\nassert(original == [list: 0, 0, 0]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "all_one",
+      "arguments": {
+        "xs": [
+          "1",
+          "1",
+          "1"
+        ]
+      },
+      "harness": "bind original = [list: 1, 1, 1];\nbind answer: option<list<integer>> = longest_balanced_binary_span(original);\nmatch on answer { case Some(v) { print(\"some\", v[0], v[1]); } case None { print(\"none\"); } }\nassert(original == [list: 1, 1, 1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "pair_zero_first",
+      "arguments": {
+        "xs": [
+          "0",
+          "1"
+        ]
+      },
+      "harness": "bind original = [list: 0, 1];\nbind answer: option<list<integer>> = longest_balanced_binary_span(original);\nmatch on answer { case Some(v) { print(\"some\", v[0], v[1]); } case None { print(\"none\"); } }\nassert(original == [list: 0, 1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 0 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "pair_one_first",
+      "arguments": {
+        "xs": [
+          "1",
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: 1, 0];\nbind answer: option<list<integer>> = longest_balanced_binary_span(original);\nmatch on answer { case Some(v) { print(\"some\", v[0], v[1]); } case None { print(\"none\"); } }\nassert(original == [list: 1, 0]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 0 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "earliest_tie",
+      "arguments": {
+        "xs": [
+          "0",
+          "1",
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: 0, 1, 0];\nbind answer: option<list<integer>> = longest_balanced_binary_span(original);\nmatch on answer { case Some(v) { print(\"some\", v[0], v[1]); } case None { print(\"none\"); } }\nassert(original == [list: 0, 1, 0]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 0 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "earliest_tie_reversed_bits",
+      "arguments": {
+        "xs": [
+          "1",
+          "0",
+          "1"
+        ]
+      },
+      "harness": "bind original = [list: 1, 0, 1];\nbind answer: option<list<integer>> = longest_balanced_binary_span(original);\nmatch on answer { case Some(v) { print(\"some\", v[0], v[1]); } case None { print(\"none\"); } }\nassert(original == [list: 1, 0, 1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 0 2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "last_two",
+      "arguments": {
+        "xs": [
+          "0",
+          "0",
+          "0",
+          "1"
+        ]
+      },
+      "harness": "bind original = [list: 0, 0, 0, 1];\nbind answer: option<list<integer>> = longest_balanced_binary_span(original);\nmatch on answer { case Some(v) { print(\"some\", v[0], v[1]); } case None { print(\"none\"); } }\nassert(original == [list: 0, 0, 0, 1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 2 4\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "whole_balanced",
+      "arguments": {
+        "xs": [
+          "0",
+          "0",
+          "1",
+          "1"
+        ]
+      },
+      "harness": "bind original = [list: 0, 0, 1, 1];\nbind answer: option<list<integer>> = longest_balanced_binary_span(original);\nmatch on answer { case Some(v) { print(\"some\", v[0], v[1]); } case None { print(\"none\"); } }\nassert(original == [list: 0, 0, 1, 1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 0 4\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "interior_best",
+      "arguments": {
+        "xs": [
+          "1",
+          "1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1",
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: 1, 1, 0, 0, 0, 0, 1, 0];\nbind answer: option<list<integer>> = longest_balanced_binary_span(original);\nmatch on answer { case Some(v) { print(\"some\", v[0], v[1]); } case None { print(\"none\"); } }\nassert(original == [list: 1, 1, 0, 0, 0, 0, 1, 0]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 0 4\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "alternate_odd",
+      "arguments": {
+        "xs": [
+          "0",
+          "1",
+          "0",
+          "1",
+          "0",
+          "1",
+          "0"
+        ]
+      },
+      "harness": "bind original = [list: 0, 1, 0, 1, 0, 1, 0];\nbind answer: option<list<integer>> = longest_balanced_binary_span(original);\nmatch on answer { case Some(v) { print(\"some\", v[0], v[1]); } case None { print(\"none\"); } }\nassert(original == [list: 0, 1, 0, 1, 0, 1, 0]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "some 0 6\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "invalid_tail",
+      "arguments": {
+        "xs": [
+          "0",
+          "1",
+          "2"
+        ]
+      },
+      "harness": "bind original = [list: 0, 1, 2];\nbind answer: option<list<integer>> = longest_balanced_binary_span(original);\nmatch on answer { case Some(v) { print(\"some\", v[0], v[1]); } case None { print(\"none\"); } }\nassert(original == [list: 0, 1, 2]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "invalid_negative",
+      "arguments": {
+        "xs": [
+          "-1",
+          "0",
+          "1"
+        ]
+      },
+      "harness": "bind original = [list: -1, 0, 1];\nbind answer: option<list<integer>> = longest_balanced_binary_span(original);\nmatch on answer { case Some(v) { print(\"some\", v[0], v[1]); } case None { print(\"none\"); } }\nassert(original == [list: -1, 0, 1]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "invalid_large",
+      "arguments": {
+        "xs": [
+          "1",
+          "1",
+          "9223372036854775807"
+        ]
+      },
+      "harness": "bind original = [list: 1, 1, 9223372036854775807];\nbind answer: option<list<integer>> = longest_balanced_binary_span(original);\nmatch on answer { case Some(v) { print(\"some\", v[0], v[1]); } case None { print(\"none\"); } }\nassert(original == [list: 1, 1, 9223372036854775807]);\n",
+      "expected": {
+        "exit_code": 0,
+        "stdout": "none\n",
+        "stderr": ""
+      }
+    }
+  ],
+  "learning": {
+    "concepts": [
+      "list-indexing",
+      "half-open-spans",
+      "loop-invariants",
+      "deterministic-ties"
+    ],
+    "invariant": "At each endpoint the balance equals the number of ones minus the number of zeros in the current span.",
+    "approach": "Validate binary values first, scan all starts in order and update only on a strictly longer balanced span.",
+    "pitfalls": [
+      "Replace on equal length and accidentally choose the latest start.",
+      "Ignore invalid values outside an otherwise balanced interval.",
+      "Return an inclusive right endpoint instead of a half-open endpoint."
+    ],
+    "boundary_reason": "The explicit cases separate empty and single-bit inputs, exact ties, full-span versus interior matches, and invalid values at different positions.",
+    "usage": "Public training candidate; explanations and tests are not a private evaluation benchmark."
+  }
+}
